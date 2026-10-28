@@ -18,3 +18,5 @@ Comprobaciones:
 - `git diff --check`: sin errores.
 
 Pendiente: investigación, decisiones técnicas, implementación, experimentos e informe. No se han desglosado tareas ni asignado responsables de M2–M7; el reparto recibido corresponde a investigación.
+
+2026-10-28 — corrección del nombre de Eder: actualizado en README, roadmap e issue #5, conservando @KirbyStone69 como responsable. Se comprobó el nombre en los archivos y en GitHub; `git diff --check` pasó.

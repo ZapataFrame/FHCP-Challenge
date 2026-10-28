@@ -59,7 +59,7 @@ El informe incluirá tablas y gráficos por algoritmo, un contraste con resultad
 - Diego Eduardo Zapata Aguilar
 - Junior Arturo Vázquez Leonel
 - César Euresti
-- Éder Omar Zúñiga Zavala
+- Eder Omar Zúñiga Zavala
 - Elías de Jesús Zúñiga de León
 
 La [fase de investigación del roadmap](ROADMAP.md#investigación) detalla los temas asignados, las cuentas de GitHub y los issues de seguimiento.
