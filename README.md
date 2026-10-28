@@ -68,7 +68,7 @@ La [fase de investigación del roadmap](ROADMAP.md#investigación) detalla los t
 
 Las instrucciones del proyecto están en [AGENTS.md](AGENTS.md) y las etapas con sus issues de seguimiento en [ROADMAP.md](ROADMAP.md). Las skills locales se encuentran en `.agents/skills/`. Los commits siguen la [convención Conventional Commits](AGENTS.md#commit-convention).
 
-Para proponer trabajo, usar la [plantilla de issue](.github/ISSUE_TEMPLATE/task.md); para entregar cambios, la [plantilla de PR](.github/PULL_REQUEST_TEMPLATE.md). Ambas usan **Overview** y **Criteria**. Asignar el responsable y el milestone correspondiente; vincular cada PR con su issue.
+El flujo de ramas, commits y pull requests está en la [guía de contribución](CONTRIBUTING.md).
 
 El repositorio contiene la estructura inicial y los recursos de documentación. El lenguaje, las dependencias y los comandos ejecutables se definirán durante el primer hito técnico; todavía no hay algoritmos implementados ni benchmarks ejecutados.
 
