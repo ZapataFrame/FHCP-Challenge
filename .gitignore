@@ -1,0 +1,29 @@
+# Local environment and generated caches
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+.DS_Store
+
+# LaTeX intermediate files (source and deliverable PDF remain trackable)
+docs/latex/build/
+docs/latex/**/*.aux
+docs/latex/**/*.bbl
+docs/latex/**/*.bcf
+docs/latex/**/*.blg
+docs/latex/**/*.fdb_latexmk
+docs/latex/**/*.fls
+docs/latex/**/*.lof
+docs/latex/**/*.log
+docs/latex/**/*.lot
+docs/latex/**/*.out
+docs/latex/**/*.run.xml
+docs/latex/**/*.synctex.gz
+docs/latex/**/*.toc
+
+# Keep datasets and experiment evidence visible to git status.
+# Decide large-file storage after inspecting the selected instances.
