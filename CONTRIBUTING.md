@@ -24,9 +24,7 @@ Los commits siguen [Conventional Commits](AGENTS.md#commit-convention): `type(sc
 
 ### Entregables de investigación
 
-Para los issues #1–#6, sigue la [guía de investigación](docs/research/README.md) y copia la [plantilla Markdown](docs/templates/research-deliverable.md) a la ruta de tu issue. La entrega tiene cinco secciones: Identificación, Desarrollo, Conclusiones, Referencias y Anexo de referencias.
-
-Registra las fuentes en [references.bib](docs/research/references.bib), reutiliza sus claves en el documento y guarda las capturas manuales en `docs/research/evidence/` con esas mismas claves como nombres. Añade al commit las entradas bibliográficas y las imágenes de tu entrega junto con el Markdown. Las capturas pendientes deben quedar indicadas en los avances parciales y completarse antes del cierre.
+Para los issues #1–#6, usa la [plantilla Markdown](docs/templates/research-deliverable.md) y la [guía de citas y capturas](docs/research/README.md). Incluye las entradas del `.bib` compartido y las imágenes junto con el documento.
 
 Siguiendo el ejemplo anterior:
 

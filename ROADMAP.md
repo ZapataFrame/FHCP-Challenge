@@ -19,7 +19,7 @@ La preparación del repositorio está completada. La investigación y el desarro
 
 Los seis temas asignados pertenecen a M1. Cada issue contiene el entregable, sus fuentes y los criterios de aceptación.
 
-Las entregas siguen la [guía de investigación](docs/research/README.md), con una plantilla Markdown común, bibliografía compartida y capturas de las fuentes.
+Formato de entrega: [guía de investigación](docs/research/README.md).
 
 | Tarea | Responsable | Issue |
 | --- | --- | --- |
