@@ -29,5 +29,3 @@ Los seis temas asignados pertenecen a M1. Cada issue contiene el entregable, sus
 | Métricas de evaluación en IA | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#6](https://github.com/ZapataFrame/FHCP-Challenge/issues/6) |
 
 Las tareas de M2–M7 se desglosarán en issues al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
-
-Verificación de la preparación y planificación: [registro](docs/project/verification-log.md).
