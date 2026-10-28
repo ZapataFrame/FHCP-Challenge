@@ -12,7 +12,6 @@ assignees: ""
 
 - **Responsable:** @usuario · Nombre completo
 - **Hito:** Mx
-- **Etapa:** stage:01-foundations / stage:02-design / stage:03-synthesis
 - **Depende para cierre de:** ninguno / #issue
 - **Entregable:** ruta prevista del documento o componente
 
