@@ -22,10 +22,16 @@ Mantén cada commit centrado en una tarea. Escribe documentación en español y 
 
 Los commits siguen [Conventional Commits](AGENTS.md#commit-convention): `type(scope): short summary`, con el resumen en inglés e imperativo.
 
+### Entregables de investigación
+
+Para los issues #1–#6, sigue la [guía de investigación](docs/research/README.md) y copia la [plantilla Markdown](docs/templates/research-deliverable.md) a la ruta de tu issue. La entrega tiene cinco secciones: Identificación, Desarrollo, Conclusiones, Referencias y Anexo de referencias.
+
+Registra las fuentes en [references.bib](docs/research/references.bib), reutiliza sus claves en el documento y guarda las capturas manuales en `docs/research/evidence/` con esas mismas claves como nombres. Añade al commit las entradas bibliográficas y las imágenes de tu entrega junto con el Markdown. Las capturas pendientes deben quedar indicadas en los avances parciales y completarse antes del cierre.
+
 Siguiendo el ejemplo anterior:
 
 ```bash
-git add docs/research/graph-theory.md
+git add docs/research/graph-theory.md docs/research/references.bib docs/research/evidence/
 git diff --cached
 git diff --cached --check
 git commit -m "docs(research): document Hamiltonian cycle theory"
