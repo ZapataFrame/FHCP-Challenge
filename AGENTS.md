@@ -9,7 +9,7 @@ Este repositorio comienza como un esqueleto: no hay código ejecutable, entorno 
 ## Working conventions
 
 - Nombres de archivos, directorios e identificadores en inglés. Documentación académica y comunicación con el equipo en español. Preservar los nombres de los integrantes.
-- Leer el hito relevante de ROADMAP y el código afectado antes de modificar. Actualizar su estado solo con evidencia y registrar comandos ejecutados y limitaciones en el hito correspondiente.
+- Leer el hito relevante de ROADMAP y el código afectado antes de modificar. Actualizar su estado solo con evidencia. Registrar las verificaciones del cambio en el PR; conservar en el repositorio solo los comandos y las limitaciones necesarios para reproducir el proyecto y sus experimentos.
 - Registrar decisiones que afecten contratos, stack o protocolo experimental en `docs/decisions/`, con contexto, elección y consecuencias. No exigir una decisión formal para cambios triviales.
 - Mantener separado el dominio (`src/graphs`, `src/algorithms`, `src/evaluation`) de la interfaz (`src/cli`). Los algoritmos no deben depender de la CLI ni del informe.
 - Conservar `.gitkeep` en carpetas vacías; retirarlo cuando haya contenido versionable. No mostrar esos marcadores en árboles de documentación.

@@ -7,4 +7,4 @@ Archivos incorporados por el equipo el 2026-10-28, conservados sin modificar:
 
 Procedencia declarada en la cabecera de las instancias: FHCP Challenge Set, `http://fhcp.edu.au/fhcpcs`. El equipo proporcionó estos archivos localmente; no se ha comprobado su integridad contra una descarga oficial. La página del conjunto está enlazada en el [README del proyecto](../../README.md#el-reto).
 
-Se verificaron el inventario, la correspondencia de nombres y los tamaños para su incorporación a Git. La lectura completa de grafos y la validación independiente de los ciclos siguen pendientes en M2 de ROADMAP. Estos archivos no son resultados medidos de los algoritmos del proyecto.
+Se verificaron el inventario, la correspondencia de nombres y los tamaños para su incorporación a Git. La lectura completa de grafos y la validación independiente de los ciclos siguen pendientes en M3 de ROADMAP. Estos archivos no son resultados medidos de los algoritmos del proyecto.
