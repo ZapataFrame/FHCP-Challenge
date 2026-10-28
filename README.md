@@ -57,14 +57,18 @@ El informe incluirá tablas y gráficos por algoritmo, un contraste con resultad
 ## Equipo
 
 - Diego Eduardo Zapata Aguilar
-- Junior Arturo Vazquez Leonel
-- Cesar Euresti
-- Eder Omar Zuñiga Zavala
-- Elias de Jesus Zuñiga de Leon
+- Junior Arturo Vázquez Leonel
+- César Euresti
+- Éder Omar Zúñiga Zavala
+- Elías de Jesús Zúñiga de León
+
+La [fase de investigación del roadmap](ROADMAP.md#backlog-de-investigación) detalla los temas asignados, las cuentas de GitHub y los issues de seguimiento.
 
 ## Desarrollo con agentes
 
 Las instrucciones del proyecto están en [AGENTS.md](AGENTS.md) y los hitos con sus criterios de aceptación en [ROADMAP.md](ROADMAP.md). Las skills locales se encuentran en `.agents/skills/`. Los commits siguen la [convención Conventional Commits](AGENTS.md#commit-convention).
+
+Para proponer trabajo, usar la [plantilla de issue](.github/ISSUE_TEMPLATE/task.md); para entregar cambios, la [plantilla de PR](.github/PULL_REQUEST_TEMPLATE.md). Ambas usan **Overview** y **Criteria**. Asignar el responsable, el milestone y las etiquetas de área y etapa indicadas en el roadmap; vincular cada PR con su issue.
 
 El repositorio contiene la estructura inicial y los recursos de documentación. El lenguaje, las dependencias y los comandos ejecutables se definirán durante el primer hito técnico; todavía no hay algoritmos implementados ni benchmarks ejecutados.
 
