@@ -22,10 +22,14 @@ Mantén cada commit centrado en una tarea. Escribe documentación en español y 
 
 Los commits siguen [Conventional Commits](AGENTS.md#commit-convention): `type(scope): short summary`, con el resumen en inglés e imperativo.
 
+### Entregables de investigación
+
+Para los issues #1–#6, usa la [plantilla Markdown](docs/templates/research-deliverable.md) y la [guía de citas y capturas](docs/research/README.md). Incluye las entradas del `.bib` compartido y las imágenes junto con el documento.
+
 Siguiendo el ejemplo anterior:
 
 ```bash
-git add docs/research/graph-theory.md
+git add docs/research/graph-theory.md docs/research/references.bib docs/research/evidence/
 git diff --cached
 git diff --cached --check
 git commit -m "docs(research): document Hamiltonian cycle theory"
