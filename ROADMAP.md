@@ -23,6 +23,8 @@ Aceptación: decisiones trazables en `docs/decisions/`, fuentes registradas y en
 
 ## M2 — Graph loading and validation
 
+Dataset incorporado el 2026-10-28: 1001 instancias en `data/raw/FHCPCS/` y 1001 archivos de soluciones en `data/raw/FHCPCS_sols/`, conservados sin modificar. Se comprobaron conteos y tamaños con `find`, `wc -l` y `du -sh`; la correspondencia de nombres y el tamaño máximo se comprobaron con Python estándar. Se revisó el contenido preparado mediante `git diff --cached` y `git diff --cached --check`. El chequeo detectó finales CRLF en los originales y un espacio final en `COMMENT : ` de cada solución; se conservaron para no alterar los datos. `git diff --cached --check -- ROADMAP.md data/raw/README.md` pasó sin incidencias. Estas comprobaciones permiten versionar los archivos; no validan grafos ni ciclos ni completan el hito.
+
 - [ ] Implementar lectura del formato realmente seleccionado y conservación de identificadores originales.
 - [ ] Implementar validación independiente de ciclos y rechazo de entradas malformadas.
 - [ ] Incorporar fixtures pequeños positivos y negativos con resultados conocidos.
