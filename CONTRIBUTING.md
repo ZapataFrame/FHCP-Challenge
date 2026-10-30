@@ -41,3 +41,7 @@ git push -u origin docs/1-graph-theory
 Abre la PR hacia `main` y completa la [plantilla del repositorio](.github/PULL_REQUEST_TEMPLATE.md): **Overview** para explicar el cambio y **Criteria** para comprobar la entrega. Indica qué verificaste; si es investigación, incluye las fuentes.
 
 Vincula el issue con `Closes #1` si lo resuelve por completo o `Refs #1` si es un avance parcial. Asigna al responsable, solicita revisión y atiende los comentarios con nuevos commits en la misma rama. Actualiza el roadmap cuando cambie el estado de la tarea.
+
+## Trabajar con GitHub CLI
+
+El flujo del equipo es leer el issue completo y el hito, confirmar responsable y dependencias, preparar una rama, verificar la entrega y abrir una PR con la plantilla del repositorio para solicitar revisión. El issue permanece abierto hasta integrar la entrega aceptada en `main`; el hito se cierra al cumplir todos sus criterios. Puede hacerse desde la interfaz web de GitHub o con [GitHub CLI](https://cli.github.com/manual/), cuya documentación oficial explica cómo consultar y administrar issues, hitos y PR.
