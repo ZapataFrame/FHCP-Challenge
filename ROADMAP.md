@@ -1,13 +1,13 @@
 # Roadmap
 
-La preparación del repositorio está completada. La investigación y el desarrollo siguen pendientes; todavía no hay fechas de entrega acordadas.
+La preparación del repositorio está completada. La investigación está en curso y el desarrollo sigue pendiente; todavía no hay fechas de entrega acordadas.
 
 ## Etapas
 
 | Hito | Tareas principales | Estado |
 | --- | --- | --- |
 | M0 · Preparación del repositorio | README, integrantes, estructura, instrucciones y enunciado. | Completado |
-| [M1 · Investigación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1) | Investigar fundamentos, metaheurísticas, representación, fitness y métricas; entregar documentos con fuentes. | Pendiente |
+| [M1 · Investigación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1) | Investigar fundamentos, metaheurísticas, representación, fitness y métricas; entregar documentos con fuentes. | En curso |
 | [M2 · Definición del problema y dataset](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) | Acordar stack, contratos, representación y fitness; seleccionar instancias y preparar el entorno. | Pendiente |
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | Pendiente |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Pendiente |
@@ -18,6 +18,8 @@ La preparación del repositorio está completada. La investigación y el desarro
 ## Investigación
 
 Los seis temas asignados pertenecen a M1. Cada issue contiene el entregable, sus fuentes y los criterios de aceptación.
+
+El [fundamento de teoría de grafos y ciclos hamiltonianos](docs/research/graph-theory.md) del #1 incluye definiciones, ejemplos positivos y negativos, dificultad computacional y bibliografía con capturas en su anexo. Está pendiente de revisión e integración para el cierre del issue; M1 continúa abierto con los demás temas pendientes.
 
 Formato de entrega: [guía de investigación](docs/research/README.md).
 
