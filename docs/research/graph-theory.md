@@ -7,15 +7,15 @@
 
 ## Desarrollo
 
-### 1. Alcance y relación con el assignment
+### 1. Planteamiento del problema
 
-La fase 1 del [enunciado](../sources/assignment.pdf), p. 1, solicita definir caminos y ciclos y justificar que un ciclo hamiltoniano recorre los $n$ vértices con exactamente $n$ aristas. Las fases 2 y 4, pp. 2–3, trasladan ese fundamento a la búsqueda con metaheurísticas, la devolución de un arreglo de vértices y la comprobación de soluciones.
+El problema del ciclo hamiltoniano consiste en determinar si un grafo contiene un ciclo simple que visite todos sus vértices [@haythorpe2018Fhcp, p. 98]. En su formulación constructiva, el objetivo es obtener una secuencia de vértices que certifique la existencia de ese ciclo.
 
-Este documento aporta la base matemática para la representación (#3), la función de evaluación (#5) y el futuro validador de M3. La notación de los ejemplos es expositiva: el contrato de entrada y salida, el mapeo de etiquetas y el formato FHCP se acordarán en M2, con la investigación del #4. No se establece aquí un stack ni se presentan ejecuciones experimentales.
+La formulación requiere distinguir la cobertura de los vértices de la existencia de las aristas que los conectan en el orden propuesto. Esta distinción fundamenta tanto la representación de las soluciones candidatas como la verificación de su factibilidad.
 
 ### 2. Definiciones y notación
 
-Se consideran grafos finitos, simples y no dirigidos. Esta delimitación sirve para las definiciones y ejemplos; el cargador deberá comprobar las propiedades de las instancias admitidas.
+Se consideran grafos finitos, simples y no dirigidos. Las definiciones y los ejemplos siguientes se restringen a esta clase de grafos.
 
 | Concepto | Definición |
 | --- | --- |
@@ -40,7 +40,7 @@ $$
 \pi=(\pi_0,\pi_1,\ldots,\pi_{n-1}).
 $$
 
-La definición anterior se traduce en las siguientes condiciones, todas necesarias y, conjuntamente, suficientes para $n\ge3$ [@haythorpe2018FHCPChallenge, p. 98]:
+La definición anterior se traduce en las siguientes condiciones, todas necesarias y, conjuntamente, suficientes para $n\ge3$ [@haythorpe2018Fhcp, p. 98]:
 
 1. **Tamaño:** la lista tiene exactamente $n$ elementos.
 2. **Pertenencia:** cada $\pi_i$ pertenece a $V$.
@@ -48,15 +48,15 @@ La definición anterior se traduce en las siguientes condiciones, todas necesari
 4. **Adyacencia interna:** $\{\pi_i,\pi_{i+1}\}\in E$ para cada $0\le i<n-1$.
 5. **Cierre:** $\{\pi_{n-1},\pi_0\}\in E$.
 
-**Justificación de la longitud.** Las posiciones consecutivas determinan $n-1$ aristas; el cierre aporta la restante. La visita única impide repetir vértices antes del retorno y, en un grafo simple con $n\ge3$, repetir aristas. Se obtiene así un ciclo con $n$ vértices distintos y $n$ aristas. Recíprocamente, ordenar los vértices de un ciclo hamiltoniano produce una lista que satisface las cinco condiciones. Esta es una deducción de la definición, no un resultado experimental.
+**Justificación de la longitud.** Las posiciones consecutivas determinan $n-1$ aristas; el cierre aporta la restante. La visita única impide repetir vértices antes del retorno y, en un grafo simple con $n\ge3$, repetir aristas. Se obtiene así un ciclo con $n$ vértices distintos y $n$ aristas. Recíprocamente, ordenar los vértices de un ciclo hamiltoniano produce una lista que satisface las cinco condiciones.
 
-Una **permutación de $V$** satisface las tres primeras condiciones, pero puede fallar en las dos últimas. Por tanto, preservar una permutación durante cruza, mutación o actualización de partículas conserva la legalidad de la representación, sin garantizar la factibilidad de la solución. La comprobación final debe ser independiente del fitness, como exigen las [invariantes del proyecto](../../AGENTS.md#scientific-invariants).
+Una **permutación de $V$** satisface las tres primeras condiciones, pero puede fallar en las dos últimas. Por tanto, preservar una permutación durante cruza, mutación o actualización de partículas conserva la legalidad de la representación, sin garantizar la factibilidad de la solución. La comprobación final debe verificar todas las condiciones anteriores de manera independiente del valor del fitness.
 
-También puede escribirse el ciclo con cierre explícito, $(\pi_0,\ldots,\pi_{n-1},\pi_0)$: aparecen $n+1$ posiciones, $n$ vértices distintos y $n$ aristas. Esa repetición final del origen es legítima. M2 deberá elegir y documentar una convención; el validador no debe aceptar las dos accidentalmente.
+También puede escribirse el ciclo con cierre explícito, $(\pi_0,\ldots,\pi_{n-1},\pi_0)$: aparecen $n+1$ posiciones, $n$ vértices distintos y $n$ aristas. Esa repetición final del origen es legítima. La verificación debe especificar qué convención utiliza para interpretar la longitud de la lista y la repetición del vértice inicial. Bajo la definición de ciclo simple adoptada, los grafos con $n<3$ no admiten un ciclo hamiltoniano.
 
 ### 4. Ejemplos conceptuales verificables
 
-Los siguientes grafos y rutas son de elaboración propia. Son ejemplos pequeños para razonar sobre las condiciones, **no instancias del FHCP ni resultados de un solver**.
+Los siguientes grafos y rutas son ejemplos de elaboración propia que ilustran las condiciones de validez. Su finalidad es conceptual; no constituyen mediciones experimentales.
 
 #### 4.1 Un mismo grafo, diferentes candidatos
 
@@ -95,11 +95,11 @@ Tener grado mínimo dos y ser conexo no basta. Como contraejemplo propio, consid
 
 El **problema de decisión** pregunta si $G$ contiene un ciclo hamiltoniano; Karp incluye las variantes dirigida y no dirigida entre los problemas completos para NP [@karp1972Reducibility, p. 94]. La NP-completitud combina pertenencia a NP, con certificados positivos verificables en tiempo polinómico, y NP-dureza: todo problema de NP se reduce a este en tiempo polinómico. No demuestra que cada instancia requiera tiempo exponencial ni descarta un algoritmo polinómico general; este implicaría $P=NP$ [@karp1972Reducibility, p. 86].
 
-En este proyecto se busca además **construir** el ciclo. Un procedimiento general que siempre lo encuentre, o certifique su inexistencia, permitiría responder la pregunta de decisión. Por ello, ese problema de búsqueda general es al menos tan difícil como el de decisión; esta es una consecuencia de la formulación de Karp, no una garantía de dificultad uniforme para todos los grafos [@karp1972Reducibility].
+La formulación constructiva exige además **obtener** el ciclo. Un procedimiento general que siempre lo encuentre, o certifique su inexistencia, permitiría responder la pregunta de decisión. Por ello, ese problema de búsqueda general es al menos tan difícil como el de decisión; esta es una consecuencia de la formulación de Karp, no una garantía de dificultad uniforme para todos los grafos [@karp1972Reducibility].
 
 Una ilustración combinatoria propia ayuda a entender la búsqueda por permutaciones. Sin fijar un origen hay $n!$ listas candidatas. Fijando un vértice inicial quedan $(n-1)!$; identificando además ambos sentidos en grafos no dirigidos, hay $(n-1)!/2$ órdenes cíclicos para $n\ge3$. Este conteo se refiere a órdenes candidatos: muchos pueden contener pares que no son aristas del grafo. Describe la enumeración ingenua, no una cota inferior para todos los algoritmos.
 
-La verificación de una lista requiere revisar sus $n$ vértices y sus $n$ pares cíclicos. **Si** la pertenencia y la adyacencia se consultan en tiempo constante, y se usa una estructura de marcas para detectar repetidos, el trabajo de esa verificación es $O(n)$, con $O(n)$ memoria auxiliar. Esta cuenta es una deducción de las operaciones descritas, excluye cargar o construir la representación del grafo y no compromete el diseño de M2. Una búsqueda lineal en listas de vecinos tendría otro costo.
+La verificación de una lista requiere revisar sus $n$ vértices y sus $n$ pares cíclicos. **Si** la pertenencia y la adyacencia se consultan en tiempo constante, y se usa una estructura de marcas para detectar repetidos, el trabajo de esa verificación es $O(n)$, con $O(n)$ memoria auxiliar. Esta cota se deduce de las operaciones descritas y excluye el costo de cargar o construir la representación del grafo. Una búsqueda lineal en listas de vecinos tendría otro costo.
 
 Para interpretar una ejecución, deben distinguirse estas situaciones:
 
@@ -114,16 +114,11 @@ Las distinciones de la tabla se deducen de la pregunta de existencia: un testigo
 
 ### 6. Implicaciones específicas para el FHCP Challenge
 
-Haythorpe presenta el conjunto como 1001 instancias conocidas como hamiltonianas, seleccionadas por dificultad estructural, no únicamente por tamaño [@haythorpe2018FHCPChallenge, pp. 99–100]. Así, no resolver una instancia del conjunto indica una limitación de la búsqueda ejecutada, no un descubrimiento de no hamiltonicidad. La clasificación NP-completa corresponde al problema general de decisión; el reto práctico del dataset consiste en construir un ciclo cuya existencia ya se conoce.
+Haythorpe presenta el conjunto como 1001 instancias conocidas como hamiltonianas, seleccionadas por dificultad estructural, no únicamente por tamaño [@haythorpe2018Fhcp, pp. 99–100]. Así, no resolver una instancia del conjunto indica una limitación de la búsqueda ejecutada, no un descubrimiento de no hamiltonicidad. La clasificación NP-completa corresponde al problema general de decisión; el reto práctico del dataset consiste en construir un ciclo cuya existencia ya se conoce.
 
-De este fundamento se desprenden tareas para las etapas siguientes:
+En la evaluación de metaheurísticas, estas propiedades permiten separar la legalidad de la representación, la factibilidad del candidato y el desempeño de la búsqueda. Preservar permutaciones mantiene la cobertura y la unicidad; comprobar las aristas internas y el cierre determina si la ruta constituye un ciclo del grafo.
 
-- **M2, representación:** documentar el tipo de grafo admitido, las etiquetas y la convención de cierre; distinguir errores de representación de rutas que incumplen adyacencias.
-- **M3, validación:** comprobar tamaño, pertenencia, visita única, cobertura, pares internos y cierre de manera independiente del solver y del fitness. En grafos simples, $n<3$ no admite un ciclo simple bajo la definición usada aquí; el contrato deberá hacer explícito su tratamiento.
-- **M4–M5, algoritmos:** preservar permutaciones cuando esa sea la representación elegida y someter todo supuesto éxito al validador.
-- **M6, evaluación:** contar como éxito solo un ciclo completo validado y conservar los intentos sin solución como fallos de búsqueda bajo su presupuesto. Las métricas y el protocolo se desarrollan en #6 y M6.
-
-Estos puntos son consecuencias para el diseño futuro. Los ejemplos de la sección 4 sirven como referencia conceptual para pruebas posteriores, sin constituir un parser, un validador implementado ni un benchmark.
+Por tanto, un éxito de búsqueda requiere un ciclo completo validado. Los intentos que agotan su presupuesto sin obtenerlo expresan una limitación del procedimiento bajo esas condiciones. Esta interpretación evita equiparar una solución parcial o un valor favorable del fitness con un certificado de hamiltonicidad.
 
 ## Conclusiones
 
@@ -131,7 +126,7 @@ Un ciclo hamiltoniano requiere cobertura de todos los vértices, visita única, 
 
 El problema general es NP-completo en su versión de decisión, pero un ciclo propuesto puede verificarse en tiempo polinómico. Los ejemplos muestran tanto candidatos inválidos en un grafo hamiltoniano como un grafo cuya no hamiltonicidad se demuestra por estructura. Esa diferencia impide interpretar el agotamiento de una heurística como una prueba de inexistencia.
 
-Quedan para los issues relacionados y los hitos técnicos la selección e inspección de instancias, los contratos de representación, el fitness, la implementación y la medición del desempeño. Esta entrega cubre el fundamento teórico del #1; el cierre formal del issue queda sujeto a revisión e integración.
+En el FHCP Challenge Set, donde la existencia de ciclos hamiltonianos es conocida, la evaluación se centra en la capacidad de construirlos y verificarlos bajo un presupuesto de búsqueda. La separación entre representación, factibilidad y evidencia permite interpretar los resultados sin atribuir al fracaso de una heurística una conclusión sobre la inexistencia de soluciones.
 
 ## Referencias
 
@@ -139,7 +134,7 @@ Quedan para los issues relacionados y los hitos técnicos la selección e inspec
 
 - [@diestel2025GraphTheory6] Reinhard Diestel, *Graph Theory*, 6.ª ed., Graduate Texts in Mathematics, vol. 173, Springer, 2025. [DOI y ficha editorial](https://doi.org/10.1007/978-3-662-70107-2). Texto consultable del autor: [capítulo 1](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf) y [capítulo 10](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch10.pdf).
 - [@karp1972Reducibility] Richard M. Karp, “Reducibility among Combinatorial Problems”, en *Complexity of Computer Computations*, pp. 85–103, Plenum Press, 1972. [DOI y ficha editorial](https://doi.org/10.1007/978-1-4684-2001-2_9). [Texto original alojado en George Washington University](https://www2.seas.gwu.edu/~simhaweb/champalg/tsp/papers/KarpOriginal.pdf).
-- [@haythorpe2018FHCPChallenge] Michael Haythorpe, “FHCP challenge set: The first set of structurally difficult instances of the hamiltonian cycle problem”, *Bulletin of the Institute of Combinatorics and its Applications*, vol. 83, pp. 98–107, 2018. [Reimpresión de la revista](https://bica.the-ica.org/Volumes/83/Reprints/BICA2017-32-Main-Reprint.pdf). La fecha de publicación es 2018; el [depósito posterior en arXiv](https://arxiv.org/abs/1902.10352) es de 2019.
+- [@haythorpe2018Fhcp] Michael Haythorpe, “FHCP challenge set: The first set of structurally difficult instances of the hamiltonian cycle problem”, *Bulletin of the Institute of Combinatorics and its Applications*, vol. 83, pp. 98–107, 2018. [Reimpresión de la revista](https://bica.the-ica.org/Volumes/83/Reprints/BICA2017-32-Main-Reprint.pdf). La fecha de publicación es 2018; el [depósito posterior en arXiv](https://arxiv.org/abs/1902.10352) es de 2019.
 
 ## Anexo de referencias
 
@@ -163,10 +158,10 @@ Las capturas son rasterizaciones PNG a **300 ppp** de páginas completas de los 
 
 ![Primera página de Reducibility among Combinatorial Problems de Richard M. Karp](evidence/karp1972Reducibility.png)
 
-### haythorpe2018FHCPChallenge
+### haythorpe2018Fhcp
 
 - **Fecha de captura:** 2026-10-30.
 - **Fuente:** [reimpresión del Bulletin of the ICA](https://bica.the-ica.org/Volumes/83/Reprints/BICA2017-32-Main-Reprint.pdf).
 - **Descripción:** primera página del artículo, p. 98, página 2 del PDF después de la cubierta de la revista. Incluye título, autor, volumen 83, año 2018, intervalo de páginas y fechas de recepción y aceptación.
 
-![Primera página del artículo de Michael Haythorpe sobre el FHCP Challenge Set, publicado en 2018](evidence/haythorpe2018FHCPChallenge.png)
+![Primera página del artículo de Michael Haythorpe sobre el FHCP Challenge Set, publicado en 2018](evidence/haythorpe2018Fhcp-details.png)
