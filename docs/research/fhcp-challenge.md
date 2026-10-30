@@ -128,6 +128,21 @@ Se priorizó resolver más grafos; en empate, la recepción más temprana. Conta
 
 Fuentes: [@haythorpe2018Fhcp, secciones 2–3; @cohenCoudert2017Challenge, «L’oracle» y «Conclusion»; @flindersFhcpChallenge].
 
+#### Referencias temporales para las instancias candidatas
+
+Tiempos publicados por Cohen y Coudert, no mediciones del proyecto. Su oráculo usa programación lineal entera; el relato identifica SageMath y CPLEX sin precisar versiones. La tabla separa el oráculo inicial de las mejoras estructurales posteriores [@cohenCoudert2017Challenge, «L’oracle», «La famille du 1001» y «Conclusion»].
+
+| Instancia candidata | Oráculo inicial | Mejora estructural posterior | Localizador |
+| --- | ---: | --- | --- |
+| `graph1.hcp` | 0.76 s | Sin tiempo individual publicado. | «L’oracle», fila 1. |
+| `graph2.hcp` | 0.01 s | Sin tiempo individual publicado. | Misma tabla, fila 2. |
+| `graph8.hcp` | 1574.00 s | Sin tiempo individual publicado. | Misma tabla, fila 8. |
+| `graph12.hcp` | 89631.00 s | Menos de 1 s con sus métodos estructurales; no atribuirlo al oráculo inicial. | Misma tabla, fila 12 y párrafo posterior. |
+| `graph1000.hcp` | 5 min (≈300 s; conversión del tiempo narrado). | Sin tiempo individual posterior publicado. | Párrafo de «L’oracle». |
+| `graph1001.hcp` | Sin tiempo publicado. | Descomposición en bloques descrita, sin tiempo total publicado. | «La famille du 1001». |
+
+No se especifican hardware, repeticiones ni alcance del cronometraje en esos datos. No permiten calcular una aceleración reproducible frente a nuestros algoritmos; en particular, los tiempos de `graph12.hcp` corresponden a procedimientos distintos.
+
 985/1001 ≈ **98.40 %** es una proporción calculada del resultado histórico. No es una medición propia ni demuestra superioridad sobre experimentos con otro subconjunto y presupuesto. Los dieciséis casos resistentes no son grafos demostrados no hamiltonianos. El relato menciona diez segundos para consultas particulares durante eliminación de aristas; ese valor **no es un presupuesto general del concurso** [@cohenCoudert2017Challenge, «Les sommets de degré 2»].
 
 ### 6. Criterios propuestos de benchmarking para M6
@@ -175,7 +190,7 @@ Se contrastaron metadatos entre arXiv y Flinders, se consultaron secciones perti
 
 Para evaluar las fuentes se distinguió autoridad institucional sobre formatos, publicación académica sobre construcción/metodología y relato de participantes sobre su experiencia. Haythorpe creó el conjunto; Cohen y Coudert participaron en el concurso: su interés intelectual se hace explícito, sin tratar sus textos como evaluación independiente universal. No se verificaron índices Scopus/WoS ni auditorías editoriales exhaustivas y no se atribuye a esos controles un resultado favorable.
 
-Se empleó IA para búsqueda, organización y verificación documental, con el modo de comprobación de fuentes de [`deep-research`](https://github.com/Imbad0202/academic-research-skills/blob/main/deep-research/SKILL.md) y las skills locales pertinentes. La skill externa se consultó para esta tarea; no se instaló como dependencia del proyecto. Las capturas identifican fuentes; no certifican aceptación científica ni sustituyen la revisión humana. Consultar archivos temporales no implementa ni valida la ingesta. No se ejecutaron benchmarks ni se eligieron stack, parámetros o protocolo definitivo.
+Se empleó IA para apoyar la búsqueda, organización y verificación documental. Las capturas identifican las fuentes y no sustituyen la revisión humana. La inspección temporal del dataset no implementa la ingesta; no se ejecutaron benchmarks ni se eligieron stack, parámetros o protocolo definitivo.
 
 ## Conclusiones
 
