@@ -59,8 +59,9 @@ Abrir solo la skill pertinente a la tarea. Las rutas siguientes son relativas a 
 
 ## GitHub issues and milestones
 
-- Usar GitHub CLI (`gh`) para consultar issues, responsables, milestones y PR. La instalación, autenticación y los comandos están en [CONTRIBUTING.md](CONTRIBUTING.md#trabajar-con-github-cli).
+- Consultar issues, responsables, milestones y PR desde la interfaz web de GitHub o GitHub CLI (`gh`), según las herramientas disponibles. El flujo del equipo está en [CONTRIBUTING.md](CONTRIBUTING.md).
 - Antes de trabajar, leer el issue completo y sus comentarios, confirmar responsable y milestone, revisar sus dependencias y los criterios de cierre del hito. No asumir que el resumen del roadmap sustituye el issue.
+- Limitar cada PR al alcance y los criterios del issue. Si hace falta trabajo adicional ajeno a ese alcance, agruparlo en otro issue y otra PR, explicar sus razones y completar **Overview** y **Criteria** según las plantillas del repositorio.
 - Asignar a la persona indicada por el equipo, no a una identidad inventada para el agente. Si cambia el alcance o falta acceso, comunicarlo y conservar el avance verificable.
 - Mantener el issue abierto durante la implementación y revisión. Abrir una PR con `Closes #n` solo cuando cubra todos los criterios; usar `Refs #n` para avances parciales. Solicitar las revisiones indicadas y registrar comprobaciones y limitaciones en la PR.
 - No cerrar un issue ni un milestone por haber abierto una PR. El cierre del issue se produce al integrar la entrega aceptada en `main`; el hito requiere verificar todos sus criterios y tareas. `Open`/`Closed` de un issue es distinto de `Status` en GitHub Projects.
