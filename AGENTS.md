@@ -57,6 +57,14 @@ Abrir solo la skill pertinente a la tarea. Las rutas siguientes son relativas a 
 | Diseñar o ejecutar comparativas | `.agents/skills/fhcp-benchmark/SKILL.md` |
 | Escribir y compilar el informe | `.agents/skills/fhcp-latex-report/SKILL.md` |
 
+## GitHub issues and milestones
+
+- Usar GitHub CLI (`gh`) para consultar issues, responsables, milestones y PR. La instalación, autenticación y los comandos están en [CONTRIBUTING.md](CONTRIBUTING.md#trabajar-con-github-cli).
+- Antes de trabajar, leer el issue completo y sus comentarios, confirmar responsable y milestone, revisar sus dependencias y los criterios de cierre del hito. No asumir que el resumen del roadmap sustituye el issue.
+- Asignar a la persona indicada por el equipo, no a una identidad inventada para el agente. Si cambia el alcance o falta acceso, comunicarlo y conservar el avance verificable.
+- Mantener el issue abierto durante la implementación y revisión. Abrir una PR con `Closes #n` solo cuando cubra todos los criterios; usar `Refs #n` para avances parciales. Solicitar las revisiones indicadas y registrar comprobaciones y limitaciones en la PR.
+- No cerrar un issue ni un milestone por haber abierto una PR. El cierre del issue se produce al integrar la entrega aceptada en `main`; el hito requiere verificar todos sus criterios y tareas. `Open`/`Closed` de un issue es distinto de `Status` en GitHub Projects.
+
 ## Verification and handoff
 
 Verificar las propiedades afectadas por cada cambio. En lógica de grafos, cubrir entrada inválida, permutación, aristas y cierre; en operadores estocásticos, reproducibilidad y preservación de invariantes. No confundir validación estructural de estas skills con validación de su comportamiento.
