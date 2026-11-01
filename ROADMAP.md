@@ -33,3 +33,5 @@ Formato de entrega: [guía de investigación](docs/research/README.md).
 Las tareas de M2–M7 se desglosarán en issues al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
 
 El [entregable del issue #4](docs/research/fhcp-challenge.md) incluye fuentes, capturas, inspección documental del archivo oficial y propuestas para M2/M6. La [PR #9](https://github.com/ZapataFrame/FHCP-Challenge/pull/9) registra la entrega y sus correcciones de revisión; el estado de integración y cierre se consulta en la PR y el issue #4. M1 requiere además las otras cinco entregas y sus criterios. No se han completado M2 ni M3 por inspeccionar archivos durante la investigación.
+
+El [entregable del issue #3](docs/research/search-space.md) compara representaciones del grafo y de candidatos, propone índices y cierre, y analiza operadores y validación independiente. Incorpora la teoría del issue #1, integrado mediante la [PR #10](https://github.com/ZapataFrame/FHCP-Challenge/pull/10). La entrega del #3 queda pendiente de revisión e integración; las convenciones descritas son propuestas para M2, sin contratos aprobados ni implementación.
