@@ -6,7 +6,7 @@
 - **Issue:** [#6 · Investigar las métricas de evaluación en IA](https://github.com/ZapataFrame/FHCP-Challenge/issues/6).
 - **Hito:** M1 — Research.
 - **Fecha de consulta:** 2026-11-02.
-- **Dependencias de cierre:** #4 y #5, ambos cerrados en GitHub al consultar. El #4 está integrado mediante la [PR #9](https://github.com/ZapataFrame/FHCP-Challenge/pull/9). El documento del #5 se consultó en el commit publicado `0265e655134deeb14704231cd00c5e4bce908f08`, aún fuera de `main`; se enlaza esa versión fija y se distingue su disponibilidad de su integración.
+- **Dependencias de cierre:** #4 y #5, integrados mediante las [PR #9](https://github.com/ZapataFrame/FHCP-Challenge/pull/9) y [PR #14](https://github.com/ZapataFrame/FHCP-Challenge/pull/14). La consulta inicial de #5 usó `0265e655134deeb14704231cd00c5e4bce908f08`; su cotejo con la versión aceptada solo presenta actualizaciones de seguimiento, sin cambios en fórmulas, ejemplos ni evidencias.
 - **Alcance:** investigación y propuestas de medición para discusión en M2/M6. No fija el protocolo experimental, implementa instrumentación ni presenta resultados medidos.
 
 ## Desarrollo
@@ -136,7 +136,7 @@ Se propone informar N/A cuando el denominador de la fórmula correspondiente es 
 
 #### 5.1 Aplicación al solver FHCP
 
-Haythorpe especifica que las 1001 instancias son hamiltonianas [@haythorpe2018Fhcp, §1, p. 2 de arXiv v1]. De ello se deduce que no existe una clase de grafos no hamiltonianos dentro de ese conjunto. Además, el solver produce un certificado o termina sin encontrarlo; **«sin certificado» es un resultado inconcluso, no una predicción justificada de inexistencia**.
+Haythorpe especifica que las 1001 instancias son hamiltonianas [@haythorpe2018Fhcp, §1, p. 3 de arXiv v1]. De ello se deduce que no existe una clase de grafos no hamiltonianos dentro de ese conjunto. Además, el solver produce un certificado o termina sin encontrarlo; **«sin certificado» es un resultado inconcluso, no una predicción justificada de inexistencia**.
 
 Por eso se propone **no utilizar precisión, recall y F1 como métricas principales de la búsqueda**. La tasa de éxito validado conserva el significado operativo requerido. Tampoco se compara la ruta con un único tour oficial para contar aciertos de posiciones o aristas: podría existir otro ciclo igualmente válido, con otra orientación u origen.
 
@@ -195,7 +195,7 @@ Se hizo una revisión documental acotada de métricas de clasificación y evalua
 
 Se leyeron las secciones citadas del artículo de clasificación alojado en el laboratorio de sus autores, del preprint metodológico COCO y de las fuentes ya registradas del #4. El DOI, autores, revista y páginas de Sokolova y Lapalme se cotejaron con Crossref. Las versiones arXiv y editorial del mismo trabajo se tratan como una fuente, no como replicaciones independientes. La revisión de clasificación aporta definiciones, COCO aporta distinciones metodológicas y FHCP delimita el dataset; ninguno demuestra el rendimiento de nuestros algoritmos.
 
-El insumo del #5 se leyó en la rama publicada `docs/5-evolution-fitness`, commit fijo indicado arriba. Su cierre en GitHub no se presenta como integración: habrá que cotejarlo si su versión aceptada cambia. No se copia su documento ni se resuelve su integración dentro del alcance de #6. Se empleó IA como apoyo de búsqueda y organización; ejemplos y aplicaciones al proyecto son elaboraciones analíticas, sin experimentos del repositorio.
+El insumo del #5 se leyó en la rama publicada `docs/5-evolution-fitness`, commit fijo indicado arriba. Se cotejó con la versión aceptada mediante la PR #14: solo cambian el seguimiento de dependencias y los enlaces de entrega; el contenido de fitness utilizado aquí se conserva. El enlace fijo mantiene la trazabilidad de la consulta original. Se empleó IA como apoyo de búsqueda y organización; ejemplos y aplicaciones al proyecto son elaboraciones analíticas, sin experimentos del repositorio.
 
 ## Conclusiones
 
@@ -210,7 +210,7 @@ Precisión, recall y F1 se definen y fundamentan, pero su uso requiere una tarea
 - [@beiranvand2017BestPractices] Vahid Beiranvand, Warren Hare y Yves Lucet, “Best practices for comparing optimization algorithms”, *Optimization and Engineering*, 18, 815–848, 2017. [DOI](https://doi.org/10.1007/s11081-017-9366-1); [arXiv v1 consultada](https://arxiv.org/abs/1709.08242v1), §§4.1–4.2, pp. 8–10 de esa copia.
 - [@hansen2016PerformanceAssessment] Nikolaus Hansen, Anne Auger, Dimo Brockhoff, Dejan Tušar y Tea Tušar, *COCO: Performance Assessment*, preprint arXiv:1605.03560v1, 2016. [Versión consultada](https://arxiv.org/abs/1605.03560v1), §§2.1–2.3, pp. 4–6. Se identifica como preprint, sin atribuirle una revista.
 - [@sokolovaLapalme2009Classification] Marina Sokolova y Guy Lapalme, “A systematic analysis of performance measures for classification tasks”, *Information Processing & Management*, 45(4), 427–437, 2009. [DOI](https://doi.org/10.1016/j.ipm.2009.03.002); [copia institucional](https://rali.iro.umontreal.ca/rali/sites/default/files/publis/SokolovaLapalme-JIPM09.pdf), §3, tablas 1–2.
-- [@haythorpe2018Fhcp] Michael Haythorpe, “FHCP Challenge Set: The First Set of Structurally Difficult Instances of the Hamiltonian Cycle Problem”, *Bulletin of the ICA*, 83, 98–107, 2018. [arXiv v1 depositada en 2019](https://arxiv.org/abs/1902.10352v1), §1, p. 2 de esa copia.
+- [@haythorpe2018Fhcp] Michael Haythorpe, “FHCP Challenge Set: The First Set of Structurally Difficult Instances of the Hamiltonian Cycle Problem”, *Bulletin of the ICA*, 83, 98–107, 2018. [arXiv v1 depositada en 2019](https://arxiv.org/abs/1902.10352v1), §1, p. 3 de esa copia.
 
 ## Anexo de referencias
 
