@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** investigación M1 en curso; [entrega de formatos y criterios FHCP](docs/research/fhcp-challenge.md) preparada para revisión. Implementación, experimentos y resultados pendientes.
+> **Estado:** investigación M1 documentada en [seis entregas](ROADMAP.md#investigación); su cierre tras integrar la PR #13 se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). Implementación, experimentos y resultados pendientes.
 
 ## El reto
 
