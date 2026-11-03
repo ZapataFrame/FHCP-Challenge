@@ -6,7 +6,7 @@
 - **Issue:** [#5 · Investigar el módulo evolutivo, las heurísticas y el fitness](https://github.com/ZapataFrame/FHCP-Challenge/issues/5).
 - **Hito:** M1 — Research.
 - **Fecha de consulta:** 2026-11-01, zona America/Mexico_City.
-- **Dependencias de cierre:** #3, integrado mediante la [PR #11](https://github.com/ZapataFrame/FHCP-Challenge/pull/11); #2, pendiente de aceptación e integración al consultar la [PR #12](https://github.com/ZapataFrame/FHCP-Challenge/pull/12).
+- **Dependencias de cierre:** #3 y #2, integrados mediante las [PR #11](https://github.com/ZapataFrame/FHCP-Challenge/pull/11) y [PR #12](https://github.com/ZapataFrame/FHCP-Challenge/pull/12).
 - **Alcance:** investigación documental y propuestas para M2. No se implementan algoritmos, no se ejecutan experimentos y no se selecciona un fitness definitivo.
 
 ## Desarrollo
@@ -17,7 +17,7 @@
 
 La [teoría de grafos](graph-theory.md) establece qué constituye una solución y la [representación del espacio de búsqueda](search-space.md) propone cómo almacenarla. La investigación de [metaheurísticas del issue #2](https://github.com/ZapataFrame/FHCP-Challenge/blob/0642c4fcfbe6656cf53b6901a29af35e9db37252/docs/research/metaheuristics.md) describe cómo producir y modificar candidatos. Esta entrega conecta esas piezas mediante decodificación, evaluación y uso de la calidad durante la búsqueda.
 
-Se consultó el #2 en la rama `origin/docs/2-metaheuristics`, commit `0642c4f`, porque aún no estaba integrado en la base de esta entrega. Sus variantes —GA con OX, SA con intercambio, Ant System penalizado, ABC discreto, DE/rand/1/bin y PSO global con claves— son propuestas revisables. El enlace se fija al commit consultado para que no dependa de que el archivo exista en esta rama.
+Se consultó el #2 en la rama `origin/docs/2-metaheuristics`, commit `0642c4f`, antes de su integración en la base de esta entrega. Sus variantes —GA con OX, SA con intercambio, Ant System penalizado, ABC discreto, DE/rand/1/bin y PSO global con claves— son propuestas revisables. El enlace conserva el commit consultado como referencia histórica; el documento y su manifiesto coinciden con la versión aceptada mediante la PR #12.
 
 La revisión utiliza fuentes académicas y primarias: un libro del autor, un informe técnico de sus autores, un artículo sobre operadores y un tratado de grafos. Se consultaron sus PDF originales y las versiones identificadas en Referencias. Es una revisión acotada, no sistemática. Las funciones de evaluación, pruebas de equivalencia, ejemplos y consecuencias específicas para FHCP que siguen son **elaboraciones propias**, salvo atribución expresa. No se presenta evidencia experimental de superioridad de una alternativa.
 
@@ -277,7 +277,7 @@ Las evaluaciones no son unidades de trabajo idénticas entre algoritmos: decodif
 | Resultados | Separar mejor candidato, certificado, agotamiento y error; no convertir el mejor fitness en tasa de éxito. |
 | Evidencia futura | Coordinar con #6 instancia, algoritmo, configuración, semilla, presupuesto, entorno y versión, sin fijar aquí el protocolo de M6. |
 
-El #3 está integrado. La contribución #2 debe cotejarse con su versión aceptada antes de cerrar #5. Las decisiones definitivas se registrarán en M2. Preparar este documento no completa M1 ni sustituye la PR, su revisión e integración.
+Las contribuciones #3 y #2 están integradas; el cotejo de #2 con su versión aceptada no presenta diferencias respecto a `0642c4f`. La [PR #14](https://github.com/ZapataFrame/FHCP-Challenge/pull/14) registra esta entrega y sus verificaciones. Las decisiones definitivas se registrarán en M2; esta entrega documental no completa M1 ni acredita implementación o resultados experimentales.
 
 ## Conclusiones
 
