@@ -8,7 +8,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | --- | --- | --- |
 | M0 · Preparación del repositorio | README, integrantes, estructura, instrucciones y enunciado. | Completado |
 | [M1 · Investigación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1) | Investigar fundamentos, metaheurísticas, representación, fitness y métricas; entregar documentos con fuentes. | Completado al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) |
-| [M2 · Definición del problema y dataset](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) | Acordar stack, contratos, representación y fitness; seleccionar instancias y preparar el entorno. | Pendiente |
+| [M2 · Definición del problema y dataset](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) | Acordar stack, contratos, representación y fitness; seleccionar instancias y preparar el entorno. | En curso; issues asignados |
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | Pendiente |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Pendiente |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Pendiente |
@@ -30,7 +30,7 @@ Formato de entrega: [guía de investigación](docs/research/README.md).
 | Módulo evolutivo, heurísticas y fitness | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#5](https://github.com/ZapataFrame/FHCP-Challenge/issues/5) | [Documento](docs/research/evolution-and-fitness.md) · [PR #14](https://github.com/ZapataFrame/FHCP-Challenge/pull/14) |
 | Métricas de evaluación en IA | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#6](https://github.com/ZapataFrame/FHCP-Challenge/issues/6) | [Documento](docs/research/evaluation-metrics.md) · [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) |
 
-Las tareas de M2–M7 se desglosarán en issues al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
+Las tareas de M3–M7 se desglosarán en issues al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
 
 El [entregable del issue #4](docs/research/fhcp-challenge.md) incluye fuentes, capturas, inspección documental del archivo oficial y propuestas para M2/M6. La [PR #9](https://github.com/ZapataFrame/FHCP-Challenge/pull/9) registra la entrega y sus correcciones de revisión; el estado de integración y cierre se consulta en la PR y el issue #4. El cierre de M1 requiere las seis entregas y los criterios de sus issues. No se han completado M2 ni M3 por inspeccionar archivos durante la investigación.
 
@@ -41,3 +41,19 @@ El [documento del issue #2](docs/research/metaheuristics.md) introduce las seis 
 El [entregable del issue #5](docs/research/evolution-and-fitness.md) conecta codificación, decodificación, evaluación y búsqueda; compara conteo de conexiones faltantes y sus transformaciones, evaluación binaria, ponderación y continuidad como desempate. Incluye ejemplos conceptuales con cierre, validación independiente, fuentes y evidencias. Las dependencias #3 y #2 están satisfechas mediante las [PR #11](https://github.com/ZapataFrame/FHCP-Challenge/pull/11) y [PR #12](https://github.com/ZapataFrame/FHCP-Challenge/pull/12), ya integradas; el documento y el manifiesto de #2 consultados en `0642c4f` coinciden con la versión aceptada. La [PR #14](https://github.com/ZapataFrame/FHCP-Challenge/pull/14) registra la entrega y sus verificaciones; el estado de integración y cierre se consulta en la PR y el issue #5. La selección definitiva del fitness corresponde a M2.
 
 El [entregable del issue #6](docs/research/evaluation-metrics.md) define costo, iteraciones, éxito, tiempo, precisión, recall y F1, con fórmulas, limitaciones y ejemplos conceptuales. Propone evidencia mínima y distingue fallos, timeouts, fitness y validación sin fijar el protocolo de M6. Incorpora #4 y la versión aceptada de #5, integrados mediante las [PR #9](https://github.com/ZapataFrame/FHCP-Challenge/pull/9) y [PR #14](https://github.com/ZapataFrame/FHCP-Challenge/pull/14). La [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) registra la entrega, su revisión y las verificaciones de cierre de M1. Las entregas #1–#5 ya están integradas; integrar #13 completa las seis entregas requeridas. El estado de cierre se consulta en el issue #6 y el milestone M1; no se presentan mediciones ni se completan M2–M7.
+
+## Definición del problema y dataset
+
+El [milestone M2](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) convierte la investigación de M1 en decisiones revisadas para implementar el proyecto.
+
+| Tarea | Responsable | Issue | Depende de |
+| --- | --- | --- | --- |
+| Acordar stack y preparar el entorno mínimo | Junior Arturo Vázquez Leonel · @Arturo2430 | [#15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15) | — |
+| Seleccionar instancias FHCP y registrar procedencia | Diego Eduardo Zapata Aguilar · @ZapataFrame | [#16](https://github.com/ZapataFrame/FHCP-Challenge/issues/16) | — |
+| Definir los contratos de grafo y ruta | César Euresti · @cesar-upv | [#17](https://github.com/ZapataFrame/FHCP-Challenge/issues/17) | — |
+| Seleccionar el costo o fitness de búsqueda | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#18](https://github.com/ZapataFrame/FHCP-Challenge/issues/18) | #17 |
+| Definir el contrato del solver y su resultado | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#19](https://github.com/ZapataFrame/FHCP-Challenge/issues/19) | #15, #18 |
+
+Los issues #15–#17 pueden avanzar en paralelo. Para #18 y #19 se pueden preparar borradores; la decisión definitiva y el cierre esperan la aprobación e integración en `main` de sus dependencias.
+
+**Cierre de M2:** cinco entregas revisadas e integradas, decisiones trazables en `docs/decisions/`, selección FHCP con procedencia verificable y entorno mínimo con comandos comprobados. La carga y la validación ejecutables corresponden a M3; el protocolo de comparación, a M6.
