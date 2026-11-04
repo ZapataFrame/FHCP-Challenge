@@ -19,6 +19,13 @@ Los rasgos se atribuyen al [relato de Cohen y Coudert](https://interstices.info/
 
 Se descartó usar solo los grafos más pequeños, porque limitaría tamaño y variedad, y usar el conjunto completo como requisito inicial, porque aumentaría el costo antes de conocer el entorno. Congelar IDs y configuración antes de evaluar. Si un caso reservado se usa para ajustar, declararlo y revisar la partición antes de la comparación. Semillas, límites y protocolo comparativo se acuerdan en M6.
 
+## Fuente de datos y consecuencias
+
+- **Fuente habitual:** usar los grafos seleccionados por el manifiesto en `data/raw/FHCPCS/` del checkout. `data/raw/FHCPCS_sols/` contiene los certificados de referencia y se reserva para comprobación independiente; no es una entrada del solver ni del ajuste.
+- **Integridad:** los 18 miembros seleccionados de la copia versionada coinciden byte por byte, mediante SHA-256, con los miembros extraídos de los paquetes oficiales. Esta comprobación cubre solo la selección. Para reproducir el trabajo basta un checkout que conserve esos hashes; si un hash difiere, detener el uso de esa copia e investigar.
+- **Recuperación alternativa:** si falta la copia versionada o se quiere auditar la procedencia, usar la receta de abajo y comprobar ambos paquetes y todos los miembros seleccionados. Usar `instances/` y `certificates/` de esa recuperación como pareja, sin mezclar copias ni reemplazar los originales versionados.
+- **Almacenamiento:** conservar el dataset ya versionado. Las recuperaciones agregan unos 20 MB por ejecución y quedan excluidas mediante `/data/raw/fhcp-*/`. No forzar su inclusión con `git add -f`. Esto permite recuperar y auditar sin duplicar el dataset en Git ni cambiar la copia del equipo.
+
 ## Recuperación y conservación
 
 Desde la raíz del repositorio, con Bash, curl, jq, sha256sum y bsdtar con soporte 7z. Cada recuperación crea un directorio nuevo; conserva los dos comprimidos intactos. Solo los miembros explícitos del manifiesto se extraen a rutas predefinidas, sin ejecutar una extracción general.
@@ -50,7 +57,7 @@ done
 printf 'Recuperación verificada: %s\n' "$root"
 ```
 
-Si una verificación falla, detener el uso de esa copia e investigar antes de cambiar el manifiesto. Usar exclusivamente `instances/` como fuente de entradas del solver. `certificates/` se reserva para comprobación independiente, sin suministrar tours a la inicialización ni al ajuste. Cualquier transformación posterior se guarda en `data/processed/` con referencia al hash original. La PR versiona decisión y manifiesto; los paquetes y miembros se recuperan de la fuente oficial.
+Si una verificación falla, detener el uso de esa copia e investigar antes de cambiar el manifiesto. Cualquier transformación posterior se guarda en `data/processed/` con referencia al hash original.
 
 ## Comprobaciones
 
