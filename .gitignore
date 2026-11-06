@@ -25,5 +25,5 @@ docs/latex/**/*.run.xml
 docs/latex/**/*.synctex.gz
 docs/latex/**/*.toc
 
-# Keep datasets and experiment evidence visible to git status.
-# Decide large-file storage after inspecting the selected instances.
+# Local FHCP recovery copies; the original dataset stays tracked.
+/data/raw/fhcp-*/
