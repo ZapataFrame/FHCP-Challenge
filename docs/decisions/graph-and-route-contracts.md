@@ -96,7 +96,7 @@ Una **ruta** es una secuencia de exactamente `n` índices `(p_0, ..., p_{n-1})`.
 
 Una lista de `n+1` posiciones con el origen repetido no se normaliza y se rechaza. Un prefijo no es una ruta. Un adaptador futuro podría aceptar otra convención, siempre declarada y anterior al validador.
 
-**Simetrías.** Rotar o invertir una ruta representa el mismo ciclo, y las dos formas son válidas o inválidas por igual. `canonical_route(route)` se define solo para rutas legales: rota hasta dejar el índice `0` al inicio y conserva el sentido cuyo segundo elemento sea menor. Por ejemplo, `[3,4,0,1,2]` y `[0,4,3,2,1]` producen `[0,1,2,3,4]`. Se usa únicamente para registrar y detectar duplicados; **no durante la búsqueda**, porque alterar posiciones podría interferir con el estado de un operador o una partícula. Los certificados se comprueban por factibilidad, nunca por igualdad con el tour oficial.
+**Simetrías.** Rotar o invertir una ruta representa el mismo ciclo, y las dos formas son válidas o inválidas por igual. `canonical_route(route)` se define solo para rutas legales: rota hasta dejar el índice `0` al inicio. Para `n = 1` o `n = 2` devuelve esa secuencia rotada, sin comparar segundos elementos: `[0] → [0]`, `[0,1] → [0,1]` y `[1,0] → [0,1]`. Para `n >= 3` conserva el sentido cuyo segundo elemento sea menor. Por ejemplo, `[3,4,0,1,2]` y `[0,4,3,2,1]` producen `[0,1,2,3,4]`. Se usa únicamente para registrar y detectar duplicados; **no durante la búsqueda**, porque alterar posiciones podría interferir con el estado de un operador o una partícula. Los certificados se comprueban por factibilidad, nunca por igualdad con el tour oficial.
 
 ### Ejemplo de conversión
 
@@ -118,7 +118,9 @@ Los lectores aceptan un perfil cerrado, procesan la entrada en orden y se detien
 
 **Instancia (`read_hcp`).** Palabras clave: `NAME`, `COMMENT`, `TYPE : HCP`, `DIMENSION`, `EDGE_DATA_FORMAT : EDGE_LIST`, seguidas de `EDGE_DATA_SECTION`. Cada línea de datos contiene dos etiquetas, separadas por espacios o tabuladores, en cualquier orden. `DIMENSION` es un entero de al menos 1. Una sección sin aristas es válida.
 
-**Certificado (`read_tour`).** Palabras clave: `NAME`, `COMMENT`, `TYPE : TOUR`, `DIMENSION`, seguidas de `TOUR_SECTION`. Cada línea de datos contiene una etiqueta. Recibe el grafo correspondiente y exige que `DIMENSION` coincida con su `n`. Devuelve las etiquetas tal cual: la longitud y las repeticiones las juzga el validador.
+**Certificado (`read_tour`).** Palabras clave: `NAME`, `COMMENT`, `TYPE : TOUR`, `DIMENSION`, seguidas de `TOUR_SECTION`. Cada línea de datos contiene una etiqueta. Recibe el grafo correspondiente y exige que `DIMENSION` coincida con su `n`. Devuelve las etiquetas tal cual. El consumidor aplica explícitamente `read_tour → route_to_internal → validate_cycle`; nunca pasa etiquetas externas directamente al validador. `route_to_internal` rechaza las etiquetas fuera del universo con `unknown_label`; tras convertirlas, la longitud y las repeticiones las juzga el validador.
+
+Sobre un triángulo con etiquetas externas `[1,2,3]`, el lector devuelve el tour `[1,2,3]`, la conversión produce `[0,1,2]` y el validador lo acepta. Si el lector devuelve `[1,2,4]`, la conversión falla con `unknown_label` y no se llama al validador. Este flujo no certifica una ruta solo por haberla leído o convertido.
 
 Ejemplos sobre el triángulo sintético de la [investigación de formatos](../research/fhcp-challenge.md#3-formatos-publicados-e-identificadores), con `DIMENSION : 3`:
 
@@ -216,7 +218,8 @@ Además, M3 debe comprobar:
 
 - **Lectores:** cada fila de la tabla de entradas inválidas, ambos finales de línea, y que un vértice aislado se conserve.
 - **Grafo:** que `has_edge` y `edges()` coincidan con los pares del archivo y que reordenar o invertir las aristas produzca el mismo grafo.
-- **Mapeo:** un grafo con etiquetas no consecutivas, para detectar el atajo `i + 1`.
+- **Mapeo:** un grafo con etiquetas no consecutivas, para detectar el atajo `i + 1`; comprobar también el flujo completo de tour del triángulo anterior y el rechazo de `[1,2,4]` en la conversión.
+- **Canonicalización:** comprobar `[0] → [0]`, `[0,1] → [0,1]` y `[1,0] → [0,1]`. Son rutas legales, pero `validate_cycle` debe rechazarlas con `graph_too_small`; canonicalizar no certifica ciclos.
 - **Dataset:** los 18 archivos seleccionados en [`dataset-selection.md`](dataset-selection.md), comparados con el manifiesto, con los nueve certificados oficiales aceptados por el validador.
 
 ## Alternativas descartadas
