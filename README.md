@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** investigación M1 documentada en [seis entregas](ROADMAP.md#investigación); su cierre tras integrar la PR #13 se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). Implementación, experimentos y resultados pendientes.
+> **Estado:** investigación M1 documentada en [seis entregas](ROADMAP.md#investigación), entregas M2 integradas y núcleo de grafos y rutas de M3 implementado para revisión en el #26. Lectores, certificación de ciclos, solvers y experimentos pendientes.
 
 ## El reto
 
@@ -74,6 +74,16 @@ La [propuesta de contrato del solver y su resultado](docs/decisions/solver-and-r
 
 El entorno mínimo del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), usa Python, NumPy, venv, pip y pytest. La [decisión de stack](docs/decisions/stack-and-tooling.md) compara alternativas, registra versiones, fuentes y limitaciones. Todavía no hay algoritmos implementados ni benchmarks ejecutados.
 
+## Núcleo de grafos y rutas
+
+El [issue #26](https://github.com/ZapataFrame/FHCP-Challenge/issues/26) implementa el grafo CSR inmutable y las conversiones, legalidad y canonicalización de rutas. La [adaptación a Python del contrato](docs/decisions/graph-and-route-contracts.md#adaptación-a-python-del-núcleo-26) describe la API, los tipos y los errores disponibles para las siguientes entregas de M3. Desde la raíz del checkout y con el entorno instalado:
+
+```bash
+.venv/bin/python -m pytest -q tests/test_graph.py tests/test_routes.py
+```
+
+En Windows, el comando equivalente es `.\.venv\Scripts\python.exe -m pytest -q tests/test_graph.py tests/test_routes.py`. Las pruebas usan grafos sintéticos en memoria, sin leer ni descargar FHCP. Comprueban CSR, mapeo, entradas inválidas, aislamiento de alias y simetrías de rutas. Una ruta legal todavía necesita la certificación independiente de aristas y cierre del #28. La comprobación de este núcleo se realizó en Linux; la evidencia previa de Windows del #15 solo cubre el entorno en su commit original.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.
@@ -99,7 +109,7 @@ python3.14 -m venv .venv
 .venv/bin/python -m pip freeze --all
 ```
 
-Se comprobó esta secuencia en dos entornos nuevos de Linux x86_64; la segunda instalación descargó los paquetes sin caché y produjo el mismo listado de versiones. `pip check` debe indicar que no hay requisitos incompatibles y pytest debe terminar con **3 pruebas aprobadas**. Los detalles de la ejecución están en la PR del #15. Solo se comprueban capacidades del entorno numérico; no hay aún comandos de solver ni resultados experimentales.
+En el #15 se comprobó esta secuencia en dos entornos nuevos de Linux x86_64; la segunda instalación descargó los paquetes sin caché y produjo el mismo listado de versiones. Su suite original tenía tres pruebas del entorno numérico. En el checkout actual, `pip check` debe indicar que no hay requisitos incompatibles y pytest debe aprobar toda la suite, incluidas las pruebas del núcleo de grafos y rutas. Las verificaciones y limitaciones de cada entrega se registran en su PR; no hay aún comandos de solver ni resultados experimentales.
 
 No hace falta activar el entorno: cada comando usa su propio Python. Para volver a ejecutar las pruebas durante el desarrollo basta con `.venv/bin/python -m pytest -q`.
 
@@ -134,7 +144,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -c "import platform, sys; print(platform.platform()); print(sys.version); print('venv:', sys.prefix != sys.base_prefix)"
 ```
 
-4. Adjunta a la PR el commit, versión de Windows, arquitectura y salidas completas de instalación, `pip check`, pytest y `freeze --all`. Se esperan 3 pruebas aprobadas, ninguna incompatibilidad y las versiones fijadas; Windows añade `colorama==0.4.6` al listado de Linux. Si algo falla, conserva la salida y reporta el error antes de modificar los pines.
+4. Adjunta a la PR el commit, versión de Windows, arquitectura y salidas completas de instalación, `pip check`, pytest y `freeze --all`. Debe pasar toda la suite del commit probado, sin incompatibilidades y con las versiones fijadas; Windows añade `colorama==0.4.6` al listado de Linux. La comprobación original del #15 tenía tres pruebas. Si algo falla, conserva la salida y reporta el error antes de modificar los pines.
 
 Los entornos virtuales y sus cachés no se suben a Git. La ejecución de Windows fue reportada por Elías desde su equipo y aceptada como evidencia en la PR #24, integrada en `main`. El issue #15 está cerrado; las pruebas comprueban el entorno, sin certificar el comportamiento de futuros solvers.
 

@@ -145,7 +145,7 @@ Ejemplos sobre el triángulo sintético de la [investigación de formatos](../re
 | `read_tour`: `DIMENSION : 4` para un grafo con `n = 3`. | `dimension_mismatch` |
 | `read_tour`: `1 2` en una línea o `x`. | `malformed_tour_line` |
 
-Construir un grafo en memoria aplica las mismas reglas: `invalid_labels` si las etiquetas no son estrictamente ascendentes o están vacías, y `unknown_label`, `self_loop` y `duplicate_edge` para las aristas.
+Construir un grafo en memoria exige etiquetas enteras estrictamente ascendentes y no vacías (`invalid_labels` en otro caso), sin la restricción `1..DIMENSION` del lector HCP, y aplica `unknown_label`, `self_loop` y `duplicate_edge` para las aristas.
 
 **Instancias del manifiesto.** Para las instancias de [`fhcp-instances.json`](fhcp-instances.json), el SHA-256 del archivo se comprueba antes de leerlo (`source_hash_mismatch`), y `dimension` y `edge_count` se comparan después (`manifest_mismatch`). Una instancia se identifica por su ID del manifiesto y su hash, no por `NAME`. La correspondencia con su certificado la da también el manifiesto. Los certificados de `data/raw/FHCPCS_sols/` se leen solo para comprobar, nunca como entrada del solver.
 
@@ -264,3 +264,22 @@ CSR es más compacto en 979 de los 1001 grafos, y su peor caso (2.5 MB) es menor
 - **Perfil del dataset:** se leyeron los 1001 pares de `data/raw/FHCPCS/` y `data/raw/FHCPCS_sols/` con una inspección puntual, que no forma parte del repositorio. Los 1001 certificados oficiales cubren sus vértices y usan aristas existentes, incluido el cierre.
 - **Coherencia del contrato:** se escribió una implementación desechable fuera del repositorio siguiendo este documento. Con ella se comprobaron los ejemplos, cada fila de las tablas de entradas inválidas y de rutas, y la carga y validación de los 1001 pares. No sustituye al parser, al validador ni a las pruebas de M3.
 - **Límites:** los costos son analíticos y no se midieron tiempos porque el stack no está decidido. El perfil describe este conjunto de archivos y no otros formatos ni versiones del dataset.
+
+## Adaptación a Python del núcleo (#26)
+
+Con el [stack del #15](stack-and-tooling.md) ya integrado, el [issue #26](https://github.com/ZapataFrame/FHCP-Challenge/issues/26) implementa este contrato en `src/graphs/graph.py` y `src/graphs/routes.py`. Se importa desde `src.graphs`, ejecutando Python desde la raíz del checkout. Esta adaptación conserva la semántica de M2; los lectores (#27), la certificación (#28) y la procedencia verificada (#29) siguen en sus entregas.
+
+| API pública | Adaptación |
+| --- | --- |
+| `Graph(external_labels, external_edges, *, source=None)` | Recibe iterables de etiquetas enteras estrictamente ascendentes y pares de etiquetas externas. No ordena las etiquetas ni elimina aristas inválidas. Acepta grafos sin aristas y de uno o dos vértices. |
+| Operaciones del grafo | Conservan los nombres y costos descritos arriba. `edges()` devuelve un iterador de pares de enteros de Python; `neighbors(u)` devuelve una vista NumPy unidimensional `int32`, ordenada y de solo lectura. |
+| `GraphError(ValueError)` | Expone `code` y `detail`. El universo vacío, desordenado, repetido o con etiquetas no enteras produce `invalid_labels`. Extremos de aristas o consultas de etiqueta con tipos inválidos producen `invalid_label_type`; los demás errores conservan `unknown_label`, `self_loop`, `duplicate_edge` e `invalid_vertex_index`. |
+| `route_to_internal(graph, labels)` / `route_to_external(graph, route)` | Devuelven tuplas de enteros, conservando posiciones y repeticiones, incluso en prefijos o rutas con cierre explícito. Cada elemento debe pertenecer al dominio: `route_to_internal` falla con `unknown_label`/`invalid_label_type`; `route_to_external`, con `invalid_vertex_index`. No comprueban legalidad. |
+| `check_route_legality(n, route)` | Recibe un tamaño positivo y una secuencia con longitud disponible, como lista, tupla o arreglo NumPy. Devuelve `RouteLegalityResult(valid, reason, position, vertices)` inmutable; `reason` y `position` son `None` y `vertices` es `()` al aceptar. El rechazo conserva el primer fallo de la secuencia acordada. Un contenedor sin posiciones, como un conjunto o diccionario, es un argumento Python inválido (`TypeError`). |
+| `canonical_route(route)` | Infiere `n` de la longitud y exige una permutación de `0..n-1` no vacía. Devuelve una tupla; una secuencia ilegal levanta `GraphError` con su razón de legalidad. Un contenedor sin posiciones levanta `TypeError`, igual que en la comprobación de legalidad. No comprueba aristas ni certifica ciclos. |
+
+Se aceptan enteros de Python y escalares enteros de NumPy; se rechazan booleanos de ambos, duraciones NumPy (`timedelta64`), reales y cadenas antes de cualquier conversión. Las etiquetas externas se conservan como enteros de Python y no están limitadas a 32 bits. Los índices y offsets del CSR usan `np.int32`; un tamaño o longitud de adyacencia que exceda su capacidad levanta `OverflowError`, sin truncamiento. Un argumento Python mal formado, como una arista sin exactamente dos extremos, levanta `TypeError` o `ValueError`; no es una línea de archivo y no recibe códigos del lector. Un `n` no entero o menor que uno en la comprobación de legalidad es un error de programación (`ValueError`).
+
+El constructor copia las entradas. El CSR se respalda con bytes inmutables; cada llamada a `neighbors` crea únicamente una cabecera de arreglo sobre esos bytes, sin exponer la cabecera de los arreglos internos. Esto impide habilitar escritura y evita que cambios de forma o tipo en una vista alteren el grafo. `source` es un mapeo de solo lectura, copiado del argumento opcional, con claves y valores de texto; sus claves previstas son `instance_id`, `sha256`, `name` y `comment`. Por defecto está vacío. El núcleo conserva estos textos sin verificar hashes ni leer archivos; esa comprobación pertenece al #29. Metadatos con valores mutables o no textuales se rechazan con `TypeError`.
+
+La legalidad solo comprueba la permutación: un grafo sin aristas puede tener rutas legales. La certificación independiente de aristas y cierre sigue correspondiendo a `validate_cycle` en el #28. Las pruebas del núcleo se repiten con los [comandos del README](../../README.md#núcleo-de-grafos-y-rutas); sus resultados concretos y plataforma se registran en la PR del #26.

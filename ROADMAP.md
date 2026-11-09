@@ -1,6 +1,6 @@
 # Roadmap
 
-La preparación del repositorio está completada. M1 reúne las seis entregas documentales de los issues #1–#6; su cierre se hace efectivo al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) y se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). La implementación y los experimentos siguen pendientes. No hay fechas de entrega acordadas.
+La preparación del repositorio está completada. M1 reúne las seis entregas documentales de los issues #1–#6; su cierre se hace efectivo al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) y se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). M3 inicia la implementación con el núcleo de grafos y rutas del #26, preparado para revisión; los experimentos siguen pendientes. No hay fechas de entrega acordadas.
 
 ## Etapas
 
@@ -75,6 +75,8 @@ El [milestone M3](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) imp
 | Validador independiente | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#28](https://github.com/ZapataFrame/FHCP-Challenge/issues/28) | #26 |
 | Carga verificada con el manifiesto | Diego Eduardo Zapata Aguilar · @ZapataFrame | [#29](https://github.com/ZapataFrame/FHCP-Challenge/issues/29) | #27 |
 | Integración y pruebas sobre FHCP | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#30](https://github.com/ZapataFrame/FHCP-Challenge/issues/30) | #28, #29 |
+
+El núcleo del [#26](https://github.com/ZapataFrame/FHCP-Challenge/issues/26) se presenta para revisión con CSR inmutable, mapeo reversible y operaciones de ruta, conforme a la [adaptación del contrato a Python](docs/decisions/graph-and-route-contracts.md#adaptación-a-python-del-núcleo-26). Sus pruebas usan grafos sintéticos; los comandos están en [README](README.md#núcleo-de-grafos-y-rutas) y la evidencia de ejecución se registra en la PR. El issue sigue abierto hasta aceptar e integrar la entrega. No se dan por completados los lectores, la certificación ni M3.
 
 Tras integrar #26, #27 y #28 pueden avanzar en paralelo. Los bloqueos indican el orden de integración y cierre; se pueden preparar borradores y pruebas por adelantado.
 
