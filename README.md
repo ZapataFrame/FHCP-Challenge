@@ -70,7 +70,9 @@ Las instrucciones del proyecto están en [AGENTS.md](AGENTS.md) y las etapas con
 
 La [guía de contribución](CONTRIBUTING.md) explica el flujo de ramas, commits y pull requests, además del seguimiento de issues y revisiones desde la interfaz web o GitHub CLI.
 
-El entorno mínimo propuesto para el [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15) usa Python, NumPy, venv, pip y pytest. La [decisión de stack](docs/decisions/stack-and-tooling.md) compara alternativas, registra versiones, fuentes y limitaciones. Todavía no hay algoritmos implementados ni benchmarks ejecutados.
+La [propuesta de contrato del solver y su resultado](docs/decisions/solver-and-result-contracts.md), issue #19 y [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25), define la interfaz de una ejecución, sus presupuestos y la evidencia mínima. Sus dependencias #15 y #18 están integradas en `main`; la propuesta está lista para revisión del equipo y todavía no es una API ejecutable.
+
+El entorno mínimo del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), usa Python, NumPy, venv, pip y pytest. La [decisión de stack](docs/decisions/stack-and-tooling.md) compara alternativas, registra versiones, fuentes y limitaciones. Todavía no hay algoritmos implementados ni benchmarks ejecutados.
 
 ## Entorno de desarrollo
 
@@ -134,7 +136,7 @@ py -3.14 -m venv .venv
 
 4. Adjunta a la PR el commit, versión de Windows, arquitectura y salidas completas de instalación, `pip check`, pytest y `freeze --all`. Se esperan 3 pruebas aprobadas, ninguna incompatibilidad y las versiones fijadas; Windows añade `colorama==0.4.6` al listado de Linux. Si algo falla, conserva la salida y reporta el error antes de modificar los pines.
 
-Los entornos virtuales y sus cachés no se suben a Git. La ejecución de Windows fue reportada por Elías desde su equipo; la PR sigue abierta para completar la revisión del equipo antes de integrar y cerrar el issue.
+Los entornos virtuales y sus cachés no se suben a Git. La ejecución de Windows fue reportada por Elías desde su equipo y aceptada como evidencia en la PR #24, integrada en `main`. El issue #15 está cerrado; las pruebas comprueban el entorno, sin certificar el comportamiento de futuros solvers.
 
 ---
 
