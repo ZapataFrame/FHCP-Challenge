@@ -91,6 +91,20 @@ def test_legality_does_not_coerce_non_integer_types(bad):
     assert (result.valid, result.reason, result.position) == (False, "invalid_vertex_type", 1)
 
 
+@pytest.mark.parametrize("unit", ["ns", "D"])
+def test_route_rejects_numpy_durations_as_indices(unit):
+    result = check_route_legality(3, [0, np.timedelta64(1, unit), 2])
+    assert (result.valid, result.reason, result.position) == (False, "invalid_vertex_type", 1)
+
+
+@pytest.mark.parametrize("route", [{0: 2, 1: 0, 2: 1}, {0, 1, 2}])
+def test_route_operations_require_a_positional_sequence(route):
+    with pytest.raises(TypeError, match="sequence"):
+        check_route_legality(3, route)
+    with pytest.raises(TypeError, match="sequence"):
+        canonical_route(route)
+
+
 def test_numpy_integer_routes_and_conversion(example_graph):
     route = np.array([2, 3, 4, 0, 1], dtype=np.int32)
     labels = np.array([30, 40, 50, 10, 20], dtype=np.int64)

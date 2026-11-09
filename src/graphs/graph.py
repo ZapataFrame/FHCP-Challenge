@@ -20,8 +20,9 @@ class GraphError(ValueError):
 
 
 def _is_integer(value: object) -> bool:
-    """Accept Python/NumPy integers without coercing bools, floats or strings."""
-    return isinstance(value, Integral) and not isinstance(value, bool)
+    """Accept integer scalars without treating durations as numeric indices."""
+    # NumPy timedelta64 satisfies Integral but represents a duration.
+    return isinstance(value, Integral) and not isinstance(value, (bool, np.timedelta64))
 
 
 def _label_index(labels: tuple[int, ...], label: object) -> int:
@@ -41,7 +42,7 @@ def _immutable_int32(values: Iterable[int]) -> NDArray[np.int32]:
 
 @dataclass(frozen=True, slots=True, init=False, eq=False)
 class Graph:
-    """Construct CSR from ascending positive labels and external edge pairs.
+    """Construct CSR from ascending integer labels and external edge pairs.
 
     Input order and endpoint orientation do not affect the resulting graph.
     No file is read, no edge is repaired and no Hamiltonicity is assumed.
@@ -60,8 +61,8 @@ class Graph:
         source: Mapping[str, str] | None = None,
     ) -> None:
         labels = tuple(external_labels)
-        if not labels or any(not _is_integer(label) or label <= 0 for label in labels):
-            raise GraphError("invalid_labels", "Labels must be nonempty positive integers.")
+        if not labels or any(not _is_integer(label) for label in labels):
+            raise GraphError("invalid_labels", "Labels must be nonempty integers.")
         labels = tuple(int(label) for label in labels)
         if any(left >= right for left, right in zip(labels, labels[1:])):
             raise GraphError("invalid_labels", "Labels must be strictly ascending.")

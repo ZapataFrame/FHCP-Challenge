@@ -3,6 +3,8 @@
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+import numpy as np
+
 from .graph import Graph, GraphError, _is_integer
 
 
@@ -26,20 +28,28 @@ def route_to_internal(graph: Graph, labels: Iterable[int]) -> tuple[int, ...]:
     return tuple(graph.index_of(label) for label in labels)
 
 
-def check_route_legality(n: int, route: Sequence[object]) -> RouteLegalityResult:
+def _require_route_sequence(route: object) -> None:
+    if isinstance(route, Sequence) or (isinstance(route, np.ndarray) and route.ndim > 0):
+        return
+    raise TypeError("A route must be a positional sequence.")
+
+
+def check_route_legality(n: int, route: Sequence[object] | np.ndarray) -> RouteLegalityResult:
     """Check length, then type/domain/uniqueness at each position, as in #17.
 
-    ``n`` is a positive graph size. The route must be a sized sequence; rejected
-    candidates return a result, while an invalid programming argument n raises.
+    ``n`` is a positive graph size. Invalid elements return a rejection result;
+    a non-sequence route or an invalid n is a programming error.
     Python and NumPy integers are accepted without casting other scalar types.
     """
     if not _is_integer(n) or n < 1:
         raise ValueError("The graph size must be a positive integer.")
     n = int(n)
+    _require_route_sequence(route)
     if len(route) != n:
         return RouteLegalityResult(False, "invalid_length")
     seen = bytearray(n)
-    for position, vertex in enumerate(route):
+    for position in range(n):
+        vertex = route[position]
         if not _is_integer(vertex):
             return RouteLegalityResult(False, "invalid_vertex_type", position)
         vertex = int(vertex)
@@ -51,13 +61,14 @@ def check_route_legality(n: int, route: Sequence[object]) -> RouteLegalityResult
     return RouteLegalityResult(True)
 
 
-def canonical_route(route: Sequence[int]) -> tuple[int, ...]:
+def canonical_route(route: Sequence[int] | np.ndarray) -> tuple[int, ...]:
     """Return a legal permutation rotated to zero, choosing its orientation.
 
     The domain is 0..len(route)-1. Invalid input raises GraphError using the
     legality reason; the input is never changed and no graph edges are checked.
     """
-    snapshot = tuple(route)
+    _require_route_sequence(route)
+    snapshot = tuple(route[i] for i in range(len(route)))
     if not snapshot:
         raise GraphError("invalid_length", "A legal route cannot be empty.")
     result = check_route_legality(len(snapshot), snapshot)

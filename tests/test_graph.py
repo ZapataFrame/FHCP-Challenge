@@ -88,13 +88,21 @@ def test_small_graphs_and_isolated_vertices(labels, edges, degrees):
 
 
 @pytest.mark.parametrize("labels", [
-    [], [20, 10], [10, 10], [0], [-10], [True], [np.bool_(True)],
+    [], [20, 10], [10, 10], [True], [np.bool_(True)],
     [10.0], ["10"], [None], [10, 20.0],
 ])
 def test_invalid_label_universe(labels):
     with pytest.raises(GraphError) as error:
         Graph(labels, [])
     assert error.value.code == "invalid_labels"
+
+
+def test_in_memory_labels_can_include_negative_and_zero():
+    graph = Graph([-10, 0, 20], [(-10, 20)])
+    assert tuple(graph.external_label(i) for i in range(3)) == (-10, 0, 20)
+    assert graph.index_of(0) == 1
+    assert list(graph.edges()) == [(0, 2)]
+    assert graph.degree(1) == 0
 
 
 @pytest.mark.parametrize("edges, code", [
@@ -108,6 +116,7 @@ def test_invalid_label_universe(labels):
     ([(10, np.bool_(True))], "invalid_label_type"),
     ([(10, 20.0)], "invalid_label_type"),
     ([("10", 20)], "invalid_label_type"),
+    ([(np.timedelta64(10, "ns"), 20)], "invalid_label_type"),
 ])
 def test_invalid_edges(edges, code):
     with pytest.raises(GraphError) as error:
