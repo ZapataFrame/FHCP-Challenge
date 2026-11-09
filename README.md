@@ -70,6 +70,8 @@ Las instrucciones del proyecto están en [AGENTS.md](AGENTS.md) y las etapas con
 
 La [guía de contribución](CONTRIBUTING.md) explica el flujo de ramas, commits y pull requests, además del seguimiento de issues y revisiones desde la interfaz web o GitHub CLI.
 
+El [borrador de contrato del solver y su resultado](docs/decisions/solver-and-result-contracts.md), issue #19, propone la interfaz de una ejecución, sus presupuestos y la evidencia mínima. Su aceptación depende de integrar el stack #15 y completar la revisión del equipo; todavía no es una API ejecutable.
+
 El repositorio contiene la estructura inicial y los recursos de documentación. El lenguaje, las dependencias y los comandos ejecutables se definirán durante el primer hito técnico; todavía no hay algoritmos implementados ni benchmarks ejecutados.
 
 ---
