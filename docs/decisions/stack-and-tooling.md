@@ -1,6 +1,6 @@
 # Stack y herramientas del entorno mínimo
 
-**Estado:** propuesta para revisión del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), M2. Linux comprobado; Windows y aceptación del equipo pendientes. Vigente al aceptarse e integrarse en `main`.
+**Estado:** propuesta para revisión del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), M2, presentada en la [PR #24 en borrador](https://github.com/ZapataFrame/FHCP-Challenge/pull/24). Linux comprobado; Windows y aceptación del equipo pendientes. Vigente al aceptarse e integrarse en `main`.
 
 **Responsable:** Junior Arturo Vázquez Leonel · @Arturo2430. La comprobación manual en Windows corresponde a **ELIAS DE JESUS ZUÑIGA DE LEON**. Los resultados y las revisiones se registran en la PR vinculada; esta entrega no cierra M2.
 
