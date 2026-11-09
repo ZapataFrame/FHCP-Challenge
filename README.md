@@ -70,9 +70,73 @@ Las instrucciones del proyecto están en [AGENTS.md](AGENTS.md) y las etapas con
 
 La [guía de contribución](CONTRIBUTING.md) explica el flujo de ramas, commits y pull requests, además del seguimiento de issues y revisiones desde la interfaz web o GitHub CLI.
 
-El [borrador de contrato del solver y su resultado](docs/decisions/solver-and-result-contracts.md), issue #19, propone la interfaz de una ejecución, sus presupuestos y la evidencia mínima. Su aceptación depende de integrar el stack #15 y completar la revisión del equipo; todavía no es una API ejecutable.
+La [propuesta de contrato del solver y su resultado](docs/decisions/solver-and-result-contracts.md), issue #19 y [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25), define la interfaz de una ejecución, sus presupuestos y la evidencia mínima. Sus dependencias #15 y #18 están integradas en `main`; la propuesta está lista para revisión del equipo y todavía no es una API ejecutable.
 
-El repositorio contiene la estructura inicial y los recursos de documentación. El lenguaje, las dependencias y los comandos ejecutables se definirán durante el primer hito técnico; todavía no hay algoritmos implementados ni benchmarks ejecutados.
+El entorno mínimo del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), usa Python, NumPy, venv, pip y pytest. La [decisión de stack](docs/decisions/stack-and-tooling.md) compara alternativas, registra versiones, fuentes y limitaciones. Todavía no hay algoritmos implementados ni benchmarks ejecutados.
+
+## Entorno de desarrollo
+
+Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.
+
+La [publicación oficial de Python](https://www.python.org/downloads/release/python-31410/) ofrece las fuentes y el instalador Windows de 64 bits; la decisión conserva [fuentes y capturas](docs/decisions/stack-and-tooling.md#fuentes-oficiales-y-capturas). Si el Python disponible en Linux tiene otra versión, consulta la [preparación del intérprete aislado](docs/decisions/stack-and-tooling.md#intérprete-aislado-utilizado-en-linux). No reemplaces el Python del sistema.
+
+### Linux: instalación y comprobación ejecutadas
+
+Desde la raíz del checkout y con `python3.14` apuntando a la versión indicada, comprueba primero el intérprete. Si falla la comprobación, detente y corrige la versión antes de crear el entorno.
+
+```bash
+python3.14 -c 'import platform, struct, sys, sysconfig; print(platform.python_implementation(), platform.python_version(), struct.calcsize("P") * 8); assert sys.implementation.name == "cpython" and sys.version_info[:3] == (3, 14, 10) and struct.calcsize("P") == 8 and not sysconfig.get_config_var("Py_GIL_DISABLED")'
+```
+
+Para una instalación limpia, `.venv` no debe existir; si ya trabajas en otro entorno, usa un checkout nuevo o conserva el anterior con otro nombre. No crees el entorno con `--system-site-packages`.
+
+```bash
+python3.14 -m venv .venv
+.venv/bin/python -m pip --isolated install --only-binary=:all: pip==26.3
+.venv/bin/python -m pip --isolated install --only-binary=:all: -r requirements-dev.txt
+.venv/bin/python -m pip check
+.venv/bin/python -m pytest -q
+.venv/bin/python -m pip freeze --all
+```
+
+Se comprobó esta secuencia en dos entornos nuevos de Linux x86_64; la segunda instalación descargó los paquetes sin caché y produjo el mismo listado de versiones. `pip check` debe indicar que no hay requisitos incompatibles y pytest debe terminar con **3 pruebas aprobadas**. Los detalles de la ejecución están en la PR del #15. Solo se comprueban capacidades del entorno numérico; no hay aún comandos de solver ni resultados experimentales.
+
+No hace falta activar el entorno: cada comando usa su propio Python. Para volver a ejecutar las pruebas durante el desarrollo basta con `.venv/bin/python -m pytest -q`.
+
+### Windows: receta ejecutada por Elías
+
+**Responsable: ELIAS DE JESUS ZUÑIGA DE LEON.** Comprobar manualmente significa ejecutar estos pasos en su equipo Windows y adjuntar la salida a la PR. La comprobación en Linux no acredita Windows. No se requiere configurar un servidor ni cambiar políticas de PowerShell.
+
+Elías [reportó la ejecución satisfactoria de esta receta](https://github.com/ZapataFrame/FHCP-Challenge/pull/24#issuecomment-6744109184) sobre `e0976ac8884f0ceac1ac55d2dbd706f1cdb68a81`: tres pruebas aprobadas, `pip check` sin incompatibilidades y todos los pines exactos, incluido `colorama==0.4.6`. La salida completa de su comentario constituye la evidencia de esta comprobación. Los pasos siguientes permiten repetirla.
+
+1. Instala CPython 3.14.10 con el instalador oficial **Windows installer (64-bit)**. Usa la edición estándar y su lanzador `py`.
+2. Abre PowerShell en un checkout nuevo del repositorio. Para probar esta propuesta, selecciona la rama de la PR y registra el commit:
+
+```powershell
+git fetch origin
+git switch --track origin/build/15-stack-and-tooling
+git rev-parse HEAD
+git status --short
+py -3.14 -c "import platform, struct, sys, sysconfig; print(platform.python_implementation(), platform.python_version(), struct.calcsize('P') * 8); assert sys.implementation.name == 'cpython' and sys.version_info[:3] == (3, 14, 10) and struct.calcsize('P') == 8 and not sysconfig.get_config_var('Py_GIL_DISABLED')"
+```
+
+Si ya existe la rama local, usa `git switch build/15-stack-and-tooling` y actualízala con `git pull --ff-only`. La comprobación debe imprimir `CPython 3.14.10 64` sin error; si falla, detente. El alias `-3.14` puede seleccionar otro parche instalado: la comprobación exige el parche exacto. Tras integrar la PR, se utilizará `main` actualizado en lugar de la rama de propuesta.
+
+3. Confirma que `.venv` no existe en ese checkout. Ejecuta los comandos siguientes uno por uno y detente ante cualquier error:
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip --isolated install --only-binary=:all: pip==26.3
+.\.venv\Scripts\python.exe -m pip --isolated install --only-binary=:all: -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pip freeze --all
+.\.venv\Scripts\python.exe -c "import platform, sys; print(platform.platform()); print(sys.version); print('venv:', sys.prefix != sys.base_prefix)"
+```
+
+4. Adjunta a la PR el commit, versión de Windows, arquitectura y salidas completas de instalación, `pip check`, pytest y `freeze --all`. Se esperan 3 pruebas aprobadas, ninguna incompatibilidad y las versiones fijadas; Windows añade `colorama==0.4.6` al listado de Linux. Si algo falla, conserva la salida y reporta el error antes de modificar los pines.
+
+Los entornos virtuales y sus cachés no se suben a Git. La ejecución de Windows fue reportada por Elías desde su equipo y aceptada como evidencia en la PR #24, integrada en `main`. El issue #15 está cerrado; las pruebas comprueban el entorno, sin certificar el comportamiento de futuros solvers.
 
 ---
 

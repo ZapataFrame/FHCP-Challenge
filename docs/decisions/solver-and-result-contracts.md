@@ -2,11 +2,11 @@
 
 ## Estado y alcance
 
-**Estado:** borrador para revisión del [issue #19](https://github.com/ZapataFrame/FHCP-Challenge/issues/19), M2, presentado en la [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25). Responsable: **Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON**. No constituye una API implementada ni una decisión aceptada.
+**Estado:** propuesta completa para revisión del [issue #19](https://github.com/ZapataFrame/FHCP-Challenge/issues/19), M2, presentada en la [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25). Responsable: **Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON**. No constituye una API implementada ni una decisión aceptada.
 
-Base del borrador: `main` en `d3bb8539526a78b8f197f79f176767190ea6ba7b`. El contrato de [grafo y ruta](graph-and-route-contracts.md), #17, está integrado mediante PR #22; el [costo de búsqueda](fitness.md), #18, mediante PR #23. La dependencia #15 sigue abierta en la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24). Su rama `e0976ac8884f0ceac1ac55d2dbd706f1cdb68a81` superó la receta de Windows en el equipo de Elías; las [salidas están registradas en la PR](https://github.com/ZapataFrame/FHCP-Challenge/pull/24#issuecomment-6744109184), con captura pendiente. Esa comprobación no sustituye la aceptación e integración del stack.
+Base de revisión: `main` en `4ef50bb71213b36704d2869cf32e170949fd0cf2`. El contrato de [grafo y ruta](graph-and-route-contracts.md), #17, está integrado mediante PR #22; el [costo de búsqueda](fitness.md), #18, mediante PR #23. El [stack #15](stack-and-tooling.md) está integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), en ese commit de `main`, con comprobación Windows aceptada. Las dos dependencias de cierre del #19 están satisfechas.
 
-Se puede revisar este borrador mientras se resuelve #15. Antes de aprobarlo se cotejarán sus tipos, generador y herramientas con el stack finalmente integrado. El issue #19 permanece abierto hasta revisar e integrar su propia entrega. No se implementan solvers, CLI, lectores ni validadores, ni se eligen repeticiones, semillas experimentales, valores de presupuesto o métodos de agregación de M6.
+La propuesta se cotejó con CPython 3.14.10 estándar de 64 bits, NumPy 2.5.4, venv, pip 26.3 y pytest 9.2.0 del stack aceptado. Mantiene rutas con índices internos y cierre implícito, costo entero minimizado y certificación independiente. El issue #19 permanece abierto hasta revisar e integrar su propia entrega. No se implementan solvers, CLI, lectores ni validadores, ni se eligen repeticiones, semillas experimentales, valores de presupuesto o métodos de agregación de M6.
 
 ## Contexto y elección
 
@@ -32,7 +32,7 @@ La configuración debe ser una copia estable durante el intento. Entradas o conf
 
 ## Aleatoriedad y reproducción
 
-Condicionado a aceptar NumPy en #15, se propone un generador privado por ejecución: `numpy.random.Generator(numpy.random.PCG64(seed))`. No se comparte estado global ni se mezcla con `random`, reloj o entropía del sistema. Se registra la semilla decimal, `PCG64`, la versión de NumPy y el orden de actualización de la variante. El primer alcance es secuencial: `workers = 1`; una variante que requiera paralelismo debe ampliar primero el contrato de recursos y subflujos.
+Con NumPy 2.5.4 del stack aceptado, se propone un generador privado por ejecución: `numpy.random.Generator(numpy.random.PCG64(seed))`. No se comparte estado global ni se mezcla con `random`, reloj o entropía del sistema. Se registra la semilla decimal, `PCG64`, la versión de NumPy y el orden de actualización de la variante. En la entrada Python la semilla es un entero; al serializar los metadatos se usa la cadena decimal `seed_decimal` para conservar los 64 bits también en consumidores JSON con enteros limitados. El primer alcance es secuencial: `workers = 1`; una variante que requiera paralelismo debe ampliar primero el contrato de recursos y subflujos.
 
 Las iteraciones sobre conjuntos y vecinos deben tener orden definido; los empates de selección o reemplazo son parte de la variante. Para el **registro del mejor histórico**, un costo menor reemplaza al anterior y un empate conserva el primero. La ruta se copia al guardarla, sin referencias mutables a la población. No se canonicalizan rutas durante la búsqueda. Un exportador puede producir una forma canónica aparte, declarando esa transformación.
 
@@ -65,7 +65,7 @@ Se distinguen estas cantidades, enteras y no negativas:
 | DE | Generación de vectores de prueba evaluada y reemplazo terminado. |
 | PSO | Ronda de partículas actualizadas y evaluadas, con memorias actualizadas. |
 
-Una generación o ronda se puede interrumpir al agotar tiempo o evaluaciones. Antes de empezar la siguiente unidad se comprueba `iterations_completed < max_iterations`. No se exige completar una población cuando ya no queda presupuesto. La inicialización consume tiempo y evaluaciones y puede acabar en agotamiento con `iterations_completed = 0`. Un ciclo encontrado durante ella puede producir éxito.
+Una generación o ronda se puede interrumpir al agotar tiempo o evaluaciones. Si `max_iterations` está activo, antes de empezar la siguiente unidad se comprueba `iterations_completed < max_iterations`. Un límite `null` no se compara con el contador y no produce agotamiento. No se exige completar una población cuando ya no queda presupuesto. La inicialización consume tiempo y evaluaciones y puede acabar en agotamiento con `iterations_completed = 0`. Un ciclo encontrado durante ella puede producir éxito.
 
 Las cantidades de iteraciones de métodos distintos no son equivalentes. Ni una evaluación lógica ni una consulta a la caché garantizan igual trabajo de CPU; los contadores permiten interpretar la ejecución, mientras M6 decidirá las condiciones de comparación.
 
@@ -122,16 +122,43 @@ Una terminación forzada del proceso puede impedir devolver `SolverResult`. El c
 
 La combinación `best_cost = 0` y `validation.valid = true` acredita factibilidad, pero no sustituye `success_within_budget`. En resultados normales, cada ruta/costo existe junto con el otro; una ruta ilegal no cabe en `best_route`. Si se conserva un mejor histórico tras un error posterior, `status` continúa siendo `error`.
 
-El `RunRecord` agrega como mínimo:
+Para `status = error`, `stop_reason` usa este vocabulario cerrado; el código específico y el contexto van en `error`:
+
+| `stop_reason` | Situación |
+| --- | --- |
+| `invalid_input` | Grafo fuera del dominio o entrada de solver inválida; por ejemplo, `error.code = graph_too_small`. |
+| `invalid_config` | Variante desconocida, semilla inválida, parámetro o presupuesto rechazado antes de iniciar. |
+| `invalid_candidate` | El productor entrega una ruta ilegal; propagar el código de legalidad del #17. |
+| `non_finite_state` | Claves, velocidades u otro estado numérico no finito antes de decodificar. |
+| `fitness_validation_mismatch` | Costo cero rechazado por el validador independiente. |
+| `runtime_error` | Otro fallo de ejecución, con tipo y fase recuperables. |
+| `external_termination` | El supervisor recupera una terminación forzada sin resultado completo. |
+
+El coordinador serializa el resultado dentro de un `RunRecord` con esta estructura. Es una descripción de campos, no código ejecutable:
+
+```text
+RunRecord = {
+  schema_version: "fhcp-run-record/1",
+  run, instance, procedure, randomness, budget,
+  code, environment, timing, artifacts, missing_metadata,
+  result: SolverResult
+}
+```
+
+Todos los grupos están presentes. `missing_metadata` es una lista de objetos `{field, reason}`, con la ruta del campo y la causa de ausencia. Si un dato no se pudo recuperar, su valor es `null` y se añade esa explicación; no se inventan valores. Una lista vacía indica que se recuperaron los metadatos requeridos. Esto es distinto de `result.telemetry_complete`, que informa si se recuperaron los datos del núcleo.
 
 | Grupo | Campos requeridos |
 | --- | --- |
-| Identidad | Versión del registro, `run_id` único, inicio UTC y `retry_of` si repite otro intento. El ID de lote es opcional hasta definir M6. |
-| Instancia | ID, SHA-256 de bytes originales, miembro/archivo, versión del manifiesto, `n`, `m`, transformación y regla de mapeo. Para grafos en memoria: construcción serializada identificable, hash y `source_kind = synthetic`; no atribuirles un ID FHCP. |
-| Procedimiento | Familia, variante y versión; parámetros efectivos completos; versión del fitness, decodificador, validador e instrumentación; inicialización y desempates. |
-| Aleatoriedad y recursos | Semilla, nombre/versión del generador, `workers`, hilos efectivos y los tres límites, incluidos sus `null` y alcance. El alcance inicial usa un trabajador; registrar además hilos nativos efectivos. |
-| Código y entorno | Commit completo, árbol limpio o identificación/hash del parche local, versión exacta de Python y dependencias, sistema y arquitectura, CPU, RAM y concurrencia conocida. Los datos no recuperables se marcan `null` con causa; una ejecución incompleta no se presenta como reproducible. |
-| Evidencia | `SolverResult`, fases temporales del coordinador y hash/ruta de archivos asociados, si existen. Identificar si la ruta está en índices internos; una exportación externa conserva el mapeo. |
+| `run` | `run_id`: cadena única; `started_at_utc`: fecha ISO 8601 con zona UTC; `retry_of`: ID del intento anterior o `null`; `batch_id`: ID de lote o `null` hasta definir M6. Un valor `null` no aplicable en `retry_of`/`batch_id` no es metadato perdido. |
+| `instance` | `id`, `source_kind` (`fhcp` o `synthetic`), `sha256`, `source_path`, `manifest_revision`, `n`, `m`, `transformations` y `mapping`. Hash de los bytes originales; rutas relativas al proyecto. Para grafos en memoria: construcción serializada identificable y su hash, sin atribuirles un ID FHCP; `manifest_revision = null` si no aplica. `mapping` identifica índices internos y la regla reversible de etiquetas del #17. |
+| `procedure` | `family`, `variant`, `implementation_version`, `parameters`, `initialization`, `tie_policy`, `fitness_version`, `decoder_version`, `validator_version` e `instrumentation_version`. Parámetros efectivos completos; `decoder_version = null` para variantes sin decodificador. No confundir versión de la propuesta con implementación existente. |
+| `randomness` | `seed_decimal`, `generator` (`PCG64`), `library` (`numpy`) y `library_version`. La semilla decimal se serializa como cadena y conserva el valor entero de entrada. |
+| `budget` | Los tres campos de entrada, incluidos sus `null`, y `time_scope = solver_including_initialization_and_validation`. Los valores concretos se eligen fuera de este contrato. |
+| `code` | `commit`: hash Git completo; `dirty`: booleano; `patch_sha256`: hash del parche si hay cambios locales, o `null` con árbol limpio. Los archivos nuevos relevantes deben estar incluidos en el snapshot identificado por ese hash. |
+| `environment` | `python_implementation`, `python_version`, `dependencies` (mapa de nombres y versiones exactas), `os`, `architecture`, `cpu`, `ram_bytes`, `workers`, `native_threads` y `concurrent_workload`. Se registra tanto el trabajador secuencial como los hilos nativos efectivos; la carga concurrente desconocida se declara con causa. |
+| `timing` | `preparation_ns`, `finalization_ns`, `total_ns`, `clock` y `clock_resolution_ns`; `solver_ns` y el desglose de validación están en `result.timing`. Mantener las inclusiones y exclusiones de la tabla de tiempos. |
+| `artifacts` | Lista de `{path, sha256, kind}` de archivos asociados; vacía si no hay. El resultado conserva índices internos; una exportación externa declara su transformación y mapeo. |
+| `result` | El `SolverResult` completo de las tablas anteriores, con la misma versión de esquema que los ejemplos. |
 
 El coordinador prepara el registro de identidad antes de ejecutar y conserva cada intento. No elimina errores o timeouts ni sobrescribe resultados anteriores. Tasas, promedios, precisión/recall/F1, selección de repeticiones y comparaciones publicadas pertenecen a M6, no a un `SolverResult` individual.
 
@@ -230,5 +257,5 @@ Estas son obligaciones para M3–M5 y su instrumentación; no se afirma que hoy 
 - [#2: variantes, unidades de trabajo y propuestas de actualización](../research/metaheuristics.md).
 - [#6: éxito, tiempos, errores, censura y evidencia mínima](../research/evaluation-metrics.md).
 - [#16: procedencia, selección y separación de certificados](dataset-selection.md).
-- [PR #24: stack propuesto y comprobaciones de #15](https://github.com/ZapataFrame/FHCP-Challenge/pull/24).
+- [PR #24: stack aceptado y comprobaciones de #15](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), integrada en `main` mediante `4ef50bb`.
 - Documentación oficial de [PCG64](https://numpy.org/doc/stable/reference/random/bit_generators/pcg64.html), [compatibilidad del RNG](https://numpy.org/doc/stable/reference/random/compatibility.html) y [reloj de Python](https://docs.python.org/3.14/library/time.html#time.perf_counter_ns), consultada el 9 de noviembre de 2026 para las propiedades concretas descritas. Las reglas del presupuesto y del resultado son decisiones propuestas del proyecto, no garantías atribuidas a esas fuentes.
