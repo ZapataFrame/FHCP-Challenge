@@ -2,7 +2,7 @@
 
 ## Estado y alcance
 
-**Estado:** borrador para revisión del [issue #19](https://github.com/ZapataFrame/FHCP-Challenge/issues/19), M2. Responsable: **Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON**. No constituye una API implementada ni una decisión aceptada.
+**Estado:** borrador para revisión del [issue #19](https://github.com/ZapataFrame/FHCP-Challenge/issues/19), M2, presentado en la [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25). Responsable: **Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON**. No constituye una API implementada ni una decisión aceptada.
 
 Base del borrador: `main` en `d3bb8539526a78b8f197f79f176767190ea6ba7b`. El contrato de [grafo y ruta](graph-and-route-contracts.md), #17, está integrado mediante PR #22; el [costo de búsqueda](fitness.md), #18, mediante PR #23. La dependencia #15 sigue abierta en la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24). Su rama `e0976ac8884f0ceac1ac55d2dbd706f1cdb68a81` superó la receta de Windows en el equipo de Elías; las [salidas están registradas en la PR](https://github.com/ZapataFrame/FHCP-Challenge/pull/24#issuecomment-6744109184), con captura pendiente. Esa comprobación no sustituye la aceptación e integración del stack.
 
