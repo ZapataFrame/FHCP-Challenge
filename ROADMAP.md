@@ -8,8 +8,8 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | --- | --- | --- |
 | M0 · Preparación del repositorio | README, integrantes, estructura, instrucciones y enunciado. | Completado |
 | [M1 · Investigación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1) | Investigar fundamentos, metaheurísticas, representación, fitness y métricas; entregar documentos con fuentes. | Completado al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) |
-| [M2 · Definición del problema y dataset](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) | Acordar stack, contratos, representación y fitness; seleccionar instancias y preparar el entorno. | En curso; issues asignados |
-| [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | Pendiente |
+| [M2 · Definición del problema y dataset](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) | Acordar stack, contratos, representación y fitness; seleccionar instancias y preparar el entorno. | Entregas #15–#19 integradas; issues cerrados |
+| [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | En curso; issues asignados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Pendiente |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Pendiente |
 | [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Pendiente |
@@ -30,7 +30,7 @@ Formato de entrega: [guía de investigación](docs/research/README.md).
 | Módulo evolutivo, heurísticas y fitness | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#5](https://github.com/ZapataFrame/FHCP-Challenge/issues/5) | [Documento](docs/research/evolution-and-fitness.md) · [PR #14](https://github.com/ZapataFrame/FHCP-Challenge/pull/14) |
 | Métricas de evaluación en IA | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#6](https://github.com/ZapataFrame/FHCP-Challenge/issues/6) | [Documento](docs/research/evaluation-metrics.md) · [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) |
 
-Las tareas de M3–M7 se desglosarán en issues al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
+Las tareas de M4–M7 se desglosarán en issues al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
 
 El [entregable del issue #4](docs/research/fhcp-challenge.md) incluye fuentes, capturas, inspección documental del archivo oficial y propuestas para M2/M6. La [PR #9](https://github.com/ZapataFrame/FHCP-Challenge/pull/9) registra la entrega y sus correcciones de revisión; el estado de integración y cierre se consulta en la PR y el issue #4. El cierre de M1 requiere las seis entregas y los criterios de sus issues. No se han completado M2 ni M3 por inspeccionar archivos durante la investigación.
 
@@ -54,12 +54,28 @@ El [milestone M2](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) con
 | Seleccionar el costo o fitness de búsqueda | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#18](https://github.com/ZapataFrame/FHCP-Challenge/issues/18) | #17 |
 | Definir el contrato del solver y su resultado | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#19](https://github.com/ZapataFrame/FHCP-Challenge/issues/19) | #15, #18 |
 
-Las entregas #15–#18 están integradas en `main`. El #19 tiene sus dependencias satisfechas y se presenta para revisión; su cierre espera aceptar e integrar su propia entrega.
+Las cinco entregas #15–#19 están integradas en `main` y sus issues están cerrados.
 
-El contrato de grafo y ruta del [#17](https://github.com/ZapataFrame/FHCP-Challenge/issues/17) está integrado mediante la [PR #22](https://github.com/ZapataFrame/FHCP-Challenge/pull/22). El [costo de búsqueda del #18](docs/decisions/fitness.md) está integrado mediante la [PR #23](https://github.com/ZapataFrame/FHCP-Challenge/pull/23), commit `d3bb853`; el issue #18 está cerrado. M2 sigue en curso.
+El contrato de grafo y ruta del [#17](https://github.com/ZapataFrame/FHCP-Challenge/issues/17) está integrado mediante la [PR #22](https://github.com/ZapataFrame/FHCP-Challenge/pull/22). El [costo de búsqueda del #18](docs/decisions/fitness.md) está integrado mediante la [PR #23](https://github.com/ZapataFrame/FHCP-Challenge/pull/23), commit `d3bb853`; el issue #18 está cerrado.
 
-La [propuesta del contrato de solver y resultado del #19](docs/decisions/solver-and-result-contracts.md), presentada para revisión en la [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25), define entradas, aleatoriedad, presupuestos, parada cooperativa, estados, contadores y evidencia por intento. Se cotejó con el stack #15 integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), commit `4ef50bb`, y conserva #17 y #18. El issue #19 y M2 siguen abiertos hasta completar su revisión e integración. Sus ejemplos son conceptuales, sin solvers ni benchmarking ejecutados.
+El [contrato de solver y resultado del #19](docs/decisions/solver-and-result-contracts.md) se integró mediante la [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25), commit `f35688c`. Define entradas, aleatoriedad, presupuestos, estados, contadores y evidencia por intento. Sus ejemplos son conceptuales.
 
 **Cierre de M2:** cinco entregas revisadas e integradas, decisiones trazables en `docs/decisions/`, selección FHCP con procedencia verificable y entorno mínimo con comandos comprobados. La carga y la validación ejecutables corresponden a M3; el protocolo de comparación, a M6.
 
-El [entorno mínimo del #15](docs/decisions/stack-and-tooling.md) usa CPython 3.14.10, NumPy, venv, pip y pytest, con versiones fijadas y [comandos de instalación](README.md#entorno-de-desarrollo). Se comprobó en dos entornos nuevos de Linux x86_64. ELIAS DE JESUS ZUÑIGA DE LEON [reportó tres pruebas aprobadas, ausencia de conflictos y pines exactos en Windows](https://github.com/ZapataFrame/FHCP-Challenge/pull/24#issuecomment-6744109184) sobre `e0976ac`; la salida publicada fue aceptada como evidencia. La [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24) está integrada en `main` mediante `4ef50bb` y el issue #15 está cerrado. M2 permanece abierto por la revisión e integración del #19. No se han implementado solvers.
+El [entorno mínimo del #15](docs/decisions/stack-and-tooling.md) usa CPython 3.14.10, NumPy, venv, pip y pytest, con versiones fijadas y [comandos de instalación](README.md#entorno-de-desarrollo). Se comprobó en dos entornos nuevos de Linux x86_64. ELIAS DE JESUS ZUÑIGA DE LEON [reportó tres pruebas aprobadas, ausencia de conflictos y pines exactos en Windows](https://github.com/ZapataFrame/FHCP-Challenge/pull/24#issuecomment-6744109184) sobre `e0976ac`; la salida publicada fue aceptada como evidencia. La [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24) está integrada en `main` mediante `4ef50bb` y el issue #15 está cerrado. No se han implementado solvers.
+
+## Carga de grafos y validación
+
+El [milestone M3](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) implementa el [contrato de grafo y ruta](docs/decisions/graph-and-route-contracts.md) con el [stack de M2](docs/decisions/stack-and-tooling.md) y la [selección FHCP](docs/decisions/dataset-selection.md).
+
+| Tarea | Responsable | Issue | Depende de |
+| --- | --- | --- | --- |
+| Grafo CSR y operaciones de ruta | César Euresti · @cesar-upv | [#26](https://github.com/ZapataFrame/FHCP-Challenge/issues/26) | — |
+| Lectores HCP y TOUR | Junior Arturo Vázquez Leonel · @Arturo2430 | [#27](https://github.com/ZapataFrame/FHCP-Challenge/issues/27) | #26 |
+| Validador independiente | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#28](https://github.com/ZapataFrame/FHCP-Challenge/issues/28) | #26 |
+| Carga verificada con el manifiesto | Diego Eduardo Zapata Aguilar · @ZapataFrame | [#29](https://github.com/ZapataFrame/FHCP-Challenge/issues/29) | #27 |
+| Integración y pruebas sobre FHCP | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#30](https://github.com/ZapataFrame/FHCP-Challenge/issues/30) | #28, #29 |
+
+Tras integrar #26, #27 y #28 pueden avanzar en paralelo. Los bloqueos indican el orden de integración y cierre; se pueden preparar borradores y pruebas por adelantado.
+
+**Cierre de M3:** cinco entregas revisadas e integradas, carga de instancias reales con procedencia comprobada, certificación independiente de los nueve tours seleccionados y pruebas positivas y negativas de formato, cobertura, unicidad, aristas y cierre. Registrar en README los pasos ejecutados para repetir las pruebas. La CLI de solver y el GA corresponden a M4; la comparación experimental, a M6.
