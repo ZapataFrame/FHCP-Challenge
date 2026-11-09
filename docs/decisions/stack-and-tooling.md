@@ -1,6 +1,6 @@
 # Stack y herramientas del entorno mínimo
 
-**Estado:** propuesta para revisión del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), M2, presentada en la [PR #24 en borrador](https://github.com/ZapataFrame/FHCP-Challenge/pull/24). Linux comprobado; Windows y aceptación del equipo pendientes. Vigente al aceptarse e integrarse en `main`.
+**Estado:** propuesta para revisión del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), M2, presentada en la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24). Linux comprobado y ejecución satisfactoria de Windows reportada por Elías; captura de Windows y aceptación del equipo pendientes. Vigente al aceptarse e integrarse en `main`.
 
 **Responsable:** Junior Arturo Vázquez Leonel · @Arturo2430. La comprobación manual en Windows corresponde a **ELIAS DE JESUS ZUÑIGA DE LEON**. Los resultados y las revisiones se registran en la PR vinculada; esta entrega no cierra M2.
 
@@ -68,7 +68,9 @@ Los comandos de uso están en [README](../../README.md#entorno-de-desarrollo). S
 
 `tests/test_environment.py` comprueba que la extensión numérica ejecuta operaciones, que el almacenamiento explícito de 32 bits conserva valores grandes y que una vista comparte memoria y rechaza asignaciones cuando se deshabilita su escritura. Son pruebas de integración del entorno; **no validan grafos ni certifican ciclos**. No se mide velocidad ni se fija un protocolo experimental.
 
-La comprobación Linux usa dos entornos virtuales nuevos: el de desarrollo y otro temporal, con una segunda descarga sin caché. En ambos se ejecutan instalación, `pip check`, pytest y comparación de `pip freeze --all`. Los resultados concretos, comandos auxiliares y limitaciones del equipo se registran en la PR. Windows permanece pendiente hasta que Elías ejecute la receta y aporte evidencia del mismo commit.
+La comprobación Linux usa dos entornos virtuales nuevos: el de desarrollo y otro temporal, con una segunda descarga sin caché. En ambos se ejecutan instalación, `pip check`, pytest y comparación de `pip freeze --all`. Los resultados concretos, comandos auxiliares y limitaciones del equipo se registran en la PR.
+
+Elías [reportó la ejecución satisfactoria en Windows](https://github.com/ZapataFrame/FHCP-Challenge/pull/24#issuecomment-6744109184) sobre el commit `e0976ac8884f0ceac1ac55d2dbd706f1cdb68a81`: entorno nuevo, `pip check` sin incompatibilidades, tres pruebas aprobadas y los ocho pines exactos, incluido `colorama==0.4.6`. El comentario conserva la salida y el entorno informado. La captura del resultado está pendiente de adjuntar por Elías; el reporte textual no se presenta como evidencia visual. Los cambios posteriores de esta entrega solo actualizan documentación y el seguimiento de la PR.
 
 ### Intérprete aislado utilizado en Linux
 
@@ -100,7 +102,7 @@ El prefijo `.tools/`, los entornos, las cachés y los logs de construcción no s
 
 El equipo dispone de una base mínima para empezar M3 cuando esta decisión se acepte. Las versiones exactas facilitan comparar instalaciones, a cambio de mantener los pines al actualizar. No se promete rendimiento adecuado de los solvers sin mediciones; primero se perfilarán los cuellos de botella. Las posibles diferencias entre sistemas, compiladores y bibliotecas numéricas deberán registrarse en los experimentos.
 
-El objetivo de esta propuesta es Windows x86_64 y Linux x86_64 con CPython estándar. macOS, ARM, Python de 32 bits, PyPy y compilaciones sin GIL quedan fuera de la comprobación de esta entrega. No hay integración continua. La PR permanece en borrador y el issue #15 abierto mientras falten la comprobación Windows y la revisión del equipo; la aceptación e integración son requisitos adicionales al resultado de las pruebas.
+El objetivo de esta propuesta es Windows x86_64 y Linux x86_64 con CPython estándar. macOS, ARM, Python de 32 bits, PyPy y compilaciones sin GIL quedan fuera de la comprobación de esta entrega. No hay integración continua. La PR está abierta para revisión y el issue #15 permanece abierto mientras falten la captura de Windows y la revisión del equipo; la aceptación e integración son requisitos adicionales al resultado de las pruebas.
 
 ## Fuentes oficiales y capturas
 

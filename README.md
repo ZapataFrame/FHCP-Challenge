@@ -101,9 +101,11 @@ Se comprobó esta secuencia en dos entornos nuevos de Linux x86_64; la segunda i
 
 No hace falta activar el entorno: cada comando usa su propio Python. Para volver a ejecutar las pruebas durante el desarrollo basta con `.venv/bin/python -m pytest -q`.
 
-### Windows: receta pendiente de comprobación por Elías
+### Windows: receta ejecutada por Elías
 
 **Responsable: ELIAS DE JESUS ZUÑIGA DE LEON.** Comprobar manualmente significa ejecutar estos pasos en su equipo Windows y adjuntar la salida y una captura a la PR. La comprobación en Linux no acredita Windows. No se requiere configurar un servidor ni cambiar políticas de PowerShell.
+
+Elías [reportó la ejecución satisfactoria de esta receta](https://github.com/ZapataFrame/FHCP-Challenge/pull/24#issuecomment-6744109184) sobre `e0976ac8884f0ceac1ac55d2dbd706f1cdb68a81`: tres pruebas aprobadas, `pip check` sin incompatibilidades y todos los pines exactos, incluido `colorama==0.4.6`. Su comentario incluye la salida completa; **la captura del resultado sigue pendiente de adjuntar**. Los pasos siguientes permiten repetir la comprobación.
 
 1. Instala CPython 3.14.10 con el instalador oficial **Windows installer (64-bit)**. Usa la edición estándar y su lanzador `py`.
 2. Abre PowerShell en un checkout nuevo del repositorio. Para probar esta propuesta, selecciona la rama de la PR y registra el commit:
@@ -132,7 +134,7 @@ py -3.14 -m venv .venv
 
 4. Adjunta a la PR el commit, versión de Windows, arquitectura, salidas completas de instalación, `pip check`, pytest y `freeze --all`, con una captura donde se vea el resultado. Se esperan 3 pruebas aprobadas, ninguna incompatibilidad y las versiones fijadas; Windows añade `colorama==0.4.6` al listado de Linux. Si algo falla, conserva la salida y reporta el error antes de modificar los pines.
 
-Los entornos virtuales y sus cachés no se suben a Git. No se han ejecutado estos comandos de Windows desde Linux; la PR seguirá como borrador hasta incorporar su comprobación y completar la revisión.
+Los entornos virtuales y sus cachés no se suben a Git. La ejecución de Windows fue reportada por Elías desde su equipo; la PR sigue abierta para incorporar la captura pendiente y completar la revisión del equipo antes de integrar y cerrar el issue.
 
 ---
 
