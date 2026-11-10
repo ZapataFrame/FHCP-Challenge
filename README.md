@@ -84,6 +84,36 @@ El [issue #26](https://github.com/ZapataFrame/FHCP-Challenge/issues/26) implemen
 
 En Windows, el comando equivalente es `.\.venv\Scripts\python.exe -m pytest -q tests/test_graph.py tests/test_routes.py`. Las pruebas usan grafos sintéticos en memoria, sin leer ni descargar FHCP. Comprueban CSR, mapeo, entradas inválidas, aislamiento de alias y simetrías de rutas. Una ruta legal todavía necesita la certificación independiente de aristas y cierre del #28. La comprobación de este núcleo se realizó en Linux; la evidencia previa de Windows del #15 solo cubre el entorno en su commit original.
 
+## Lectores HCP y TOUR
+
+El [issue #27](https://github.com/ZapataFrame/FHCP-Challenge/issues/27) añade lectores del perfil cerrado FHCP, con errores `ReaderError` que exponen `code`, `line` y `detail`. La [adaptación del contrato](docs/decisions/graph-and-route-contracts.md#adaptación-a-python-de-los-lectores-27) define las firmas y el orden de errores. Aceptan rutas o flujos binarios, conservan los vértices aislados y no reparan entradas inválidas.
+
+Este ejemplo sintético se puede ejecutar desde la raíz con `.venv/bin/python`:
+
+```python
+from io import BytesIO
+from src.graphs import read_hcp, read_tour, route_to_internal
+
+hcp = b"TYPE:HCP\nDIMENSION:3\nEDGE_DATA_FORMAT:EDGE_LIST\nEDGE_DATA_SECTION\n1 2\n2 3\n3 1\n-1\nEOF\n"
+tour = b"TYPE:TOUR\nDIMENSION:3\nTOUR_SECTION\n1\n2\n3\n-1\nEOF\n"
+graph = read_hcp(BytesIO(hcp))
+labels = read_tour(BytesIO(tour), graph)       # (1, 2, 3), etiquetas externas
+route = route_to_internal(graph, labels)      # (0, 1, 2), índices internos
+assert route == (0, 1, 2)
+```
+
+Leer y convertir no certifica un ciclo: las comprobaciones independientes de aristas y cierre pertenecen al #28. La verificación de hashes y del manifiesto corresponde al #29; la integración sobre la selección real, al #30. El lector conserva las etiquetas de un TOUR aunque su longitud, pertenencia o unicidad sean incorrectas.
+
+Comandos comprobados en Linux, con el entorno instalado:
+
+```bash
+.venv/bin/python -m pip check
+.venv/bin/python -m pytest -q tests/test_readers.py -W error
+.venv/bin/python -m pytest -q -W error
+```
+
+Las pruebas de lectores crean entradas sintéticas pequeñas con bytes LF y CRLF, sin descargas ni cambios en `data/raw/`. Comprueban rechazos, precedencia y líneas de error, metadatos y cierre de archivos. Esta entrega no acredita Windows ni resultados de solvers.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.
