@@ -126,6 +126,24 @@ Desde la raíz del checkout, con el entorno instalado:
 
 Las pruebas usan el grafo didáctico del contrato, casos inválidos, un camino conocido sin ciclo hamiltoniano y todos los grafos simples de tres y cuatro vértices con sus permutaciones, contrastados con un conjunto de aristas independiente. Rechazar una ruta no demuestra inexistencia de ciclo. Esta comprobación se ejecutó en Linux; la integración con archivos FHCP corresponde al #30 y sigue pendiente. La suite completa se ejecuta con `.venv/bin/python -m pytest -q`.
 
+## Carga FHCP con procedencia verificada
+
+El [issue #29](https://github.com/ZapataFrame/FHCP-Challenge/issues/29) permite cargar la selección de M2 por ID desde la copia versionada. Desde la raíz del checkout, con el entorno instalado:
+
+```python
+from src.graphs import load_fhcp_certificate, load_fhcp_graph
+
+graph = load_fhcp_graph("graph1")
+assert (graph.vertex_count(), graph.edge_count()) == (66, 99)
+
+# Paso separado y opcional para comprobación, no para alimentar el solver.
+labels = load_fhcp_certificate(graph)
+```
+
+La carga conserva ID y SHA-256 en `graph.source` y comprueba dimensión y aristas. El certificado se verifica por separado y devuelve etiquetas externas. Para certificar un ciclo, el consumidor debe convertirlas y pasarlas al validador independiente. La [adaptación del contrato](docs/decisions/graph-and-route-contracts.md#carga-verificada-de-la-selección-fhcp-29) documenta errores y rutas.
+
+Repite las pruebas con `.venv/bin/python -m pytest -q -W error tests/test_fhcp_selection.py`. Se usa `graph1` del checkout y copias temporales para los rechazos, sin descargas.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.
