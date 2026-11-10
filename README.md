@@ -84,6 +84,18 @@ El [issue #26](https://github.com/ZapataFrame/FHCP-Challenge/issues/26) implemen
 
 En Windows, el comando equivalente es `.\.venv\Scripts\python.exe -m pytest -q tests/test_graph.py tests/test_routes.py`. Las pruebas usan grafos sintéticos en memoria, sin leer ni descargar FHCP. Comprueban CSR, mapeo, entradas inválidas, aislamiento de alias y simetrías de rutas. Una ruta legal todavía necesita la certificación independiente de aristas y cierre del #28. La comprobación de este núcleo se realizó en Linux; la evidencia previa de Windows del #15 solo cubre el entorno en su commit original.
 
+## Validador independiente de ciclos
+
+El [issue #28](https://github.com/ZapataFrame/FHCP-Challenge/issues/28) implementa `validate_cycle(graph, route)`, importable desde `src.evaluation`. Devuelve un `CycleValidationResult` inmutable con `valid`, `reason`, `position` y `vertices`. Una aceptación tiene `reason=None`, `position=None` y `vertices=()`; un rechazo conserva el primer fallo del contrato #17 y sus índices internos. Se rechazan primero grafos con menos de tres vértices, después rutas ilegales, aristas consecutivas ausentes y finalmente el cierre ausente. No modifica ni normaliza la ruta, ni consulta fitness, lectores, tours oficiales o solvers.
+
+Desde la raíz del checkout, con el entorno instalado:
+
+```bash
+.venv/bin/python -m pytest -q tests/test_cycle_validation.py
+```
+
+Las pruebas usan el grafo didáctico del contrato, casos inválidos, un camino conocido sin ciclo hamiltoniano y todos los grafos simples de tres y cuatro vértices con sus permutaciones, contrastados con un conjunto de aristas independiente. Rechazar una ruta no demuestra inexistencia de ciclo. Esta comprobación se ejecutó en Linux; la integración con archivos FHCP corresponde al #30 y sigue pendiente. La suite completa se ejecuta con `.venv/bin/python -m pytest -q`.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.

@@ -80,4 +80,6 @@ El núcleo del [#26](https://github.com/ZapataFrame/FHCP-Challenge/issues/26) se
 
 Tras integrar #26, #27 y #28 pueden avanzar en paralelo. Los bloqueos indican el orden de integración y cierre; se pueden preparar borradores y pruebas por adelantado.
 
+El validador del [#28](https://github.com/ZapataFrame/FHCP-Challenge/issues/28) está implementado localmente sobre el #26, integrado mediante la [PR #32](https://github.com/ZapataFrame/FHCP-Challenge/pull/32). Incluye certificación independiente y pruebas sintéticas de legalidad, aristas, cierre y conservación de entradas, con comandos en [README](README.md#validador-independiente-de-ciclos). Su publicación, revisión e integración están pendientes; el issue permanece abierto y la integración con FHCP corresponde al #30.
+
 **Cierre de M3:** cinco entregas revisadas e integradas, carga de instancias reales con procedencia comprobada, certificación independiente de los nueve tours seleccionados y pruebas positivas y negativas de formato, cobertura, unicidad, aristas y cierre. Registrar en README los pasos ejecutados para repetir las pruebas. La CLI de solver y el GA corresponden a M4; la comparación experimental, a M6.
