@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** investigación M1 documentada en [seis entregas](ROADMAP.md#investigación), entregas M2 integradas y núcleo de grafos y rutas de M3 implementado para revisión en el #26. Lectores, certificación de ciclos, solvers y experimentos pendientes.
+> **Estado:** investigación M1 documentada en [seis entregas](ROADMAP.md#investigación), entregas M2 integradas y componentes de carga y validación de M3 integrados. El flujo completo FHCP está comprobado en Windows y se presenta para revisión en el #30; M3 permanece abierto. Solvers y experimentos pendientes.
 
 ## El reto
 
@@ -70,7 +70,7 @@ Las instrucciones del proyecto están en [AGENTS.md](AGENTS.md) y las etapas con
 
 La [guía de contribución](CONTRIBUTING.md) explica el flujo de ramas, commits y pull requests, además del seguimiento de issues y revisiones desde la interfaz web o GitHub CLI.
 
-La [propuesta de contrato del solver y su resultado](docs/decisions/solver-and-result-contracts.md), issue #19 y [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25), define la interfaz de una ejecución, sus presupuestos y la evidencia mínima. Sus dependencias #15 y #18 están integradas en `main`; la propuesta está lista para revisión del equipo y todavía no es una API ejecutable.
+El [contrato del solver y su resultado](docs/decisions/solver-and-result-contracts.md), issue #19, se integró mediante la [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25). Define la interfaz de una ejecución, sus presupuestos y la evidencia mínima; todavía no es una API ejecutable de solver.
 
 El entorno mínimo del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), usa Python, NumPy, venv, pip y pytest. La [decisión de stack](docs/decisions/stack-and-tooling.md) compara alternativas, registra versiones, fuentes y limitaciones. Todavía no hay algoritmos implementados ni benchmarks ejecutados.
 
@@ -82,7 +82,7 @@ El [issue #26](https://github.com/ZapataFrame/FHCP-Challenge/issues/26) implemen
 .venv/bin/python -m pytest -q tests/test_graph.py tests/test_routes.py
 ```
 
-En Windows, el comando equivalente es `.\.venv\Scripts\python.exe -m pytest -q tests/test_graph.py tests/test_routes.py`. Las pruebas usan grafos sintéticos en memoria, sin leer ni descargar FHCP. Comprueban CSR, mapeo, entradas inválidas, aislamiento de alias y simetrías de rutas. Una ruta legal todavía necesita la certificación independiente de aristas y cierre del #28. La comprobación de este núcleo se realizó en Linux; la evidencia previa de Windows del #15 solo cubre el entorno en su commit original.
+En Windows, el comando equivalente es `.\.venv\Scripts\python.exe -m pytest -q tests/test_graph.py tests/test_routes.py`. Las pruebas usan grafos sintéticos en memoria, sin leer ni descargar FHCP. Comprueban CSR, mapeo, entradas inválidas, aislamiento de alias y simetrías de rutas. Una ruta legal todavía necesita la certificación independiente de aristas y cierre del #28. La comprobación original del núcleo se realizó en Linux; la ejecución actual de la suite completa en Windows se registra en la [integración del #30](#integración-fhcp-de-extremo-a-extremo).
 
 ## Lectores HCP y TOUR
 
@@ -112,7 +112,7 @@ Comandos comprobados en Linux, con el entorno instalado:
 .venv/bin/python -m pytest -q -W error
 ```
 
-Las pruebas de lectores crean entradas sintéticas pequeñas con bytes LF y CRLF, sin descargas ni cambios en `data/raw/`. Comprueban rechazos, precedencia y líneas de error, metadatos y cierre de archivos. Esta entrega no acredita Windows ni resultados de solvers.
+Las pruebas de lectores crean entradas sintéticas pequeñas con bytes LF y CRLF, sin descargas ni cambios en `data/raw/`. Comprueban rechazos, precedencia y líneas de error, metadatos y cierre de archivos. La comprobación original del #27 fue en Linux; la ejecución de Windows se registra por separado en la [integración del #30](#integración-fhcp-de-extremo-a-extremo). No son resultados de solvers.
 
 ## Validador independiente de ciclos
 
@@ -124,7 +124,7 @@ Desde la raíz del checkout, con el entorno instalado:
 .venv/bin/python -m pytest -q tests/test_cycle_validation.py
 ```
 
-Las pruebas usan el grafo didáctico del contrato, casos inválidos, un camino conocido sin ciclo hamiltoniano y todos los grafos simples de tres y cuatro vértices con sus permutaciones, contrastados con un conjunto de aristas independiente. Rechazar una ruta no demuestra inexistencia de ciclo. Esta comprobación se ejecutó en Linux; la integración con archivos FHCP corresponde al #30 y sigue pendiente. La suite completa se ejecuta con `.venv/bin/python -m pytest -q`.
+Las pruebas usan el grafo didáctico del contrato, casos inválidos, un camino conocido sin ciclo hamiltoniano y todos los grafos simples de tres y cuatro vértices con sus permutaciones, contrastados con un conjunto de aristas independiente. Rechazar una ruta no demuestra inexistencia de ciclo. La comprobación original del #28 se ejecutó en Linux; la [integración del #30](#integración-fhcp-de-extremo-a-extremo) añade pruebas con archivos FHCP y ejecución de la suite en Windows. La suite completa se ejecuta con `.venv/bin/python -m pytest -q`.
 
 ## Carga FHCP con procedencia verificada
 
@@ -143,6 +143,29 @@ labels = load_fhcp_certificate(graph)
 La carga conserva ID y SHA-256 en `graph.source` y comprueba dimensión y aristas. El certificado se verifica por separado y devuelve etiquetas externas. Para certificar un ciclo, el consumidor debe convertirlas y pasarlas al validador independiente. La [adaptación del contrato](docs/decisions/graph-and-route-contracts.md#carga-verificada-de-la-selección-fhcp-29) documenta errores y rutas.
 
 Repite las pruebas con `.venv/bin/python -m pytest -q -W error tests/test_fhcp_selection.py`. Se usa `graph1` del checkout y copias temporales para los rechazos, sin descargas.
+
+## Integración FHCP de extremo a extremo
+
+El [issue #30](https://github.com/ZapataFrame/FHCP-Challenge/issues/30) comprueba la [selección del #16](docs/decisions/dataset-selection.md), su [manifiesto](docs/decisions/fhcp-instances.json) y el [contrato de grafo, lectores y certificación](docs/decisions/graph-and-route-contracts.md). Sus dependencias están integradas: validador #28 mediante [PR #33](https://github.com/ZapataFrame/FHCP-Challenge/pull/33) y carga verificada #29 mediante [PR #35](https://github.com/ZapataFrame/FHCP-Challenge/pull/35). La PR vinculada al #30 registra el commit probado, plataforma, comandos, salidas y límites; el issue y M3 permanecen abiertos durante la revisión.
+
+`tests/test_fhcp_integration.py` comprueba los **18 archivos** del checkout contra tamaño y SHA-256 del manifiesto, carga los **nueve grafos** y verifica sus certificados. La carga del grafo y la consulta del certificado son operaciones separadas: `load_fhcp_certificate` verifica el hash y llama a `read_tour`, después se ejecutan explícitamente `route_to_internal → validate_cycle`. También se contrasta la lectura directa con `read_tour` y el mapeo inverso con `route_to_external`.
+
+La selección es `graph1`, `graph2`, `graph58`, `graph268`, `graph48`, `graph175`, `graph74`, `graph479` y `graph1001`. Una prueba carga `graph1` desde una copia temporal sin directorio de certificados, para comprobar la separación de entradas. Los casos controlados de `tests/fixtures/fhcp/` y los tours temporales cubren formato HCP/TOUR malformado, vértices faltantes o repetidos, etiqueta desconocida, arista interna ausente y cierre inválido, con sus códigos y posiciones. Un camino de cinco vértices se carga correctamente, pero su recorrido no se certifica como ciclo.
+
+Desde la raíz del checkout, con el [entorno aprobado](#entorno-de-desarrollo) ya instalado, no se necesita redescargar el dataset ni activar el entorno. En PowerShell:
+
+```powershell
+git rev-parse HEAD
+.\.venv\Scripts\python.exe -m pytest -q -W error tests/test_fhcp_integration.py
+.\.venv\Scripts\python.exe -m pytest -q -W error
+.\.venv\Scripts\python.exe -m pip check
+```
+
+La comprobación de esta entrega se ejecutó el **10 de noviembre de 2026 en Windows 11 x86_64**, compilación informada por Python `10.0.26300`, CPython 3.14.10 estándar con GIL, NumPy 2.5.4 y pytest 9.2.0: **38 pruebas de integración aprobadas**, **383 pruebas de la suite completa aprobadas** y `pip check` sin incompatibilidades, con todos los pines del #15. Los archivos originales y el manifiesto no se modifican. Los temporales de las pruebas se crean fuera del dataset.
+
+Los comandos equivalentes para Linux son `.venv/bin/python -m pytest -q -W error tests/test_fhcp_integration.py`, `.venv/bin/python -m pytest -q -W error` y `.venv/bin/python -m pip check`; **las pruebas nuevas del #30 no se ejecutaron aquí en Linux**. La evidencia Linux de #28 y #29 corresponde a sus PR y commits, y no se atribuye a esta entrega.
+
+Esta integración certifica tours conocidos y comprueba el flujo de datos. No implementa ni evalúa la capacidad de búsqueda de un solver, fitness, CLI o metaheurísticas; tampoco ejecuta benchmarks. El cierre de M3 requiere además aceptar e integrar la entrega del #30.
 
 ## Entorno de desarrollo
 
