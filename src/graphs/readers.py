@@ -14,6 +14,7 @@ type FileInput = str | PathLike[str] | BinaryIO
 _LABEL = r"[1-9][0-9]*"
 _EDGE = re.compile(rf"({_LABEL})[ \t]+({_LABEL})")
 _TOUR_LABEL = re.compile(_LABEL)
+_SECTION_MARKER = re.compile(r"[A-Z][A-Z0-9_]*_SECTION")
 
 
 class ReaderError(GraphError):
@@ -67,7 +68,7 @@ class _Reader:
         section = None
         while True:
             text = self.next_line("malformed_header")
-            if text is None or text == "EOF" or (":" not in text and text.endswith("_SECTION")):
+            if text is None or text == "EOF" or _SECTION_MARKER.fullmatch(text):
                 section = text
                 boundary = self.line + 1 if text is None else self.line
                 break

@@ -82,6 +82,8 @@ def test_edge_order_and_orientation_do_not_change_the_graph():
 HCP_INVALID = [
     (b"NAME : gr\xc3\xa1fica\n", "invalid_encoding", 1),
     (b"NAME triangle\n", "malformed_header", 1),
+    (b"NAME broken_SECTION\n", "malformed_header", 1),
+    (encoded([*HCP_HEADER, "NAME broken_SECTION", "EDGE_DATA_SECTION"]), "malformed_header", 4),
     (b"\n", "malformed_header", 1),
     (b"CAPACITY : 5\n", "unknown_keyword", 1),
     (b"NAME:a\nNAME:b\n", "repeated_keyword", 2),
@@ -122,6 +124,7 @@ def test_hcp_contract_rejections(payload, code, line, newline):
 TOUR_INVALID = [
     (b"COMMENT:\xff\n", "invalid_encoding", 1),
     (b"TYPE TOUR\n", "malformed_header", 1),
+    (encoded([*TOUR_HEADER, "NAME broken_SECTION", "TOUR_SECTION"]), "malformed_header", 3),
     (b"\n", "malformed_header", 1),
     (b"EDGE_DATA_FORMAT:EDGE_LIST\n", "unknown_keyword", 1),
     (b"NAME:a\nNAME:a\n", "repeated_keyword", 2),
