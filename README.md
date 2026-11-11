@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** investigación M1 documentada, entregas M2 y M3 integradas y GA base disponible. La CLI individual del GA se presenta para revisión en el #41. El #42 reúne la evidencia de cierre de M4.
+> **Estado:** investigación M1 documentada, entregas M2 y M3 integradas, GA base y CLI individual disponibles. M4 se completa al integrar las pruebas y la evidencia del #42 mediante la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48).
 
 ## El reto
 
