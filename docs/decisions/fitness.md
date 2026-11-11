@@ -179,3 +179,11 @@ La propuesta se presenta para revisión del responsable y del equipo mediante un
 - [Investigación #6: separación entre costo y métricas de ejecución](../research/evaluation-metrics.md).
 
 Las fuentes académicas y sus evidencias se conservan en esos entregables y en la [bibliografía compartida](../research/references.bib). La justificación de esta propuesta es una elección de diseño para discusión, no un resultado atribuido a esas publicaciones.
+
+## Adaptación a Python del evaluador (#37)
+
+`evaluate_cost(graph, route)`, importable desde `src.evaluation`, devuelve un `int` de Python entre 0 y n para una ruta legal en un grafo con n >= 3. Recalcula las n conexiones mediante `has_edge`, incluido el cierre implícito, sin caché, reparación ni llamadas a `validate_cycle`. No modifica las entradas ni registra presupuestos o contadores; esos controles corresponden al solver.
+
+Una entrada fuera del dominio levanta `CostEvaluationError(ValueError)`, también exportado desde `src.evaluation`. La excepción expone `code`, `position` y `vertices`, sin valor de costo: `graph_too_small` tiene posición `None` y vértices `()`; los rechazos de legalidad conservan exactamente el contexto de `check_route_legality`. Se eligió una excepción para mantener el retorno numérico de las evaluaciones completadas y evitar que un rechazo se compare como aptitud. El consumidor debe conservar este diagnóstico y aplicar los estados del #19, sin convertirlo en infinito ni continuar como si hubiera evaluado una ruta legal.
+
+Se aceptan los mismos tipos de ruta e índices que en el núcleo #26, incluidos enteros NumPy. Los contenedores sin posiciones producen `TypeError` cuando n >= 3; el rechazo de grafo pequeño siempre tiene prioridad. Un error de `has_edge` se propaga como discrepancia de implementación, no como conexión ausente. Las pruebas y sus comandos están en [README](../../README.md#costo-de-búsqueda).

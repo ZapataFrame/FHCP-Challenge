@@ -92,6 +92,8 @@ La entrega del [#30](https://github.com/ZapataFrame/FHCP-Challenge/issues/30), p
 
 ## Algoritmo genético base
 
+El costo de búsqueda del [#37](https://github.com/ZapataFrame/FHCP-Challenge/issues/37) se presenta para revisión en `src/evaluation/` conforme al #18, con recálculo completo, rechazos con contexto y pruebas independientes del solver. La API y comandos están en [README](README.md#costo-de-búsqueda). Su revisión e integración siguen pendientes; el issue permanece abierto. Esta entrega es una dependencia del GA #40 junto con los operadores #38 y el control de ejecución #39; no completa M4.
+
 El [#39](https://github.com/ZapataFrame/FHCP-Challenge/issues/39) entrega la
 [API de ejecución secuencial](docs/decisions/solver-and-result-contracts.md#api-de-ejecución-secuencial-del-39).
 Define cómo el GA admite trabajo, conserva el mejor candidato, contabiliza el
