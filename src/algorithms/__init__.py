@@ -1,5 +1,9 @@
 """Search primitives shared by solver implementations."""
 
 from .permutation import initialize_route, order_crossover, swap_mutation
+from .genetic import GA_VARIANT, GAConfigurationError, resolve_ga_parameters, solve_ga
 
-__all__ = ["initialize_route", "order_crossover", "swap_mutation"]
+__all__ = [
+    "GA_VARIANT", "GAConfigurationError", "resolve_ga_parameters", "solve_ga",
+    "initialize_route", "order_crossover", "swap_mutation",
+]

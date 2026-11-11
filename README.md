@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** investigación M1 documentada en [seis entregas](ROADMAP.md#investigación), entregas M2 integradas y componentes de carga y validación de M3 integrados. El flujo completo FHCP está comprobado en Windows y se presenta para revisión en el #30; M3 permanece abierto. Solvers y experimentos pendientes.
+> **Estado:** investigación M1 documentada en [seis entregas](ROADMAP.md#investigación), entregas M2 integradas y componentes de carga y validación de M3 integrados. El flujo completo FHCP está comprobado en Windows y se presenta para revisión en el #30; M3 permanece abierto. El GA base se presenta para revisión en el #40; CLI y experimentos pendientes.
 
 ## El reto
 
@@ -70,9 +70,9 @@ Las instrucciones del proyecto están en [AGENTS.md](AGENTS.md) y las etapas con
 
 La [guía de contribución](CONTRIBUTING.md) explica el flujo de ramas, commits y pull requests, además del seguimiento de issues y revisiones desde la interfaz web o GitHub CLI.
 
-El [contrato del solver y su resultado](docs/decisions/solver-and-result-contracts.md), issue #19, se integró mediante la [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25). Define la interfaz de una ejecución, sus presupuestos y la evidencia mínima; todavía no es una API ejecutable de solver.
+El [contrato del solver y su resultado](docs/decisions/solver-and-result-contracts.md), issue #19, se integró mediante la [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25). Define la interfaz de una ejecución, sus presupuestos y la evidencia mínima; su primera implementación de solver es el [GA generacional base](#ga-generacional-base) del #40.
 
-El entorno mínimo del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), usa Python, NumPy, venv, pip y pytest. La [decisión de stack](docs/decisions/stack-and-tooling.md) compara alternativas, registra versiones, fuentes y limitaciones. Los operadores GA están disponibles; los solvers y benchmarks siguen pendientes.
+El entorno mínimo del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), usa Python, NumPy, venv, pip y pytest. La [decisión de stack](docs/decisions/stack-and-tooling.md) compara alternativas, registra versiones, fuentes y limitaciones. Los operadores GA están disponibles y el solver base se presenta para revisión; la CLI y los benchmarks siguen pendientes.
 
 ## Núcleo de grafos y rutas
 
@@ -188,6 +188,36 @@ El evaluador del [issue #37](https://github.com/ZapataFrame/FHCP-Challenge/issue
 ```
 
 Las pruebas comprueban ejemplos, rechazos anteriores a consultas de arista, conservación de entradas, simetrías y coincidencia de costo cero con certificación independiente. Incluyen todos los grafos simples de tres y cuatro vértices y sus permutaciones. El evaluador nunca llama al validador: el solver debe certificar por separado. Estas comprobaciones se ejecutaron en Linux; no prueban rendimiento de búsqueda ni completan el GA. Para toda la suite: `.venv/bin/python -m pytest -q`.
+
+## GA generacional base
+
+El [issue #40](https://github.com/ZapataFrame/FHCP-Challenge/issues/40) integra el solver `solve_ga` de `src.algorithms`, variante `generational_ox_swap_v1`. Reutiliza costo, operadores y presupuesto de #37–#39. La [decisión del GA](docs/decisions/ga-baseline.md) fija parámetros, empates, orden de RNG y fases completas/parciales. Población y torneo son obligatorios; los valores por defecto son cruce `0.8`, mutación por descendiente `0.010` y `max(1, population_size // 100)` élites. Un `elite_count` explícito puede ser cero. Son valores acordados, sin ajuste experimental.
+
+Ejemplo sintético ejecutable con `.venv/bin/python` desde la raíz:
+
+```python
+from src.algorithms import resolve_ga_parameters, solve_ga
+from src.algorithms.execution import Budget
+from src.graphs import Graph
+
+graph = Graph([1, 2, 3], [(1, 2), (2, 3), (3, 1)])
+parameters = resolve_ga_parameters({"population_size": 50, "tournament_size": 3})
+assert parameters["elite_count"] == 1
+result = solve_ga(graph, parameters=parameters, seed=17, budget=Budget(max_evaluations=100))
+assert result.status == "success" and result.validation.valid is True
+```
+
+El solver no lee archivos ni certificados oficiales. Los torneos muestrean sin reemplazo; cada descendiente se evalúa una vez y las élites conservan su costo. La inicialización consume presupuesto, sin contar como generación. Un costo cero se certifica independientemente y un certificado tardío conserva estado de agotamiento. Un agotamiento no demuestra inexistencia de ciclo.
+
+Con el entorno instalado:
+
+```bash
+.venv/bin/python -m pip check
+.venv/bin/python -m pytest -q tests/test_genetic.py -W error
+.venv/bin/python -m pytest -q -W error
+```
+
+Las pruebas usan grafos sintéticos y reloj controlado, sin fijar segundos reales. La reproducción se comprueba con igual semilla, configuración, código, entorno y presupuesto de evaluaciones, comparando estado, ruta, costo y contadores; no exige tiempos iguales ni igualdad entre plataformas. La evidencia de esta entrega se registra en su PR y corresponde a Linux; no acredita Windows. La CLI y el registro `RunRecord` siguen en #41 y la integración FHCP en #42; no se han ejecutado benchmarks.
 
 ## Entorno de desarrollo
 
