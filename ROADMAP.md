@@ -10,7 +10,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M1 · Investigación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1) | Investigar fundamentos, metaheurísticas, representación, fitness y métricas; entregar documentos con fuentes. | Completado al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) |
 | [M2 · Definición del problema y dataset](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) | Acordar stack, contratos, representación y fitness; seleccionar instancias y preparar el entorno. | Entregas #15–#19 integradas; issues cerrados |
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#29 integrados; integración #30 para revisión |
-| [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Issues asignados, control de ejecución #39 en revisión |
+| [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Primitivas #37–#39 implementadas; GA y CLI pendientes |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Pendiente |
 | [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Pendiente |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
@@ -92,7 +92,9 @@ La entrega del [#30](https://github.com/ZapataFrame/FHCP-Challenge/issues/30), p
 
 ## Algoritmo genético base
 
-El costo de búsqueda del [#37](https://github.com/ZapataFrame/FHCP-Challenge/issues/37) se presenta para revisión en `src/evaluation/` conforme al #18, con recálculo completo, rechazos con contexto y pruebas independientes del solver. La API y comandos están en [README](README.md#costo-de-búsqueda). Su revisión e integración siguen pendientes; el issue permanece abierto. Esta entrega es una dependencia del GA #40 junto con los operadores #38 y el control de ejecución #39; no completa M4.
+Los operadores del [#38](https://github.com/ZapataFrame/FHCP-Challenge/issues/38), a cargo de César Euresti · @cesar-upv, se entregan mediante la [PR #45](https://github.com/ZapataFrame/FHCP-Challenge/pull/45): inicialización por permutación, cruce OX e intercambio de posiciones distintas, con RNG inyectado o decisiones explícitas. El [contrato](docs/decisions/ga-permutation-operators.md) fija sus límites y los [comandos de pruebas](README.md#operadores-de-permutación-del-ga) permiten comprobarlos sin dataset. Esta entrega no incluye bucle evolutivo ni completa M4.
+
+El costo de búsqueda del [#37](https://github.com/ZapataFrame/FHCP-Challenge/issues/37) se integró mediante la [PR #44](https://github.com/ZapataFrame/FHCP-Challenge/pull/44) en `src/evaluation/` conforme al #18, con recálculo completo, rechazos con contexto y pruebas independientes del solver. La API y comandos están en [README](README.md#costo-de-búsqueda). Esta entrega es una dependencia del GA #40 junto con los operadores #38 y el control de ejecución #39; no completa M4.
 
 El [#39](https://github.com/ZapataFrame/FHCP-Challenge/issues/39) entrega la
 [API de ejecución secuencial](docs/decisions/solver-and-result-contracts.md#api-de-ejecución-secuencial-del-39).
