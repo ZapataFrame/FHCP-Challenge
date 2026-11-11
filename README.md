@@ -72,7 +72,7 @@ La [guía de contribución](CONTRIBUTING.md) explica el flujo de ramas, commits 
 
 El [contrato del solver y su resultado](docs/decisions/solver-and-result-contracts.md), issue #19, se integró mediante la [PR #25](https://github.com/ZapataFrame/FHCP-Challenge/pull/25). Define la interfaz de una ejecución, sus presupuestos y la evidencia mínima; todavía no es una API ejecutable de solver.
 
-El entorno mínimo del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), usa Python, NumPy, venv, pip y pytest. La [decisión de stack](docs/decisions/stack-and-tooling.md) compara alternativas, registra versiones, fuentes y limitaciones. Todavía no hay algoritmos implementados ni benchmarks ejecutados.
+El entorno mínimo del [issue #15](https://github.com/ZapataFrame/FHCP-Challenge/issues/15), integrado mediante la [PR #24](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), usa Python, NumPy, venv, pip y pytest. La [decisión de stack](docs/decisions/stack-and-tooling.md) compara alternativas, registra versiones, fuentes y limitaciones. Los operadores GA están disponibles; los solvers y benchmarks siguen pendientes.
 
 ## Núcleo de grafos y rutas
 
@@ -166,6 +166,18 @@ La comprobación de esta entrega se ejecutó el **10 de noviembre de 2026 en Win
 Los comandos equivalentes para Linux son `.venv/bin/python -m pytest -q -W error tests/test_fhcp_integration.py`, `.venv/bin/python -m pytest -q -W error` y `.venv/bin/python -m pip check`; **las pruebas nuevas del #30 no se ejecutaron aquí en Linux**. La evidencia Linux de #28 y #29 corresponde a sus PR y commits, y no se atribuye a esta entrega.
 
 Esta integración certifica tours conocidos y comprueba el flujo de datos. No implementa ni evalúa la capacidad de búsqueda de un solver, fitness, CLI o metaheurísticas; tampoco ejecuta benchmarks. El cierre de M3 requiere además aceptar e integrar la entrega del #30.
+
+## Operadores de permutación del GA
+
+El [issue #38](https://github.com/ZapataFrame/FHCP-Challenge/issues/38) añade `initialize_route`, `order_crossover` y `swap_mutation` en `src.algorithms`. Operan sobre rutas legales de al menos tres vértices, devuelven tuplas nuevas y reciben el RNG NumPy del intento o decisiones explícitas para cruce e intercambio. El [contrato de los operadores](docs/decisions/ga-permutation-operators.md) fija cortes semiabiertos, lectura y relleno circulares de OX, muestreo y errores.
+
+Desde la raíz del checkout, con el entorno instalado:
+
+```bash
+.venv/bin/python -m pytest -q -W error tests/test_permutation_operators.py
+```
+
+Las pruebas son deterministas y sintéticas: comprueban invariantes, conservación de progenitores, cortes extremos, tamaño mínimo y repetición con igual semilla. Una permutación legal puede contener aristas ausentes; la certificación sigue separada. No se implementan población, bucle evolutivo, fitness ni acceso al dataset.
 
 ## Entorno de desarrollo
 
