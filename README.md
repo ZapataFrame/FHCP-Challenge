@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** investigación M1 documentada, entregas M2 y M3 integradas y GA base disponible. La CLI individual del GA se presenta para revisión en el #41. El #42 reúne la evidencia de cierre de M4.
+> **Estado:** investigación M1 documentada, entregas M2 y M3 integradas, GA base y CLI individual disponibles. M4 se completa al integrar las pruebas y la evidencia del #42 mediante la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48).
 
 ## El reto
 
@@ -253,6 +253,38 @@ Para comprobar un fallo controlado, repite el comando con `--instance unselected
 ```
 
 La verificación del #41 corresponde a Windows 11 x86_64 con CPython 3.14.10, NumPy 2.5.4 y pytest 9.2.0. La PR del #41 registra el commit y las salidas. Los comandos equivalentes para Linux usan `.venv/bin/python`.
+
+## Reproducción e integración del GA
+
+El [issue #42](https://github.com/ZapataFrame/FHCP-Challenge/issues/42)
+comprueba el flujo integrado de M4. Con el entorno instalado, ejecuta desde
+la raíz del checkout:
+
+```bash
+.venv/bin/python -m pytest -q -W error tests/test_ga_reproducibility.py tests/test_genetic.py::test_real_evolution_finds_and_certifies_a_synthetic_cycle
+.venv/bin/python -m pytest -q -W error
+.venv/bin/python -m pip check
+```
+
+En Windows usa `.\.venv\Scripts\python.exe` con los mismos argumentos.
+La comprobación nueva del #42 se ejecutó en Linux x86_64 con CPython 3.14.10,
+NumPy 2.5.4 y pytest 9.2.0. El commit, los comandos y sus salidas se registran
+en la PR de la entrega.
+
+Las pruebas ejecutan dos procesos de la CLI sobre `graph1`, con semilla 17,
+población 8, torneo 3 y presupuesto de 20 evaluaciones. Comparan procedimiento,
+procedencia, entorno, versión, estado, candidato, costo y contadores. Cada
+intento conserva sus propios tiempos, UUID y archivo JSON bajo el directorio
+temporal de pytest. Para conservar registros manuales, repite dos veces el
+comando de la [CLI individual](#cli-individual-del-ga) con `--output-dir`.
+
+Ambos intentos FHCP agotan las 20 evaluaciones, con una generación completa
+y cinco de siete descendientes de la siguiente. Se comprueba la permutación y
+se recalculan las conexiones ausentes, incluido el cierre, desde las aristas.
+La prueba sintética ejecuta el GA con operadores reales sobre un ciclo de cinco
+vértices y certifica su resultado con `validate_cycle`. El agotamiento sobre
+FHCP conserva su diagnóstico. Las instancias de la selección son hamiltonianas.
+La aceptación e integración de esta entrega completa los criterios de M4.
 
 ## Entorno de desarrollo
 
