@@ -250,6 +250,51 @@ Cuando exista implementación, deberá cubrirse al menos:
 
 Estas son obligaciones para M3–M5 y su instrumentación; no se afirma que hoy existan ni que los tres tests de entorno del #15 las comprueben.
 
+## API de ejecución secuencial del #39
+
+El GA puede importar `Budget`, `SolverResult` y `start_run` desde
+`src.algorithms.execution`. Primero valida su variante y parámetros. Después
+llama a `start_run(graph, seed=seed, budget=budget, iteration_unit="generation")`.
+`Budget` conserva los tres límites del contrato. La semilla y los límites
+activos deben ser enteros de Python (`int`) sin coerción. Si el grafo o la
+configuración común se rechazan, `start_run` devuelve un `SolverResult` de error
+con contadores en cero. En otro caso devuelve un `SolverRun` con un
+`rng` privado que los operadores deben compartir dentro de ese intento.
+
+1. Abrir la inicialización con `begin_phase("initialization", population_size)`
+   y cada generación con `begin_phase("generation", planned_items, iteration=True)`.
+   Si devuelve falso, el intento terminó. El tamaño planificado puede ser
+   `None` para una fase de longitud variable.
+2. Llamar a `checkpoint()` antes de generar cada candidato o admitir otro
+   trabajo de búsqueda. `evaluate(route, cost_function)` verifica la permutación,
+   reserva una evaluación y llama a `cost_function(graph, route)` con una
+   tupla de índices internos. Una función de costo interrumpible puede
+   consultar `time_expired()` y devolver `None` al agotarse el tiempo. La
+   reserva sigue contabilizada. `evaluate` devuelve el costo entero o
+   `None` si el intento terminó.
+3. Llamar a `record_item()` al completar cada elemento planificado. Si el
+   costo es cero, llamar inmediatamente a `certify_best()`, que devuelve el
+   resultado terminal. La última reserva permite certificar si la llamada
+   empieza antes del límite temporal.
+4. Llamar a `complete_phase()` tras completar toda la fase, incluido el
+   reemplazo cuando corresponda. La generación cuenta solo en ese punto.
+   Si se necesita trabajo adicional para completarla, consultar
+   `time_expired()` antes de hacerlo. `record_restart()` y `count(name)`
+   contabilizan eventos de la variante.
+5. Recuperar el resultado con `finish()` al agotar un límite o al aplicar la
+   regla de parada de la variante. Para errores detectados por la variante,
+   usar `fail(reason, code, message, **detail)` con el contexto del fallo.
+   El coordinador puede convertir el resultado con `dataclasses.asdict`;
+   `RunRecord` añade los metadatos de la ejecución.
+
+El reloj es cooperativo e inyectable para pruebas. Al cumplirse exactamente
+el límite ya no se admite trabajo nuevo. Una certificación admitida puede
+terminar justo en el límite y ser exitosa. Si termina después, se conserva
+el certificado y se registra el sobrepaso con estado de agotamiento. Esta
+API trabaja con un solo flujo de ejecución. La supervisión externa, el
+paralelismo y la construcción de `RunRecord` quedan para sus respectivas
+integraciones.
+
 ## Fuentes de la decisión
 
 - [#17: grafo, ruta, mapeo, legalidad y certificación](graph-and-route-contracts.md), PR #22 integrada.
