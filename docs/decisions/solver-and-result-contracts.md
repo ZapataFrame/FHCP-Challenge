@@ -291,9 +291,18 @@ El reloj es cooperativo e inyectable para pruebas. Al cumplirse exactamente
 el límite ya no se admite trabajo nuevo. Una certificación admitida puede
 terminar justo en el límite y ser exitosa. Si termina después, se conserva
 el certificado y se registra el sobrepaso con estado de agotamiento. Esta
-API trabaja con un solo flujo de ejecución. La supervisión externa, el
-paralelismo y la construcción de `RunRecord` quedan para sus respectivas
-integraciones.
+API trabaja con un solo flujo de ejecución. La CLI del #41 construye el
+`RunRecord` a partir de su resultado.
+
+## Coordinación por CLI (#41)
+
+`python -m src.cli` valida configuración, carga un grafo con `load_fhcp_graph` y llama a `solve_ga`. El grafo conserva `source_path` y `manifest_revision` además de su ID y SHA-256. La revisión es el hash de los bytes del manifiesto que resolvió la carga. El coordinador añade esos datos a `instance` y conserva los índices internos del `SolverResult`. [API y decisiones del GA](ga-baseline.md).
+
+Cada intento que supera el análisis de argumentos recibe un UUID y fecha UTC. Los resultados y diagnósticos usan stdout y stderr, respectivamente. Se publica el JSON completo con `allow_nan=False`. El guardado opcional reserva un directorio por UUID y renombra un temporal al cerrar la escritura. La reserva exclusiva protege registros anteriores y permite distinguir archivos completos de escrituras interrumpidas. Frente a una ruta de archivo reutilizable, este formato permite guardar varios intentos consecutivos en la misma carpeta. [Comandos y códigos de salida](../../README.md#cli-individual-del-ga).
+
+`code.commit` y `code.dirty` identifican el checkout. Para un árbol con cambios, `patch_sha256` identifica el hash del diff binario respecto a `HEAD` y los hashes de los archivos sin seguimiento en orden de ruta. Las versiones de implementación, costo, validador e instrumentación se identifican por el SHA-256 de sus módulos. `missing_metadata` explica valores `null` cuando Git, el sistema o la carga carecen del dato. Los hilos nativos efectivos y la carga concurrente se registran como desconocidos porque esta CLI carece de mediciones para esos campos.
+
+El tiempo de preparación comprende la configuración, la carga y la captura de metadatos. `result.timing` conserva el reloj y los contadores del GA, incluida su certificación. La finalización comprende la conversión del resultado en campos serializables. El total se mide desde el inicio del intento hasta armar el registro en memoria e incluye la llamada completa al solver. La codificación JSON y la escritura se realizan después. Una interrupción del solver detectada por la CLI registra `external_termination` con telemetría incompleta.
 
 ## Fuentes de la decisión
 
