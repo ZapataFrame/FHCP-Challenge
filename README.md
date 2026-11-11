@@ -179,6 +179,16 @@ Desde la raíz del checkout, con el entorno instalado:
 
 Las pruebas son deterministas y sintéticas: comprueban invariantes, conservación de progenitores, cortes extremos, tamaño mínimo y repetición con igual semilla. Una permutación legal puede contener aristas ausentes; la certificación sigue separada. No se implementan población, bucle evolutivo, fitness ni acceso al dataset.
 
+## Costo de búsqueda
+
+El evaluador del [issue #37](https://github.com/ZapataFrame/FHCP-Challenge/issues/37) se importa como `from src.evaluation import evaluate_cost, CostEvaluationError`. `evaluate_cost(graph, route)` devuelve el número entero de conexiones ausentes, incluido el cierre, para minimizarlo. Rechaza primero grafos con menos de tres vértices y rutas ilegales, mediante una excepción con código, posición y vértices; no devuelve un costo ficticio. La [adaptación Python del contrato](docs/decisions/fitness.md#adaptación-a-python-del-evaluador-37) explica la API para el GA.
+
+```bash
+.venv/bin/python -m pytest -q tests/test_cost.py
+```
+
+Las pruebas comprueban ejemplos, rechazos anteriores a consultas de arista, conservación de entradas, simetrías y coincidencia de costo cero con certificación independiente. Incluyen todos los grafos simples de tres y cuatro vértices y sus permutaciones. El evaluador nunca llama al validador: el solver debe certificar por separado. Estas comprobaciones se ejecutaron en Linux; no prueban rendimiento de búsqueda ni completan el GA. Para toda la suite: `.venv/bin/python -m pytest -q`.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.
