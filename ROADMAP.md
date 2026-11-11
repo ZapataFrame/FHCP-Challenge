@@ -107,3 +107,13 @@ El GA del [#40](https://github.com/ZapataFrame/FHCP-Challenge/issues/40), a carg
 La [CLI individual del #41](https://github.com/ZapataFrame/FHCP-Challenge/issues/41), a cargo de Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON, está integrada mediante la [PR #47](https://github.com/ZapataFrame/FHCP-Challenge/pull/47). Incluye ejecución FHCP, salida JSON y guardado por intento. La [receta verificada en Windows](README.md#cli-individual-del-ga) reproduce el ejemplo real y el fallo controlado.
 
 El [#42](https://github.com/ZapataFrame/FHCP-Challenge/issues/42), a cargo de Diego Eduardo Zapata Aguilar · @ZapataFrame, se entrega mediante la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48), con [pruebas y pasos de reproducción](README.md#reproducción-e-integración-del-ga). Repite la CLI sobre `graph1`, contrasta candidato, costo y contadores, y conserva cada intento. La prueba sintética del GA comprueba por separado un éxito certificado. Las dependencias #37–#41 están integradas y sus issues cerrados. La integración de la PR #48 completa los criterios de cierre de M4.
+
+## Metaheurísticas adicionales
+
+El [#49](https://github.com/ZapataFrame/FHCP-Challenge/issues/49), a cargo de
+César Euresti · @cesar-upv, implementa el decodificador común de claves reales
+para DE/PSO, con [decisión de representación](docs/decisions/real-key-decoder.md)
+y [pruebas sintéticas reproducibles](README.md#decodificador-de-claves-reales).
+La entrega está preparada para revisión; el issue sigue abierto. Los solvers
+DE/PSO y la evidencia experimental siguen pendientes; este componente no
+completa M5.
