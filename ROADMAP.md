@@ -101,3 +101,5 @@ El [#39](https://github.com/ZapataFrame/FHCP-Challenge/issues/39) entrega la
 Define cómo el GA admite trabajo, conserva el mejor candidato, contabiliza el
 presupuesto y registra la certificación. El [#40](https://github.com/ZapataFrame/FHCP-Challenge/issues/40)
 consumirá esta API junto con el costo y los operadores de permutación.
+
+El GA del [#40](https://github.com/ZapataFrame/FHCP-Challenge/issues/40), a cargo de Junior Arturo Vázquez Leonel · @Arturo2430, se presenta para revisión sobre #37–#39 ya integrados. La [decisión de la variante](docs/decisions/ga-baseline.md) define torneos sin reemplazo, OX, intercambio, elitismo y presupuesto; los [comandos del README](README.md#ga-generacional-base) reproducen las pruebas sintéticas. Los valores por defecto de cruce, mutación y élites son decisiones de configuración, sin ajuste experimental. El issue permanece abierto hasta aceptar e integrar la entrega; la CLI #41 y la integración #42 siguen pendientes. Esta entrega no completa M4 ni aporta resultados de benchmarking.
