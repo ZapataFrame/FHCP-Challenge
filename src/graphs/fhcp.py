@@ -15,10 +15,11 @@ _MANIFEST = Path("docs/decisions/fhcp-instances.json")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
-def _selection(root: Path, instance_id: str) -> dict:
+def _selection(root: Path, instance_id: str) -> tuple[dict, str]:
     """Find an unambiguous ID in the versioned selection."""
     try:
-        manifest = json.loads((root / _MANIFEST).read_text(encoding="utf-8"))
+        manifest_bytes = (root / _MANIFEST).read_bytes()
+        manifest = json.loads(manifest_bytes.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise GraphError("manifest_mismatch", "Expected a UTF-8 JSON manifest.") from error
     if (
@@ -32,7 +33,7 @@ def _selection(root: Path, instance_id: str) -> dict:
     matches = [entry for entry in manifest["instances"] if entry.get("id") == instance_id]
     if len(matches) != 1:
         raise GraphError("manifest_mismatch", f"Expected one selection entry for {instance_id!r}.")
-    return matches[0]
+    return matches[0], hashlib.sha256(manifest_bytes).hexdigest()
 
 
 def _verified_member(directory: Path, record: dict, suffix: str) -> tuple[bytes, str]:
@@ -65,9 +66,14 @@ def _check_counts(graph: Graph, entry: dict) -> None:
 def load_fhcp_graph(instance_id: str, *, root: str | Path = _CHECKOUT) -> Graph:
     """Read a selected HCP by ID, checking the same bytes supplied to the parser."""
     root = Path(root)
-    entry = _selection(root, instance_id)
+    entry, revision = _selection(root, instance_id)
     payload, sha256 = _verified_member(root / "data/raw/FHCPCS", entry, ".hcp")
-    graph = read_hcp(BytesIO(payload), source={"instance_id": instance_id, "sha256": sha256})
+    graph = read_hcp(BytesIO(payload), source={
+        "instance_id": instance_id,
+        "sha256": sha256,
+        "source_path": (Path("data/raw/FHCPCS") / entry["archive_member"]).as_posix(),
+        "manifest_revision": revision,
+    })
     _check_counts(graph, entry)
     return graph
 
@@ -79,7 +85,7 @@ def load_fhcp_certificate(graph: Graph, *, root: str | Path = _CHECKOUT) -> tupl
     if not instance_id or not _SHA256.fullmatch(graph_hash):
         raise GraphError("manifest_mismatch", "Expected a graph with FHCP instance provenance.")
     root = Path(root)
-    entry = _selection(root, instance_id)
+    entry, _ = _selection(root, instance_id)
     if graph_hash != entry.get("sha256"):
         raise GraphError("manifest_mismatch", f"{instance_id}: graph SHA-256 differs from manifest.")
     _check_counts(graph, entry)

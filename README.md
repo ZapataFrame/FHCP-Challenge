@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** investigación M1 documentada en [seis entregas](ROADMAP.md#investigación), entregas M2 integradas y componentes de carga y validación de M3 integrados. El flujo completo FHCP está comprobado en Windows y se presenta para revisión en el #30; M3 permanece abierto. El GA base se presenta para revisión en el #40; CLI y experimentos pendientes.
+> **Estado:** investigación M1 documentada, entregas M2 y M3 integradas y GA base disponible. La CLI individual del GA se presenta para revisión en el #41. El #42 reúne la evidencia de cierre de M4.
 
 ## El reto
 
@@ -217,7 +217,42 @@ Con el entorno instalado:
 .venv/bin/python -m pytest -q -W error
 ```
 
-Las pruebas usan grafos sintéticos y reloj controlado, sin fijar segundos reales. La reproducción se comprueba con igual semilla, configuración, código, entorno y presupuesto de evaluaciones, comparando estado, ruta, costo y contadores; no exige tiempos iguales ni igualdad entre plataformas. La evidencia de esta entrega se registra en su PR y corresponde a Linux; no acredita Windows. La CLI y el registro `RunRecord` siguen en #41 y la integración FHCP en #42; no se han ejecutado benchmarks.
+Las pruebas del #40 usan grafos sintéticos y reloj controlado. Comparan estado, ruta, costo y contadores con la misma semilla y presupuesto de evaluaciones. La [PR #46](https://github.com/ZapataFrame/FHCP-Challenge/pull/46) registra la verificación original en Linux. El #41 aporta la CLI y el #42 reúne la evidencia de integración de M4.
+
+## CLI individual del GA
+
+El [issue #41](https://github.com/ZapataFrame/FHCP-Challenge/issues/41) conecta la carga FHCP verificada con el GA generacional y emite un `RunRecord` por ejecución. Usa el entorno de desarrollo indicado abajo y ejecuta desde la raíz del checkout.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.cli --instance graph1 --seed 17 --population-size 8 --tournament-size 3 --max-evaluations 20 --output-dir .tools/ga-runs
+```
+
+Para Linux, la invocación equivalente es:
+
+```bash
+.venv/bin/python -m src.cli --instance graph1 --seed 17 --population-size 8 --tournament-size 3 --max-evaluations 20 --output-dir .tools/ga-runs
+```
+
+`--instance` acepta un ID de la selección FHCP. `--seed` recibe un entero entre `0` y `2**64 - 1`. Son obligatorios `--population-size` y `--tournament-size`. Las opciones `--crossover-rate`, `--mutation-rate` y `--elite-count` sustituyen los valores por defecto del GA. Los límites positivos `--max-evaluations`, `--max-iterations` y `--max-elapsed-ns` cuentan evaluaciones de costo, generaciones completas y nanosegundos del solver, respectivamente. Indica al menos un límite. Consulta los parámetros efectivos en `procedure.parameters` y la ayuda con `python -m src.cli --help` usando el intérprete del entorno.
+
+El ejemplo terminó en Windows con `result.status = "exhausted"`, `result.stop_reason = "evaluation_limit"` y 20 evaluaciones completadas. Un agotamiento se registra como un resultado del intento. La CLI imprime el JSON en stdout. Con `--output-dir` también publica una copia en `<directorio>/<run_id>/run.json`, con un UUID distinto por intento. Los diagnósticos salen por stderr.
+
+| Código de salida | Resultado |
+| --- | --- |
+| `0` | Éxito certificado o presupuesto agotado. Consulta `result.status`. |
+| `2` | Argumentos o configuración inválidos. La configuración rechazada tras el análisis de argumentos genera un registro con diagnóstico. Los errores de sintaxis muestran el uso de la CLI. |
+| `1` | Fallo de carga, ejecución o guardado. Si falla el guardado, stdout conserva el resultado del solver. |
+| `130` | Interrupción del GA detectada por la CLI. El registro identifica la telemetría que faltó recuperar. |
+
+Para comprobar un fallo controlado, repite el comando con `--instance unselected-instance`. El cargador devuelve `manifest_mismatch`, la CLI emite un `RunRecord` de error y termina con código `1`. Las pruebas de CLI comprueban también un grafo sintético con éxito certificado, un hash alterado y la conservación de archivos de intentos anteriores. [Contrato de `RunRecord` y detalles de la CLI](docs/decisions/solver-and-result-contracts.md#coordinación-por-cli-41).
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -W error tests/test_ga_cli.py
+.\.venv\Scripts\python.exe -m pytest -q -W error
+.\.venv\Scripts\python.exe -m pip check
+```
+
+La verificación del #41 corresponde a Windows 11 x86_64 con CPython 3.14.10, NumPy 2.5.4 y pytest 9.2.0. La PR del #41 registra el commit y las salidas. Los comandos equivalentes para Linux usan `.venv/bin/python`.
 
 ## Entorno de desarrollo
 
