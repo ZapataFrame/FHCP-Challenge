@@ -4,10 +4,12 @@ from .permutation import initialize_route, order_crossover, swap_mutation
 from .genetic import GA_VARIANT, GAConfigurationError, resolve_ga_parameters, solve_ga
 from .annealing import SA_VARIANT, SAConfigurationError, resolve_sa_parameters, solve_sa
 from .real_keys import KeyDecodingError, decode_real_keys
+from .differential import DE_VARIANT, DEConfigurationError, resolve_de_parameters, solve_de
 
 __all__ = [
     "GA_VARIANT", "GAConfigurationError", "resolve_ga_parameters", "solve_ga",
     "SA_VARIANT", "SAConfigurationError", "resolve_sa_parameters", "solve_sa",
     "initialize_route", "order_crossover", "swap_mutation",
     "KeyDecodingError", "decode_real_keys",
+    "DE_VARIANT", "DEConfigurationError", "resolve_de_parameters", "solve_de",
 ]

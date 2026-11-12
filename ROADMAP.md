@@ -169,3 +169,11 @@ César Euresti · @cesar-upv, entrega SA con intercambio mediante la
 [pruebas sintéticas](README.md#recocido-simulado-con-intercambio).
 La integración de las familias en la CLI corresponde al #55 y la verificación
 de cierre de M5 al #56.
+
+El [#53](https://github.com/ZapataFrame/FHCP-Challenge/issues/53), a cargo de
+Diego Eduardo Zapata Aguilar · @ZapataFrame, se presenta para revisión con DE/rand/1/bin
+sobre claves reales, [decisión de variante](docs/decisions/de-baseline.md) y
+[comandos de pruebas](README.md#evolución-diferencial-sobre-claves-reales).
+La dependencia #49 está integrada. La entrega usa población congelada, reemplazo
+por mejora estricta y certificación independiente. El issue permanece abierto
+hasta aceptar e integrar la PR. La CLI y la verificación de M5 siguen en #55–#56.
