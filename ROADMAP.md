@@ -162,7 +162,7 @@ César Euresti · @cesar-upv, entrega el decodificador común de claves reales
 para DE/PSO mediante la [PR #58](https://github.com/ZapataFrame/FHCP-Challenge/pull/58),
 con [decisión de representación](docs/decisions/real-key-decoder.md)
 y [pruebas sintéticas reproducibles](README.md#decodificador-de-claves-reales).
-Los solvers DE/PSO y la evidencia experimental siguen pendientes.
+La evidencia experimental corresponde a M6.
 
 El [#50](https://github.com/ZapataFrame/FHCP-Challenge/issues/50), a cargo de
 César Euresti · @cesar-upv, entrega SA con intercambio mediante la
@@ -179,3 +179,9 @@ sobre claves reales, [decisión de variante](docs/decisions/de-baseline.md) y
 La dependencia #49 está integrada. La entrega usa población congelada, reemplazo
 por mejora estricta y certificación independiente. El issue permanece abierto
 hasta aceptar e integrar la PR. La CLI y la verificación de M5 siguen en #55–#56.
+
+El [#54](https://github.com/ZapataFrame/FHCP-Challenge/issues/54), a cargo de
+Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON, presenta el PSO global
+sobre claves reales para revisión, con [decisión de variante](docs/decisions/pso-baseline.md)
+y [pruebas reproducibles en Windows](README.md#pso-global-sobre-claves-reales).
+El issue permanece abierto hasta aceptar e integrar la PR.
