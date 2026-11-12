@@ -15,7 +15,7 @@ import numpy as np
 from src.algorithms.execution import Budget
 from src.graphs import Graph
 
-from .variants import Variant
+from .variants import VARIANTS, Variant
 
 
 def _missing(fields: list, field: str, reason: str) -> None:
@@ -159,7 +159,7 @@ def _procedure(root: Path, variant: Variant, parameters: dict | None, missing: l
 
 def build_record(
     root: Path, *, run_id: str, started_at_utc: str, instance_id: str,
-    graph: Graph | None, parameters: dict | None, seed: int, budget: Budget, variant: Variant,
+    graph: Graph | None, parameters: dict | None, seed: int, budget: Budget, variant: Variant = VARIANTS["ga"],
 ) -> dict:
     missing = []
     instance = {
