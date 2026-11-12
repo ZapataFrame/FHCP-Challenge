@@ -247,6 +247,33 @@ Con el entorno instalado, desde la raíz del checkout:
 
 La inicialización consume presupuesto sin contar movimiento. Cada iteración requiere vecino evaluado y decisión terminada; el costo cero se certifica inmediatamente y conserva su fase parcial. Se devuelve el mejor histórico y se distinguen agotamiento, certificado tardío y error. Las pruebas usan grafos sintéticos y reloj controlado, sin acceso FHCP. Esta entrega se comprueba en Linux; no añade CLI de SA ni comparativas de M6.
 
+## Evolución diferencial sobre claves reales
+
+El [issue #53](https://github.com/ZapataFrame/FHCP-Challenge/issues/53) añade `solve_de`, variante `rand_1_bin_real_keys_v1`. Usa el decodificador compartido del #49 y el control de ejecución de M4. La [decisión de DE](docs/decisions/de-baseline.md) documenta población, parámetros, orden del RNG, política numérica y reemplazo sincrónico. Los tres parámetros son obligatorios; los valores siguientes son didácticos.
+
+```python
+from src.algorithms import resolve_de_parameters, solve_de
+from src.algorithms.execution import Budget
+from src.graphs import Graph
+
+graph = Graph([1, 2, 3], [(1, 2), (2, 3), (3, 1)])
+parameters = resolve_de_parameters({
+    "population_size": 4, "differential_weight": 0.5, "crossover_rate": 0.8,
+})
+result = solve_de(graph, parameters=parameters, seed=53, budget=Budget(max_evaluations=100))
+assert result.status == "success" and result.validation.valid is True
+```
+
+Desde la raíz del checkout, con el entorno instalado:
+
+```bash
+.venv/bin/python -m pytest -q -W error tests/test_differential.py
+.venv/bin/python -m pytest -q -W error
+.venv/bin/python -m pip check
+```
+
+Los donantes son distintos entre sí y del objetivo; el cruce toma al menos una coordenada del donante incluso con CR cero. Las claves iniciales son uniformes en `[0,1)` y las actualizaciones admiten claves finitas fuera de ese intervalo. Los desbordamientos producen `non_finite_state` antes de evaluar. Una generación completa requiere todas sus propuestas y el reemplazo. Cada costo cero se certifica independientemente. Las comprobaciones de esta entrega usan grafos sintéticos y reloj controlado en Linux. La integración de DE en la CLI corresponde al #55.
+
 ## CLI individual del GA
 
 El [issue #41](https://github.com/ZapataFrame/FHCP-Challenge/issues/41) conecta la carga FHCP verificada con el GA generacional y emite un `RunRecord` por ejecución. Usa el entorno de desarrollo indicado abajo y ejecuta desde la raíz del checkout.
