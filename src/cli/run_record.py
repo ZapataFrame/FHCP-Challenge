@@ -12,9 +12,10 @@ import time
 
 import numpy as np
 
-from src.algorithms import GA_VARIANT
 from src.algorithms.execution import Budget
 from src.graphs import Graph
+
+from .variants import VARIANTS, Variant
 
 
 def _missing(fields: list, field: str, reason: str) -> None:
@@ -127,26 +128,30 @@ def _environment(missing: list) -> dict:
     }
 
 
-def _procedure(root: Path, parameters: dict | None, missing: list) -> dict:
+def _procedure(root: Path, variant: Variant, parameters: dict | None, missing: list) -> dict:
     versions = {}
-    for field, module in (
-        ("implementation_version", "algorithms/genetic.py"),
+    modules = [
+        ("implementation_version", f"algorithms/{variant.module}.py"),
         ("fitness_version", "evaluation/cost.py"),
         ("validator_version", "evaluation/cycle.py"),
         ("instrumentation_version", "algorithms/execution.py"),
-    ):
+    ]
+    if variant.uses_real_keys:
+        modules.append(("decoder_version", "algorithms/real_keys.py"))
+    for field, module in modules:
         try:
             versions[field] = "sha256:" + _file_hash(root / "src" / module)
         except OSError:
             versions[field] = _missing(missing, f"procedure.{field}", "Module source could not be read.")
     return {
-        "family": "GA",
-        "variant": GA_VARIANT,
+        "family": variant.family,
+        "variant": variant.name,
+        "iteration_unit": variant.iteration_unit,
         "parameters": parameters if parameters is not None else _missing(
-            missing, "procedure.parameters", "The GA rejected the supplied configuration.",
+            missing, "procedure.parameters", "The selected solver configuration was rejected.",
         ),
-        "initialization": "independent_uniform_permutations",
-        "tie_policy": {"best": "first_seen", "tournament": "lowest_population_index", "elites": "stable_order"},
+        "initialization": variant.initialization,
+        "tie_policy": {"best": "first_seen", **variant.ties},
         "decoder_version": None,
         **versions,
     }
@@ -154,7 +159,7 @@ def _procedure(root: Path, parameters: dict | None, missing: list) -> dict:
 
 def build_record(
     root: Path, *, run_id: str, started_at_utc: str, instance_id: str,
-    graph: Graph | None, parameters: dict | None, seed: int, budget: Budget,
+    graph: Graph | None, parameters: dict | None, seed: int, budget: Budget, variant: Variant = VARIANTS["ga"],
 ) -> dict:
     missing = []
     instance = {
@@ -180,7 +185,7 @@ def build_record(
         "schema_version": "fhcp-run-record/1",
         "run": {"run_id": run_id, "started_at_utc": started_at_utc, "retry_of": None, "batch_id": None},
         "instance": instance,
-        "procedure": _procedure(root, parameters, missing),
+        "procedure": _procedure(root, variant, parameters, missing),
         "randomness": {
             "seed_decimal": str(seed) if 0 <= seed < 2**64 else _missing(
                 missing, "randomness.seed_decimal", "The supplied seed was outside the unsigned 64-bit range.",

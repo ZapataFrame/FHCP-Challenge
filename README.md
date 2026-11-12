@@ -378,6 +378,46 @@ Para comprobar un fallo controlado, repite el comando con `--instance unselected
 
 La verificación del #41 corresponde a Windows 11 x86_64 con CPython 3.14.10, NumPy 2.5.4 y pytest 9.2.0. La PR del #41 registra el commit y las salidas. Los comandos equivalentes para Linux usan `.venv/bin/python`.
 
+## CLI de metaheurísticas adicionales
+
+El [issue #55](https://github.com/ZapataFrame/FHCP-Challenge/issues/55) extiende la misma CLI de ejecución individual. Se elige con `--algorithm {ga,sa,as,abc,de,pso}`. Si se omite, se usa GA con sus parámetros y valores por defecto documentados arriba. `--variant` permite exigir el identificador exacto de la variante que corresponde a la familia elegida.
+
+| Opción | Familia en RunRecord | Variante | Unidad de iteración |
+| --- | --- | --- | --- |
+| `sa` | SA | `geometric_swap_v1` | Movimiento |
+| `as` | ACO | `ant_system_missing_pairs_v1` | Ronda |
+| `abc` | ABC | `sequential_partner_swap_v1` | Ciclo ABC |
+| `de` | DE | `rand_1_bin_real_keys_v1` | Generación |
+| `pso` | PSO | `global_real_keys_v1` | Ronda |
+
+Invocaciones verificadas en Linux con CPython 3.14.10. Todas usan la instancia oficial seleccionada `graph1`, semilla 17 y un máximo de nueve evaluaciones. Los parámetros sirven para comprobar la integración.
+
+```bash
+.venv/bin/python -m src.cli --instance graph1 --seed 17 --max-evaluations 9 --algorithm sa \
+  --initial-temperature 2 --cooling-factor 0.8 --minimum-temperature 0 --moves-per-temperature 2
+
+.venv/bin/python -m src.cli --instance graph1 --seed 17 --max-evaluations 9 --algorithm as \
+  --ant-count 2 --alpha 1 --beta 2 --rho 0.3 --q 1 --epsilon 0.1 \
+  --initial-pheromone 1 --pheromone-min 0.01 --pheromone-max 10
+
+.venv/bin/python -m src.cli --instance graph1 --seed 17 --max-evaluations 9 --algorithm abc \
+  --source-count 2 --limit 3
+
+.venv/bin/python -m src.cli --instance graph1 --seed 17 --max-evaluations 9 --algorithm de \
+  --population-size 4 --differential-weight 0.5 --crossover-rate 0.8
+
+.venv/bin/python -m src.cli --instance graph1 --seed 17 --max-evaluations 9 --algorithm pso \
+  --swarm-size 3 --inertia 0.7 --cognitive-coefficient 1 --social-coefficient 1
+```
+
+Cada RunRecord identifica parámetros efectivos, inicialización, desempates y unidad de iteración. Incluye hashes del solver, evaluación, certificación e instrumentación. DE y PSO registran también el hash del decodificador de claves reales. Los parámetros de otra familia, los valores fuera de rango y una variante incompatible producen un RunRecord con diagnóstico y código de salida 2 antes de cargar el grafo o iniciar el solver. Los errores de sintaxis de argumentos los reporta el analizador de la CLI.
+
+```bash
+.venv/bin/python -m pytest -q tests/test_solver_cli.py tests/test_ga_cli.py
+```
+
+Las pruebas comprueban integración y metadatos. Windows y las comparativas de rendimiento quedan pendientes de comprobación. Los casos sintéticos siguen separados de los archivos oficiales.
+
 ## Reproducción e integración del GA
 
 El [issue #42](https://github.com/ZapataFrame/FHCP-Challenge/issues/42)
