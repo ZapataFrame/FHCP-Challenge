@@ -1,5 +1,6 @@
 """Verify the GA command, RunRecord provenance and failure paths."""
 
+from dataclasses import replace
 from datetime import datetime
 from hashlib import sha256
 import json
@@ -145,7 +146,9 @@ def test_success_is_certified_using_only_a_graph_and_manifest(triangle_checkout,
 def test_corrupted_graph_is_rejected_before_search(triangle_checkout, monkeypatch, capsys):
     with triangle_checkout.open("ab") as stream:
         stream.write(b"\n")
-    monkeypatch.setattr(cli, "solve_ga", lambda *a, **kw: pytest.fail("The GA started with unverified bytes"))
+    monkeypatch.setitem(cli.VARIANTS, "ga", replace(
+        cli.VARIANTS["ga"], solve=lambda *a, **kw: pytest.fail("The GA started with unverified bytes"),
+    ))
     assert cli.main([*_ARGS, "--instance", "triangle"]) == 1
     record = _parse(capsys.readouterr().out)
     assert record["result"]["error"]["code"] == "source_hash_mismatch"
@@ -199,7 +202,7 @@ def test_interrupted_solver_retains_attempt_with_unknown_telemetry(monkeypatch, 
     def interrupted(*args, **kwargs):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli, "solve_ga", interrupted)
+    monkeypatch.setitem(cli.VARIANTS, "ga", replace(cli.VARIANTS["ga"], solve=interrupted))
     assert cli.main(_ARGS) == 130
     record = _parse(capsys.readouterr().out)
     result = record["result"]
