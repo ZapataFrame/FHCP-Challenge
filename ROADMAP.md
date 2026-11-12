@@ -11,7 +11,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M2 · Definición del problema y dataset](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) | Acordar stack, contratos, representación y fitness; seleccionar instancias y preparar el entorno. | Entregas #15–#19 integradas; issues cerrados |
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#30 integrados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
-| [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Issues asignados, implementación pendiente |
+| [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | En desarrollo, decodificador y SA implementados |
 | [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Pendiente |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
 
@@ -156,3 +156,18 @@ aceptar e integrar esa verificación. El protocolo de comparativas y los resulta
 experimentales corresponden a M6.
 
 El ABC discreto del [#52](https://github.com/ZapataFrame/FHCP-Challenge/issues/52) se presenta para revisión con su [decisión](docs/decisions/abc-baseline.md), pruebas sintéticas y [comandos](README.md#artificial-bee-colony-discreto). Incluye empleadas, observadoras con pesos congelados y hasta una exploradora por ciclo, sobre el control de ejecución común. Revisión e integración pendientes; el issue permanece abierto. No completa la integración de CLI #55 ni M5.
+
+El [#49](https://github.com/ZapataFrame/FHCP-Challenge/issues/49), a cargo de
+César Euresti · @cesar-upv, entrega el decodificador común de claves reales
+para DE/PSO mediante la [PR #58](https://github.com/ZapataFrame/FHCP-Challenge/pull/58),
+con [decisión de representación](docs/decisions/real-key-decoder.md)
+y [pruebas sintéticas reproducibles](README.md#decodificador-de-claves-reales).
+Los solvers DE/PSO y la evidencia experimental siguen pendientes.
+
+El [#50](https://github.com/ZapataFrame/FHCP-Challenge/issues/50), a cargo de
+César Euresti · @cesar-upv, entrega SA con intercambio mediante la
+[PR #59](https://github.com/ZapataFrame/FHCP-Challenge/pull/59), con
+[decisión de variante](docs/decisions/sa-baseline.md) y
+[pruebas sintéticas](README.md#recocido-simulado-con-intercambio).
+La integración de las familias en la CLI corresponde al #55 y la verificación
+de cierre de M5 al #56.

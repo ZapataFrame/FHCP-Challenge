@@ -219,6 +219,34 @@ Con el entorno instalado:
 
 Las pruebas del #40 usan grafos sintéticos y reloj controlado. Comparan estado, ruta, costo y contadores con la misma semilla y presupuesto de evaluaciones. La [PR #46](https://github.com/ZapataFrame/FHCP-Challenge/pull/46) registra la verificación original en Linux. El #41 aporta la CLI y el #42 reúne la evidencia de integración de M4.
 
+## Recocido simulado con intercambio
+
+El [issue #50](https://github.com/ZapataFrame/FHCP-Challenge/issues/50) añade `solve_sa` en `src.algorithms`, variante `geometric_swap_v1`. Reutiliza inicialización, intercambio, costo entero y control de ejecución de M4. La [decisión de SA](docs/decisions/sa-baseline.md) fija los cuatro parámetros obligatorios, la aceptación térmica, el enfriamiento y las unidades de trabajo. Los valores del ejemplo son didácticos, sin ajuste experimental:
+
+```python
+from src.algorithms import resolve_sa_parameters, solve_sa
+from src.algorithms.execution import Budget
+from src.graphs import Graph
+
+graph = Graph([1, 2, 3], [(1, 2), (2, 3), (3, 1)])
+parameters = resolve_sa_parameters({
+    "initial_temperature": 2, "cooling_factor": 0.5,
+    "minimum_temperature": 0, "moves_per_temperature": 10,
+})
+result = solve_sa(graph, parameters=parameters, seed=50, budget=Budget(max_evaluations=100))
+assert result.status == "success" and result.validation.valid is True
+```
+
+Con el entorno instalado, desde la raíz del checkout:
+
+```bash
+.venv/bin/python -m pytest -q -W error tests/test_annealing.py
+.venv/bin/python -m pytest -q -W error
+.venv/bin/python -m pip check
+```
+
+La inicialización consume presupuesto sin contar movimiento. Cada iteración requiere vecino evaluado y decisión terminada; el costo cero se certifica inmediatamente y conserva su fase parcial. Se devuelve el mejor histórico y se distinguen agotamiento, certificado tardío y error. Las pruebas usan grafos sintéticos y reloj controlado, sin acceso FHCP. Esta entrega se comprueba en Linux; no añade CLI de SA ni comparativas de M6.
+
 ## CLI individual del GA
 
 El [issue #41](https://github.com/ZapataFrame/FHCP-Challenge/issues/41) conecta la carga FHCP verificada con el GA generacional y emite un `RunRecord` por ejecución. Usa el entorno de desarrollo indicado abajo y ejecuta desde la raíz del checkout.
@@ -310,6 +338,27 @@ PYTHON
 ```
 
 Comprobado en Linux con el stack acordado: el ejemplo produce `success 0 True`. Las pruebas cubren mecanismos ABC, fases parciales, presupuesto, certificación y reproducibilidad; no miden calidad de búsqueda sobre FHCP. Windows no se comprobó para esta entrega. La suite completa usa `.venv/bin/python -m pytest -q`.
+
+## Decodificador de claves reales
+
+El [issue #49](https://github.com/ZapataFrame/FHCP-Challenge/issues/49) añade
+`decode_real_keys(n, keys)` y `KeyDecodingError` a `src.algorithms` para las
+adaptaciones DE/PSO. Ordena por `(clave, índice interno)` y devuelve una
+tupla legal, sin modificar las claves ni comprobar aristas. Admite claves
+finitas fuera de `[0,1]` y resuelve empates por índice. La
+[decisión de representación](docs/decisions/real-key-decoder.md) especifica
+tipos, tamaños, rechazos y propagación de `non_finite_state` al solver.
+
+Desde la raíz del checkout, con el entorno instalado:
+
+```bash
+.venv/bin/python -m pytest -q -W error tests/test_real_keys.py
+```
+
+En Windows usa `.\.venv\Scripts\python.exe` con los mismos argumentos.
+Las pruebas son sintéticas, sin acceso al dataset, fitness o certificación.
+La implementación del decodificador no incluye solvers DE/PSO ni demuestra
+su rendimiento.
 
 ## Entorno de desarrollo
 
