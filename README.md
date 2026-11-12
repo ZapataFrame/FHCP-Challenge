@@ -378,6 +378,50 @@ Para comprobar un fallo controlado, repite el comando con `--instance unselected
 
 La verificación del #41 corresponde a Windows 11 x86_64 con CPython 3.14.10, NumPy 2.5.4 y pytest 9.2.0. La PR del #41 registra el commit y las salidas. Los comandos equivalentes para Linux usan `.venv/bin/python`.
 
+## CLI de las seis familias
+
+El #55 amplía la ejecución individual con `--algorithm ga|sa|as|abc|de|pso`.
+Cada selector identifica la variante integrada de esa familia. Al omitirlo se
+conserva GA y sus valores por defecto. Los parámetros ajenos a la familia
+seleccionada producen `invalid_config / incompatible_parameter` antes de cargar
+el grafo. Todos los parámetros de la tabla son explícitos, salvo los valores por
+defecto ya documentados de GA y la cota opcional `--velocity-limit` de PSO.
+
+Usa el prefijo siguiente y añade una fila de parámetros:
+
+```bash
+.venv/bin/python -m src.cli --instance graph1 --seed 17 --max-evaluations 20
+```
+
+| Selector y parámetros para una ejecución didáctica |
+| --- |
+| `--algorithm ga --population-size 8 --tournament-size 3` |
+| `--algorithm sa --initial-temperature 2 --cooling-factor 0.9 --minimum-temperature 0 --moves-per-temperature 10` |
+| `--algorithm as --ant-count 4 --alpha 1 --beta 2 --rho 0.2 --q 1 --epsilon 0.05 --initial-pheromone 1 --pheromone-min 0.1 --pheromone-max 10` |
+| `--algorithm abc --source-count 4 --limit 5` |
+| `--algorithm de --population-size 4 --differential-weight 0.5 --crossover-rate 0.8` |
+| `--algorithm pso --swarm-size 4 --inertia 0.5 --cognitive-coefficient 1 --social-coefficient 1` |
+
+La opción `--output-dir .tools/solver-runs` conserva cada intento en su propio
+directorio. `procedure` registra familia, variante, configuración efectiva,
+inicialización, desempates, unidad y hashes de implementación. DE y PSO incluyen
+el hash del decodificador de claves. La unidad del resultado es `generation`
+para GA/DE, `move` para SA, `round` para AS/PSO y `abc_cycle` para ABC. La
+semilla, el presupuesto, el diagnóstico y la procedencia mantienen el contrato
+individual de la CLI. Los valores de la tabla permiten comprobar el flujo y
+requieren ajuste posterior para cualquier estudio experimental.
+
+```bash
+.venv/bin/python -m pytest -q -W error tests/test_ga_cli.py tests/test_solver_cli.py
+.venv/bin/python -m pytest -q -W error
+.venv/bin/python -m pip check
+```
+
+La comprobación del #55 se realizó en Linux x86_64 con CPython 3.14.10,
+NumPy 2.5.4 y pytest 9.2.0. En Windows puede usarse el intérprete del entorno
+con los mismos argumentos en una sola línea. La PR registra los comandos y
+salidas. La verificación reproducible de cierre corresponde al #56.
+
 ## Reproducción e integración del GA
 
 El [issue #42](https://github.com/ZapataFrame/FHCP-Challenge/issues/42)

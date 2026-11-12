@@ -313,3 +313,21 @@ El tiempo de preparación comprende la configuración, la carga y la captura de 
 - [#16: procedencia, selección y separación de certificados](dataset-selection.md).
 - [PR #24: stack aceptado y comprobaciones de #15](https://github.com/ZapataFrame/FHCP-Challenge/pull/24), integrada en `main` mediante `4ef50bb`.
 - Documentación oficial de [PCG64](https://numpy.org/doc/stable/reference/random/bit_generators/pcg64.html), [compatibilidad del RNG](https://numpy.org/doc/stable/reference/random/compatibility.html) y [reloj de Python](https://docs.python.org/3.14/library/time.html#time.perf_counter_ns), consultada el 9 de noviembre de 2026 para las propiedades concretas descritas. Las reglas del presupuesto y del resultado son decisiones propuestas del proyecto, no garantías atribuidas a esas fuentes.
+
+## Selección de familias en la CLI (#55)
+
+La CLI selecciona una variante concreta mediante `--algorithm`, con GA como
+valor por defecto para conservar las invocaciones existentes. Cada familia
+declara sus parámetros admitidos y sus metadatos de procedimiento en
+`src/cli/solvers.py`. Los resolvedores y solvers públicos conservan la lógica
+de validación y ejecución. La CLI rechaza parámetros de otra familia antes
+de cargar la instancia. Los rechazos conservan familia y unidad seleccionadas.
+
+`RunRecord.procedure` registra el hash del módulo realmente ejecutado,
+inicialización, desempates y unidad de iteración. DE y PSO registran además
+el hash de `real_keys.py`. Los presupuestos, errores, procedencia y guardado
+por UUID reutilizan el flujo del #41. La elección de un selector por familia
+permite ampliar la ejecución individual y mantener una configuración efectiva
+por intento. Las variantes registradas se identifican con su nombre completo
+en el resultado de procedimiento; una variante adicional requerirá otra
+entrada y sus reglas explícitas. [Comandos de la CLI](../../README.md#cli-de-las-seis-familias).
