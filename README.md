@@ -274,6 +274,41 @@ Desde la raíz del checkout, con el entorno instalado:
 
 Los donantes son distintos entre sí y del objetivo; el cruce toma al menos una coordenada del donante incluso con CR cero. Las claves iniciales son uniformes en `[0,1)` y las actualizaciones admiten claves finitas fuera de ese intervalo. Los desbordamientos producen `non_finite_state` antes de evaluar. Una generación completa requiere todas sus propuestas y el reemplazo. Cada costo cero se certifica independientemente. Las comprobaciones de esta entrega usan grafos sintéticos y reloj controlado en Linux. La integración de DE en la CLI corresponde al #55.
 
+## PSO global sobre claves reales
+
+El solver del [#54](https://github.com/ZapataFrame/FHCP-Challenge/issues/54) se importa desde `src.algorithms` como `solve_pso`. `PSO_VARIANT` identifica `global_real_keys_v1` y `resolve_pso_parameters` devuelve la configuración efectiva. El enjambre actualiza primero la velocidad y luego la posición, con el mejor global congelado durante la ronda. La [decisión de PSO](docs/decisions/pso-baseline.md) documenta el muestreo, los parámetros y los límites. La integración de PSO en la CLI corresponde al #55.
+
+Ejemplo de API con un grafo sintético de cinco vértices:
+
+```python
+from src.algorithms import solve_pso
+from src.algorithms.execution import Budget
+from src.evaluation import validate_cycle
+from src.graphs import Graph
+
+graph = Graph(range(5), [(i, (i + 1) % 5) for i in range(5)])
+parameters = {
+    "swarm_size": 4,
+    "inertia": 0.65,
+    "cognitive_coefficient": 1.25,
+    "social_coefficient": 1.25,
+    "velocity_limit": 0.8,
+}
+result = solve_pso(graph, parameters=parameters, seed=54, budget=Budget(max_evaluations=100))
+assert result.success_within_budget and validate_cycle(graph, result.best_route).valid
+print(result.status, result.counters.evaluations_completed, result.counters.iterations_completed)
+```
+
+Comprobaciones ejecutadas en Windows con el entorno del proyecto:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -W error tests/test_particle_swarm.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pip check
+```
+
+En Linux, el intérprete del entorno virtual se invoca como `./.venv/bin/python`.
+
 ## CLI individual del GA
 
 El [issue #41](https://github.com/ZapataFrame/FHCP-Challenge/issues/41) conecta la carga FHCP verificada con el GA generacional y emite un `RunRecord` por ejecución. Usa el entorno de desarrollo indicado abajo y ejecuta desde la raíz del checkout.

@@ -6,6 +6,7 @@ from .genetic import GA_VARIANT, GAConfigurationError, resolve_ga_parameters, so
 from .annealing import SA_VARIANT, SAConfigurationError, resolve_sa_parameters, solve_sa
 from .real_keys import KeyDecodingError, decode_real_keys
 from .differential import DE_VARIANT, DEConfigurationError, resolve_de_parameters, solve_de
+from .particle_swarm import PSO_VARIANT, PSOConfigurationError, resolve_pso_parameters, solve_pso
 
 __all__ = [
     "ABC_VARIANT", "ABCConfigurationError", "resolve_abc_parameters", "solve_abc",
@@ -14,4 +15,5 @@ __all__ = [
     "initialize_route", "order_crossover", "swap_mutation",
     "KeyDecodingError", "decode_real_keys",
     "DE_VARIANT", "DEConfigurationError", "resolve_de_parameters", "solve_de",
+    "PSO_VARIANT", "PSOConfigurationError", "resolve_pso_parameters", "solve_pso",
 ]
