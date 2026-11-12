@@ -155,6 +155,8 @@ coherentes, y registrar commit, entorno y salidas. El hito permanece abierto has
 aceptar e integrar esa verificación. El protocolo de comparativas y los resultados
 experimentales corresponden a M6.
 
+El ABC discreto del [#52](https://github.com/ZapataFrame/FHCP-Challenge/issues/52) se presenta para revisión con su [decisión](docs/decisions/abc-baseline.md), pruebas sintéticas y [comandos](README.md#artificial-bee-colony-discreto). Incluye empleadas, observadoras con pesos congelados y hasta una exploradora por ciclo, sobre el control de ejecución común. Revisión e integración pendientes; el issue permanece abierto. No completa la integración de CLI #55 ni M5.
+
 El [#49](https://github.com/ZapataFrame/FHCP-Challenge/issues/49), a cargo de
 César Euresti · @cesar-upv, entrega el decodificador común de claves reales
 para DE/PSO mediante la [PR #58](https://github.com/ZapataFrame/FHCP-Challenge/pull/58),
