@@ -185,3 +185,5 @@ Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON, presenta el PSO
 sobre claves reales para revisión, con [decisión de variante](docs/decisions/pso-baseline.md)
 y [pruebas reproducibles en Windows](README.md#pso-global-sobre-claves-reales).
 El issue permanece abierto hasta aceptar e integrar la PR.
+
+El Ant System del [#51](https://github.com/ZapataFrame/FHCP-Challenge/issues/51), a cargo de Junior Arturo Vázquez Leonel · @Arturo2430, se presenta para revisión con [decisión de variante](docs/decisions/ant-system-baseline.md), feromonas triangulares compactas y [pruebas sintéticas reproducibles](README.md#ant-system-con-penalización-de-pares-ausentes). Incluye penalización de pares ausentes, depósitos cíclicos acotados y presupuesto comprobado dentro de construcción y actualización. El issue permanece abierto durante la revisión; CLI/RunRecord y cierre de M5 siguen en #55–#56, y la evidencia experimental en M6.

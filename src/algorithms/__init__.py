@@ -7,6 +7,7 @@ from .annealing import SA_VARIANT, SAConfigurationError, resolve_sa_parameters, 
 from .real_keys import KeyDecodingError, decode_real_keys
 from .differential import DE_VARIANT, DEConfigurationError, resolve_de_parameters, solve_de
 from .particle_swarm import PSO_VARIANT, PSOConfigurationError, resolve_pso_parameters, solve_pso
+from .ant_system import AS_VARIANT, ASConfigurationError, resolve_as_parameters, solve_as
 
 __all__ = [
     "ABC_VARIANT", "ABCConfigurationError", "resolve_abc_parameters", "solve_abc",
@@ -16,4 +17,5 @@ __all__ = [
     "KeyDecodingError", "decode_real_keys",
     "DE_VARIANT", "DEConfigurationError", "resolve_de_parameters", "solve_de",
     "PSO_VARIANT", "PSOConfigurationError", "resolve_pso_parameters", "solve_pso",
+    "AS_VARIANT", "ASConfigurationError", "resolve_as_parameters", "solve_as",
 ]

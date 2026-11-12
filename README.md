@@ -309,6 +309,40 @@ Comprobaciones ejecutadas en Windows con el entorno del proyecto:
 
 En Linux, el intérprete del entorno virtual se invoca como `./.venv/bin/python`.
 
+## Ant System con penalización de pares ausentes
+
+El [issue #51](https://github.com/ZapataFrame/FHCP-Challenge/issues/51) integra `solve_as`, variante `ant_system_missing_pairs_v1`, exportada desde `src.algorithms` junto con `resolve_as_parameters` y `ASConfigurationError`. Construye permutaciones completas permitiendo pares ausentes con penalización `epsilon`; el costo y el validador independiente deciden su factibilidad. La [decisión de Ant System](docs/decisions/ant-system-baseline.md) fija todos los parámetros, la memoria compacta, probabilidades, orden del RNG y fases parciales.
+
+Ejemplo sintético ejecutable con `.venv/bin/python` desde la raíz; sus valores son didácticos, sin ajuste experimental:
+
+```python
+from src.algorithms import solve_as
+from src.algorithms.execution import Budget
+from src.evaluation import validate_cycle
+from src.graphs import Graph
+
+graph = Graph(range(5), [(i, (i + 1) % 5) for i in range(5)])
+parameters = {
+    "ant_count": 3, "alpha": 1, "beta": 2, "rho": 0.5, "q": 1,
+    "epsilon": 0.1, "initial_pheromone": 1,
+    "pheromone_min": 0.01, "pheromone_max": 10,
+}
+result = solve_as(graph, parameters=parameters, seed=51, budget=Budget(max_evaluations=100))
+assert result.success_within_budget and validate_cycle(graph, result.best_route).valid
+```
+
+Se guarda un `float64` por par no dirigido, sin diagonal: aproximadamente 346 MiB para 9,528 vértices, calculados y sin incluir temporales o recorridos. La inicialización y actualización usan bloques; un fallo de asignación devuelve `allocation_failed`. Las feromonas quedan congeladas durante la ronda y se actualizan solo al terminar todos los recorridos y admitir ese trabajo. Si se agota la última reserva, la actualización queda pendiente y la ronda no se contabiliza. Los prefijos no reciben costo ni depósitos; todo costo cero se certifica de inmediato.
+
+Comandos comprobados en Linux, con el entorno instalado:
+
+```bash
+.venv/bin/python -m pytest -q tests/test_ant_system.py -W error
+.venv/bin/python -m pytest -q -W error
+.venv/bin/python -m pip check
+```
+
+Las pruebas son sintéticas e incluyen reloj controlado, probabilidades conocidas, simetría, cierre, cotas, interrupciones dentro de construcción/actualización y reproducción con igual semilla y presupuesto de evaluaciones. La evidencia de plataforma y resultados se registra en la PR; esta entrega no acredita Windows ni resultados experimentales sobre FHCP. La integración de Ant System en CLI corresponde al #55 y la verificación de M5 al #56.
+
 ## CLI individual del GA
 
 El [issue #41](https://github.com/ZapataFrame/FHCP-Challenge/issues/41) conecta la carga FHCP verificada con el GA generacional y emite un `RunRecord` por ejecución. Usa el entorno de desarrollo indicado abajo y ejecuta desde la raíz del checkout.
