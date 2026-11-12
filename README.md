@@ -552,6 +552,22 @@ no se ejecuta el ajuste ni una comparativa FHCP. En Windows se usa
 en Linux. El ejecutor de lotes (#68), agregador (#69), campaña (#70) y contraste
 externo (#71) siguen pendientes. Aún no hay un comando de lote implementado.
 
+## Ejecución por lotes de M6
+
+El coordinador del [issue #68](https://github.com/ZapataFrame/FHCP-Challenge/issues/68) consume el [protocolo v1](docs/decisions/benchmark-protocol.md). Valida la configuración aprobada, calcula las identidades y su orden antes de empezar y ejecuta los solvers a través de la CLI individual. Usa un checkout limpio en Linux, con `taskset` y al menos 4 GiB de RAM disponible. Elige un CPU lógico antes de iniciar el lote y conserva el mismo perfil al reanudar.
+
+```bash
+cpu=$(.venv/bin/python -c 'import os; print(min(os.sched_getaffinity(0)))')
+.venv/bin/python -m src.cli.batch run --phase smoke --cpu "$cpu"
+.venv/bin/python -m pytest -q tests/test_batch.py
+```
+
+El comando imprime la carpeta del lote. Para reanudarla, ejecuta `.venv/bin/python -m src.cli.batch resume experiments/results/<batch_id>` con el UUID correspondiente. El comando solo admite pendientes, repeticiones previstas de verificación y reintentos diagnósticos solicitados. `--close-interrupted ATTEMPT_ID` registra el cierre explícito de una interrupción sin salida terminal. `--retry ATTEMPT_ID` crea un intento vinculado sin cambiar el primario. Si falta memoria, el comando conserva los ensayos sin iniciar como pendientes y devuelve un estado incompleto. Evaluación, escala y verificación requieren `--freeze` con el artefacto de #70.
+
+El manifiesto `fhcp-batch-manifest/1` conserva el commit, los hashes de módulos, las entradas originales y el perfil. Las rutas de evidencia se resuelven desde la raíz del repositorio. Cada intento tiene un UUID propio, salidas crudas y el RunRecord original cuando está disponible. El enlace entre lote, ensayo, intento y RunRecord vive en el manifiesto. Las revisiones anteriores se conservan con hashes encadenados en `manifest-history/`. Para mantener el árbol limpio se excluye únicamente la carpeta UUID de cada lote en `.git/info/exclude`. Esa regla es local.
+
+El supervisor aplica la afinidad y los límites de hilos antes de importar NumPy. Conserva la salida parcial ante timeout o interrupción. Mide por separado el proceso CLI y la publicación de sus artefactos. Registra muestras de carga, RSS e hilos de `/proc`. Los campos que no puede observar conservan valor nulo y motivo. Las pruebas funcionales lanzan las seis familias sobre `graph1` y `graph2` con el plan de humo. Para aislar el comportamiento del coordinador en CI sustituyen solo la decisión del preflight de RAM. El comando público mantiene el preflight real. Estas comprobaciones no forman parte de la campaña.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.
