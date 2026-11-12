@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** investigación M1 documentada, entregas M2 y M3 integradas, GA base y CLI individual disponibles. M4 se completa al integrar las pruebas y la evidencia del #42 mediante la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48).
+> **Estado:** M1–M4 integrados. Las seis familias están disponibles por CLI. M5 completa su verificación al integrar la entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56). El protocolo experimental y las comparativas corresponden a M6.
 
 ## El reto
 
@@ -495,6 +495,38 @@ En Windows usa `.\.venv\Scripts\python.exe` con los mismos argumentos.
 Las pruebas son sintéticas, sin acceso al dataset, fitness o certificación.
 La implementación del decodificador no incluye solvers DE/PSO ni demuestra
 su rendimiento.
+
+## Verificación de integración de M5
+
+El [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) comprueba las
+seis familias mediante sus puntos de entrada públicos. Desde la raíz, con el
+entorno instalado:
+
+```bash
+.venv/bin/python -m pytest -q -W error tests/test_m5_integration.py
+.venv/bin/python -m pytest -q -W error
+.venv/bin/python -m pip check
+```
+
+En Windows usa el intérprete del entorno con los mismos argumentos. La evidencia
+nueva del #56 corresponde a Linux x86_64, CPython 3.14.10, NumPy 2.5.4 y
+pytest 9.2.0. El commit, las configuraciones y las salidas se registran en la PR.
+
+Cada caso ejecuta dos procesos de CLI sobre `graph1`, con semilla 17 y 20
+evaluaciones. Las configuraciones didácticas están en la fixture `cli_solver_case`
+de `tests/conftest.py`. Se comparan procedimiento, procedencia, código, entorno,
+semilla, presupuesto y resultado completo salvo tiempos. Cada intento conserva
+su UUID y JSON propio. La auditoría comprueba cobertura y unicidad y recalcula
+las conexiones faltantes, incluido el cierre, desde el grafo verificado.
+Los contadores se contrastan con las unidades de cada familia, incluidas fases
+parciales, propuestas, actualizaciones de feromona y renovaciones de ABC.
+
+Las seis ejecuciones FHCP agotan su presupuesto. Un segundo grupo de casos
+construye un triángulo sintético con etiquetas 10, 30 y 90, llama al solver
+público con una evaluación y confirma cada éxito mediante el validador
+independiente y el recálculo del costo. Los datos oficiales permanecen intactos.
+Esta comprobación funcional reúne los criterios de integración de M5. Las
+comparativas y las tasas de éxito se definirán en M6.
 
 ## Entorno de desarrollo
 

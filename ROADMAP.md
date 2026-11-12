@@ -11,7 +11,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M2 · Definición del problema y dataset](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) | Acordar stack, contratos, representación y fitness; seleccionar instancias y preparar el entorno. | Entregas #15–#19 integradas; issues cerrados |
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#30 integrados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
-| [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | En desarrollo, decodificador y SA implementados |
+| [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Completado al integrar la entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) |
 | [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Pendiente |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
 
@@ -155,7 +155,7 @@ coherentes, y registrar commit, entorno y salidas. El hito permanece abierto has
 aceptar e integrar esa verificación. El protocolo de comparativas y los resultados
 experimentales corresponden a M6.
 
-El ABC discreto del [#52](https://github.com/ZapataFrame/FHCP-Challenge/issues/52) se presenta para revisión con su [decisión](docs/decisions/abc-baseline.md), pruebas sintéticas y [comandos](README.md#artificial-bee-colony-discreto). Incluye empleadas, observadoras con pesos congelados y hasta una exploradora por ciclo, sobre el control de ejecución común. Revisión e integración pendientes; el issue permanece abierto. No completa la integración de CLI #55 ni M5.
+El ABC discreto del [#52](https://github.com/ZapataFrame/FHCP-Challenge/issues/52) está integrado mediante la PR #60 con su [decisión](docs/decisions/abc-baseline.md), pruebas sintéticas y [comandos](README.md#artificial-bee-colony-discreto). Incluye empleadas, observadoras con pesos congelados y hasta una exploradora por ciclo, sobre el control de ejecución común. El issue está cerrado. Su integración en la CLI está en #55 y la verificación de cierre, en #56.
 
 El [#49](https://github.com/ZapataFrame/FHCP-Challenge/issues/49), a cargo de
 César Euresti · @cesar-upv, entrega el decodificador común de claves reales
@@ -173,20 +173,29 @@ La integración de las familias en la CLI corresponde al #55 y la verificación
 de cierre de M5 al #56.
 
 El [#53](https://github.com/ZapataFrame/FHCP-Challenge/issues/53), a cargo de
-Diego Eduardo Zapata Aguilar · @ZapataFrame, se presenta para revisión con DE/rand/1/bin
+Diego Eduardo Zapata Aguilar · @ZapataFrame, entregó mediante la PR #61 DE/rand/1/bin
 sobre claves reales, [decisión de variante](docs/decisions/de-baseline.md) y
 [comandos de pruebas](README.md#evolución-diferencial-sobre-claves-reales).
 La dependencia #49 está integrada. La entrega usa población congelada, reemplazo
-por mejora estricta y certificación independiente. El issue permanece abierto
-hasta aceptar e integrar la PR. La CLI y la verificación de M5 siguen en #55–#56.
+por mejora estricta y certificación independiente. El issue está cerrado.
+La CLI y la verificación de M5 corresponden a #55–#56.
 
 El [#54](https://github.com/ZapataFrame/FHCP-Challenge/issues/54), a cargo de
-Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON, presenta el PSO global
-sobre claves reales para revisión, con [decisión de variante](docs/decisions/pso-baseline.md)
+Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON, entregó el PSO global
+sobre claves reales, con [decisión de variante](docs/decisions/pso-baseline.md)
 y [pruebas reproducibles en Windows](README.md#pso-global-sobre-claves-reales).
-El issue permanece abierto hasta aceptar e integrar la PR.
+El issue está cerrado y su entrega está integrada.
 
-El Ant System del [#51](https://github.com/ZapataFrame/FHCP-Challenge/issues/51), a cargo de Junior Arturo Vázquez Leonel · @Arturo2430, se presenta para revisión con [decisión de variante](docs/decisions/ant-system-baseline.md), feromonas triangulares compactas y [pruebas sintéticas reproducibles](README.md#ant-system-con-penalización-de-pares-ausentes). Incluye penalización de pares ausentes, depósitos cíclicos acotados y presupuesto comprobado dentro de construcción y actualización. El issue permanece abierto durante la revisión; CLI/RunRecord y cierre de M5 siguen en #55–#56, y la evidencia experimental en M6.
+El Ant System del [#51](https://github.com/ZapataFrame/FHCP-Challenge/issues/51), a cargo de Junior Arturo Vázquez Leonel · @Arturo2430, está integrado mediante la PR #63 con [decisión de variante](docs/decisions/ant-system-baseline.md), feromonas triangulares compactas y [pruebas sintéticas reproducibles](README.md#ant-system-con-penalización-de-pares-ausentes). Incluye penalización de pares ausentes, depósitos cíclicos acotados y presupuesto comprobado dentro de construcción y actualización. El issue está cerrado. CLI/RunRecord y cierre de M5 corresponden a #55–#56, y la evidencia experimental, a M6.
 
 
-La integración del [#55](https://github.com/ZapataFrame/FHCP-Challenge/issues/55) se presenta para revisión con selección de familia, parámetros por variante, metadatos RunRecord y [comandos comprobados](README.md#cli-de-metaheurísticas-adicionales). Las cinco dependencias están integradas. La revisión de esta entrega y la comprobación de cierre del #56 siguen pendientes.
+La integración del [#55](https://github.com/ZapataFrame/FHCP-Challenge/issues/55) está aceptada e integrada mediante la [PR #64](https://github.com/ZapataFrame/FHCP-Challenge/pull/64) con selección de familia, parámetros por variante, metadatos RunRecord y [comandos comprobados](README.md#cli-de-metaheurísticas-adicionales). Las cinco dependencias están integradas. El issue #55 está cerrado.
+
+La entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56),
+a cargo de Diego Eduardo Zapata Aguilar · @ZapataFrame, reúne las
+[pruebas y pasos de cierre de M5](README.md#verificación-de-integración-de-m5).
+Las dos ejecuciones por familia coinciden en candidato, costo y contadores,
+con conservación de registros y auditoría independiente. Cada familia también
+supera un caso sintético certificado. Las dependencias #49–#55 están integradas
+y sus issues cerrados. La integración de esta entrega completa los criterios
+de M5; la comparación experimental pertenece a M6.
