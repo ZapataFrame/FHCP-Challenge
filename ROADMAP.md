@@ -11,7 +11,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M2 · Definición del problema y dataset](https://github.com/ZapataFrame/FHCP-Challenge/milestone/2) | Acordar stack, contratos, representación y fitness; seleccionar instancias y preparar el entorno. | Entregas #15–#19 integradas; issues cerrados |
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#30 integrados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
-| [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | En desarrollo: [SA #50](https://github.com/ZapataFrame/FHCP-Challenge/issues/50) preparado para revisión con [decisión y pruebas sintéticas](docs/decisions/sa-baseline.md); hito abierto |
+| [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | En desarrollo, decodificador y SA implementados |
 | [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Pendiente |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
 
@@ -30,7 +30,7 @@ Formato de entrega: [guía de investigación](docs/research/README.md).
 | Módulo evolutivo, heurísticas y fitness | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#5](https://github.com/ZapataFrame/FHCP-Challenge/issues/5) | [Documento](docs/research/evolution-and-fitness.md) · [PR #14](https://github.com/ZapataFrame/FHCP-Challenge/pull/14) |
 | Métricas de evaluación en IA | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#6](https://github.com/ZapataFrame/FHCP-Challenge/issues/6) | [Documento](docs/research/evaluation-metrics.md) · [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) |
 
-Las tareas de M5–M7 se desglosarán en issues al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
+Las tareas de M6–M7 se desglosarán en issues al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
 
 El [entregable del issue #4](docs/research/fhcp-challenge.md) incluye fuentes, capturas, inspección documental del archivo oficial y propuestas para M2/M6. La [PR #9](https://github.com/ZapataFrame/FHCP-Challenge/pull/9) registra la entrega y sus correcciones de revisión; el estado de integración y cierre se consulta en la PR y el issue #4. El cierre de M1 requiere las seis entregas y los criterios de sus issues. No se han completado M2 ni M3 por inspeccionar archivos durante la investigación.
 
@@ -107,3 +107,65 @@ El GA del [#40](https://github.com/ZapataFrame/FHCP-Challenge/issues/40), a carg
 La [CLI individual del #41](https://github.com/ZapataFrame/FHCP-Challenge/issues/41), a cargo de Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON, está integrada mediante la [PR #47](https://github.com/ZapataFrame/FHCP-Challenge/pull/47). Incluye ejecución FHCP, salida JSON y guardado por intento. La [receta verificada en Windows](README.md#cli-individual-del-ga) reproduce el ejemplo real y el fallo controlado.
 
 El [#42](https://github.com/ZapataFrame/FHCP-Challenge/issues/42), a cargo de Diego Eduardo Zapata Aguilar · @ZapataFrame, se entrega mediante la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48), con [pruebas y pasos de reproducción](README.md#reproducción-e-integración-del-ga). Repite la CLI sobre `graph1`, contrasta candidato, costo y contadores, y conserva cada intento. La prueba sintética del GA comprueba por separado un éxito certificado. Las dependencias #37–#41 están integradas y sus issues cerrados. La integración de la PR #48 completa los criterios de cierre de M4.
+
+## Metaheurísticas adicionales
+
+El [milestone M5](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5)
+implementa las cinco familias restantes sobre el GA, la carga y la validación
+integrados en M4. Se usan las [adaptaciones investigadas en M1](docs/research/metaheuristics.md),
+el [costo común](docs/decisions/fitness.md) y el
+[contrato de ejecución](docs/decisions/solver-and-result-contracts.md).
+Cada solver registra y somete a revisión su variante, parámetros y consecuencias
+en la decisión indicada por su issue.
+
+| Tarea | Responsable | Issue | Depende de |
+| --- | --- | --- | --- |
+| Implementar el decodificador de claves reales | César Euresti · @cesar-upv | [#49](https://github.com/ZapataFrame/FHCP-Challenge/issues/49) | — |
+| Implementar recocido simulado con intercambio | César Euresti · @cesar-upv | [#50](https://github.com/ZapataFrame/FHCP-Challenge/issues/50) | — |
+| Implementar Ant System con penalización de pares ausentes | Junior Arturo Vázquez Leonel · @Arturo2430 | [#51](https://github.com/ZapataFrame/FHCP-Challenge/issues/51) | — |
+| Implementar Artificial Bee Colony discreto | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#52](https://github.com/ZapataFrame/FHCP-Challenge/issues/52) | — |
+| Implementar DE/rand/1/bin sobre claves reales | Diego Eduardo Zapata Aguilar · @ZapataFrame | [#53](https://github.com/ZapataFrame/FHCP-Challenge/issues/53) | #49 |
+| Implementar PSO global sobre claves reales | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#54](https://github.com/ZapataFrame/FHCP-Challenge/issues/54) | #49 |
+| Integrar las metaheurísticas adicionales en la CLI y RunRecord | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#55](https://github.com/ZapataFrame/FHCP-Challenge/issues/55) | #50, #51, #52, #53, #54 |
+| Verificar la integración reproducible y los criterios de cierre de M5 | Diego Eduardo Zapata Aguilar · @ZapataFrame | [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) | #55 |
+
+El decodificador, SA, Ant System y ABC pueden iniciarse en paralelo. DE y PSO
+requieren el decodificador aceptado. La integración de la CLI espera a los cinco
+solvers y la verificación de cierre espera a esa integración. Los bloqueos están
+registrados como dependencias nativas en GitHub. Cada issue contiene el alcance,
+entregable, fuentes y criterios de aceptación.
+
+Las variantes previstas son SA con intercambio y enfriamiento geométrico,
+Ant System con penalización de pares ausentes, ABC discreto, DE/rand/1/bin y PSO
+global con claves reales. ABC conserva las fases de empleadas, observadoras y
+exploración del [informe de Karaboga](https://abc.erciyes.edu.tr/pub/tr06_2005.pdf).
+El decodificador ordena por clave e índice, conforme a la construcción del #2 y
+la [separación entre claves y decodificación de Gonçalves y Resende](https://optimization-online.org/wp-content/uploads/2009/10/2423.pdf).
+Las vecindades, penalizaciones y adaptaciones a FHCP son elecciones del proyecto
+que deben documentarse y comprobarse durante la implementación.
+
+**Criterios de cierre de M5**
+
+Integrar las ocho entregas revisadas. Cada familia debe respetar semilla,
+presupuestos, contadores, fases parciales y certificación independiente. La CLI
+debe registrar su variante y parámetros efectivos y conservar los comandos
+existentes del GA. La verificación final debe reproducir las cinco familias sobre
+una instancia seleccionada, comprobar éxitos sintéticos certificados y agotamientos
+coherentes, y registrar commit, entorno y salidas. El hito permanece abierto hasta
+aceptar e integrar esa verificación. El protocolo de comparativas y los resultados
+experimentales corresponden a M6.
+
+El [#49](https://github.com/ZapataFrame/FHCP-Challenge/issues/49), a cargo de
+César Euresti · @cesar-upv, entrega el decodificador común de claves reales
+para DE/PSO mediante la [PR #58](https://github.com/ZapataFrame/FHCP-Challenge/pull/58),
+con [decisión de representación](docs/decisions/real-key-decoder.md)
+y [pruebas sintéticas reproducibles](README.md#decodificador-de-claves-reales).
+Los solvers DE/PSO y la evidencia experimental siguen pendientes.
+
+El [#50](https://github.com/ZapataFrame/FHCP-Challenge/issues/50), a cargo de
+César Euresti · @cesar-upv, entrega SA con intercambio mediante la
+[PR #59](https://github.com/ZapataFrame/FHCP-Challenge/pull/59), con
+[decisión de variante](docs/decisions/sa-baseline.md) y
+[pruebas sintéticas](README.md#recocido-simulado-con-intercambio).
+La integración de las familias en la CLI corresponde al #55 y la verificación
+de cierre de M5 al #56.

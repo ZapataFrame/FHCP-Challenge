@@ -314,6 +314,27 @@ vértices y certifica su resultado con `validate_cycle`. El agotamiento sobre
 FHCP conserva su diagnóstico. Las instancias de la selección son hamiltonianas.
 La aceptación e integración de esta entrega completa los criterios de M4.
 
+## Decodificador de claves reales
+
+El [issue #49](https://github.com/ZapataFrame/FHCP-Challenge/issues/49) añade
+`decode_real_keys(n, keys)` y `KeyDecodingError` a `src.algorithms` para las
+adaptaciones DE/PSO. Ordena por `(clave, índice interno)` y devuelve una
+tupla legal, sin modificar las claves ni comprobar aristas. Admite claves
+finitas fuera de `[0,1]` y resuelve empates por índice. La
+[decisión de representación](docs/decisions/real-key-decoder.md) especifica
+tipos, tamaños, rechazos y propagación de `non_finite_state` al solver.
+
+Desde la raíz del checkout, con el entorno instalado:
+
+```bash
+.venv/bin/python -m pytest -q -W error tests/test_real_keys.py
+```
+
+En Windows usa `.\.venv\Scripts\python.exe` con los mismos argumentos.
+Las pruebas son sintéticas, sin acceso al dataset, fitness o certificación.
+La implementación del decodificador no incluye solvers DE/PSO ni demuestra
+su rendimiento.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.
