@@ -12,7 +12,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#30 integrados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Completado al integrar la entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) |
-| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Pendiente |
+| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Protocolo #67 propuesto; herramientas y campaña pendientes |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
 
 ## Investigación
@@ -30,7 +30,7 @@ Formato de entrega: [guía de investigación](docs/research/README.md).
 | Módulo evolutivo, heurísticas y fitness | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#5](https://github.com/ZapataFrame/FHCP-Challenge/issues/5) | [Documento](docs/research/evolution-and-fitness.md) · [PR #14](https://github.com/ZapataFrame/FHCP-Challenge/pull/14) |
 | Métricas de evaluación en IA | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#6](https://github.com/ZapataFrame/FHCP-Challenge/issues/6) | [Documento](docs/research/evaluation-metrics.md) · [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) |
 
-Las tareas de M6–M7 se desglosarán en issues al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
+M6 se desglosa en los issues #67–#71, detallados en [benchmarking reproducible](#benchmarking-reproducible). M7 se desglosará al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
 
 El [entregable del issue #4](docs/research/fhcp-challenge.md) incluye fuentes, capturas, inspección documental del archivo oficial y propuestas para M2/M6. La [PR #9](https://github.com/ZapataFrame/FHCP-Challenge/pull/9) registra la entrega y sus correcciones de revisión; el estado de integración y cierre se consulta en la PR y el issue #4. El cierre de M1 requiere las seis entregas y los criterios de sus issues. No se han completado M2 ni M3 por inspeccionar archivos durante la investigación.
 
@@ -199,3 +199,34 @@ con conservación de registros y auditoría independiente. Cada familia también
 supera un caso sintético certificado. Las dependencias #49–#55 están integradas
 y sus issues cerrados. La integración de esta entrega completa los criterios
 de M5; la comparación experimental pertenece a M6.
+
+## Benchmarking reproducible
+
+El [milestone M6](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6)
+parte de la integración del #56, aceptada mediante la
+[PR #66](https://github.com/ZapataFrame/FHCP-Challenge/pull/66). Sus pruebas de humo
+no son una campaña experimental. El [protocolo](docs/decisions/benchmark-protocol.md)
+y el [catálogo versionado](experiments/configs/benchmark-v1.json) del #67 se presentan
+para revisión; no hay ajuste ejecutado ni ganadoras congeladas en esta entrega.
+
+| Tarea | Responsable | Issue | Depende para cierre de |
+| --- | --- | --- | --- |
+| Definir protocolo, configuraciones y contratos de evidencia | César Euresti · @cesar-upv | [#67](https://github.com/ZapataFrame/FHCP-Challenge/issues/67) | #56 (integrado) |
+| Implementar ejecución reproducible por lotes y humo | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#68](https://github.com/ZapataFrame/FHCP-Challenge/issues/68) | #67 |
+| Generar métricas, tablas y gráficos reproducibles | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#69](https://github.com/ZapataFrame/FHCP-Challenge/issues/69) | #67, #68 |
+| Ejecutar ajuste, congelar configuraciones y auditar campaña | Junior Arturo Vázquez Leonel · @Arturo2430 | [#70](https://github.com/ZapataFrame/FHCP-Challenge/issues/70) | #67, #68, #69 |
+| Comparar con referencias FHCP y verificar cierre | Diego Eduardo Zapata Aguilar · @ZapataFrame | [#71](https://github.com/ZapataFrame/FHCP-Challenge/issues/71) | #67, #68, #69, #70 |
+
+Se pueden preparar herramientas con fixtures, pero su integración depende del
+protocolo aceptado. #70 no inicia evaluación antes de completar ajuste y congelación.
+El [comando de verificación del plan](README.md#protocolo-del-benchmark-m6) comprueba
+compatibilidad con las APIs actuales; no implementa las herramientas de #68/#69.
+Todos los issues de M6 permanecen abiertos durante implementación y revisión.
+
+**Criterios de cierre de M6:** integrar las cinco entregas aceptadas y verificar
+instancias, semillas, configuraciones y presupuestos congelados; manifiestos y
+crudos de todas las repeticiones conservados; éxitos recertificados; errores y
+timeouts en denominadores explícitos; tablas y gráficos regenerables; contraste
+con referencias primarias con sus limitaciones. #71 reúne la evidencia de cada
+criterio y confirma las dependencias integradas. Abrir una PR o aprobar el protocolo
+no completa el hito. El informe LaTeX pertenece a M7.
