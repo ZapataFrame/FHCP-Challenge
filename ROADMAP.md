@@ -154,3 +154,10 @@ una instancia seleccionada, comprobar éxitos sintéticos certificados y agotami
 coherentes, y registrar commit, entorno y salidas. El hito permanece abierto hasta
 aceptar e integrar esa verificación. El protocolo de comparativas y los resultados
 experimentales corresponden a M6.
+
+El [#49](https://github.com/ZapataFrame/FHCP-Challenge/issues/49), a cargo de
+César Euresti · @cesar-upv, entrega el decodificador común de claves reales
+para DE/PSO mediante la [PR #58](https://github.com/ZapataFrame/FHCP-Challenge/pull/58),
+con [decisión de representación](docs/decisions/real-key-decoder.md)
+y [pruebas sintéticas reproducibles](README.md#decodificador-de-claves-reales).
+Los solvers DE/PSO y la evidencia experimental siguen pendientes.
