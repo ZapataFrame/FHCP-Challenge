@@ -286,6 +286,31 @@ vértices y certifica su resultado con `validate_cycle`. El agotamiento sobre
 FHCP conserva su diagnóstico. Las instancias de la selección son hamiltonianas.
 La aceptación e integración de esta entrega completa los criterios de M4.
 
+## Artificial Bee Colony discreto
+
+El solver del [#52](https://github.com/ZapataFrame/FHCP-Challenge/issues/52) se importa desde `src.algorithms` como `solve_abc`, junto con `ABC_VARIANT` y `resolve_abc_parameters`. Recibe grafo, `parameters={"source_count": S, "limit": L}`, semilla y `Budget`; devuelve el `SolverResult` común. S >= 2 y L >= 1 son enteros Python obligatorios. La [decisión de ABC](docs/decisions/abc-baseline.md) fija vecindad, fases, selección, empates, contadores y límites. Su integración en CLI corresponde al #55.
+
+```bash
+.venv/bin/python -m pytest -q tests/test_abc.py
+```
+
+Ejemplo sintético mínimo, separado de las entradas oficiales:
+
+```bash
+.venv/bin/python - <<'PYTHON'
+from src.algorithms import solve_abc
+from src.algorithms.execution import Budget
+from src.graphs import Graph
+
+graph = Graph(range(3), [(0, 1), (1, 2), (0, 2)])
+result = solve_abc(graph, parameters={"source_count": 2, "limit": 5},
+                   seed=7, budget=Budget(max_evaluations=10))
+print(result.status, result.best_cost, result.validation.valid)
+PYTHON
+```
+
+Comprobado en Linux con el stack acordado: el ejemplo produce `success 0 True`. Las pruebas cubren mecanismos ABC, fases parciales, presupuesto, certificación y reproducibilidad; no miden calidad de búsqueda sobre FHCP. Windows no se comprobó para esta entrega. La suite completa usa `.venv/bin/python -m pytest -q`.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.
