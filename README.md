@@ -641,6 +641,80 @@ los archivos comprimidos, el índice, la congelación y el informe se versionan.
 La recuperación se ha probado con archivos controlados; el índice final se
 publicará con la campaña completa. La estimación temporal no es un resultado.
 
+## Campaña en esta laptop: M6 v3
+
+La [revisión v3](docs/decisions/benchmark-protocol-v3.md) prepara una campaña nueva
+en el **i5-12450H**, CPU lógico 2, con 33,293,524,992 bytes de RAM y kernel
+7.2.9-2-cachyos. El responsable aceptó esta revisión y autorizó su commit local;
+no se reutilizan los dos primarios de ajuste del otro equipo. Se mantienen las
+instancias, parámetros, semillas, repeticiones y presupuestos de v1/v2.
+
+Con el entorno fijado instalado, desde la raíz del repositorio, la comprobación
+sin búsqueda es:
+
+```bash
+bash scripts/run_laptop_campaign.sh --check
+```
+
+Comprueba perfil, energía AC, memoria, disco, gobernador, actividad de swap y
+disponibilidad del bloqueo de suspensión de systemd. No crea campaña ni exige
+árbol limpio; no acredita condiciones sostenidas durante horas. La revisión del
+protocolo y un commit limpio siguen siendo requisitos de ejecución.
+
+Después de aceptar y registrar la preparación, inicia desde **tu terminal**:
+
+```bash
+bash scripts/run_laptop_campaign.sh
+```
+
+El script usa explícitamente `benchmark-v3.json`, comprueba recursos, crea una
+carpeta UUID e imprime su ruta. Bloquea suspensión mientras coordina humo,
+ajuste, auditoría, congelación, evaluación, escala y verificación. Guarda la
+salida en `experiments/results/<campaign_id>/console.log`; los manifiestos y los
+registros por intento se conservan en sus carpetas. El log informa al completar
+cada fase, no cada ensayo; el manifiesto del lote activo se actualiza entre
+intentos. Los algoritmos se ejecutan localmente sin llamadas a servicios de IA.
+
+Mantén la terminal abierta, el cargador conectado, la tapa abierta y ventilación
+adecuada; evita otras tareas intensivas, pruebas, instalaciones, builds o solvers.
+No cambies código, paquetes, kernel, gobernador ni configuración durante la
+campaña. Una incidencia puede detenerla antes del siguiente intento, conservando
+lo realizado. Revisa su diagnóstico antes de continuar. Para reanudar, sustituye
+`<campaign_id>` por el UUID **ya creado**:
+
+```bash
+bash scripts/run_laptop_campaign.sh experiments/results/<campaign_id>
+```
+
+No vuelvas a ejecutar el comando sin argumento para reanudar: crearía una campaña
+nueva. La reanudación exige el mismo commit limpio y perfil; no reemplaza
+primarios ni reintenta automáticamente. Al completar, archiva y verifica la
+recuperación según [preparación y campaña](#preparación-y-campaña-m6).
+
+Verificaciones de esta preparación:
+
+```bash
+bash -n scripts/run_laptop_campaign.sh
+bash scripts/run_laptop_campaign.sh --help
+.venv/bin/python -m pytest -q -W error tests/test_benchmark_campaign.py tests/test_benchmark_config.py tests/test_batch.py tests/test_benchmark_analysis.py
+.venv/bin/python -m pip check
+```
+
+El `check` real y las pruebas verifican preparación y herramientas. El lanzamiento
+completo corresponde al responsable, sobre un commit limpio; sus tiempos
+y resultados no se presentan como medidos aquí.
+
+**Tiempo y disponibilidad:** los plazos de búsqueda de las fases suman 28,260 s
+(7 h 51 min) si se consumen por completo. No es una duración total predicha:
+algunos intentos terminan antes por evaluaciones o éxito, y se añaden carga,
+guardado de historiales, análisis y verificación. El supervisor dispone de un
+cupo nominal de 34.8 h para todos los procesos, más coordinación y análisis.
+Reserva una noche completa y disponibilidad durante el día siguiente; el plan
+conservador contempla dos días. La pantalla puede apagarse o bloquearse; el
+equipo y la terminal deben seguir funcionando. No suspendas, apagues ni cierres
+la tapa durante la búsqueda. Una pausa por incidencia requiere revisar el motivo
+antes de continuar con el mismo directorio.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.

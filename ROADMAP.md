@@ -247,3 +247,12 @@ usuario, el cómputo prolongado corresponde a otro integrante. Se conservan 12/1
 ensayos de humo v2 y 2/120 de ajuste; evaluación, escala, congelación y verificación
 siguen pendientes. El [traspaso](docs/experiments/m6-handoff.md) describe la evidencia
 y cómo continuar sin mezclar equipos ni sustituir primarios. #70, #71 y M6 siguen abiertos.
+
+**Nueva preparación local de #70:** el responsable eligió la laptop i5-12450H
+y aceptó la revisión v3 en este chat, autorizando su commit local.
+La [revisión v3](docs/decisions/benchmark-protocol-v3.md) y su configuración
+registran el equipo y conservan todas las decisiones de búsqueda de v1/v2.
+La [receta de terminal](README.md#campaña-en-esta-laptop-m6-v3) permite comprobar
+recursos sin búsqueda y, después de aceptar la revisión y registrar un commit
+limpio, crear una campaña nueva. Esta preparación no inicia ajuste ni evaluación;
+los intentos v2 permanecen separados. #70, #71 y M6 siguen abiertos.

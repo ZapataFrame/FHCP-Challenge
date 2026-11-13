@@ -12,13 +12,17 @@ from .variants import VARIANTS
 CONFIG = Path("experiments/configs/benchmark-v1.json")
 PROTOCOL = Path("docs/decisions/benchmark-protocol.md")
 PROTOCOL_V2 = Path("docs/decisions/benchmark-protocol-v2.md")
+PROTOCOL_V3 = Path("docs/decisions/benchmark-protocol-v3.md")
 # Canonical content of the configuration accepted in PR #72. Whitespace is free.
 _V1_DIGEST = "f0984af3d1c50be0488f5aa95efea39122233f8064bd508d7ef4ff42055bb6d3"
 _V2_DIGEST = "cea4b1f93bf5058ed057dda0780de5a73d591ee8f8aedde939d48a8d2d7e5445"
+# Laptop plan; review the accompanying decision before starting a campaign.
+_V3_DIGEST = "ee6b3889e7828112773bc2f4d5c9c732ded0f8f3f7499f66f6b000c946c8fe2a"
 
 
 def protocol_path(config):
-    return PROTOCOL_V2 if config["protocol_id"] == "fhcp-m6-v2" else PROTOCOL
+    return {"fhcp-m6-v1": PROTOCOL, "fhcp-m6-v2": PROTOCOL_V2,
+            "fhcp-m6-v3": PROTOCOL_V3}[config["protocol_id"]]
 
 
 def canonical(value):
@@ -59,7 +63,7 @@ def checked_path(root, value):
 
 def load_config(root, path):
     config = read_json(path)
-    if digest(config) not in {_V1_DIGEST, _V2_DIGEST}:
+    if digest(config) not in {_V1_DIGEST, _V2_DIGEST, _V3_DIGEST}:
         raise ValueError("Configuration differs from the accepted M6 plans.")
     dataset = config["dataset_manifest"]
     source = checked_path(root, dataset["path"])
