@@ -1,6 +1,6 @@
 # Roadmap
 
-La preparación del repositorio está completada. M1 reúne las seis entregas documentales de los issues #1–#6; su cierre se hace efectivo al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) y se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). M3 tiene integrados grafo, lectores, validador y carga verificada (#26–#29); la integración completa del #30 se presenta para revisión. Los experimentos siguen pendientes. No hay fechas de entrega acordadas.
+La preparación del repositorio está completada. M1 reúne las seis entregas documentales de los issues #1–#6; su cierre se hace efectivo al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) y se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). M3 tiene integrados grafo, lectores, validador y carga verificada (#26–#29); la integración completa del #30 se presenta para revisión. La campaña M6 v3 está medida; su entrega sigue en revisión y el respaldo está publicado en Drive. No hay fechas de entrega acordadas.
 
 ## Etapas
 
@@ -12,7 +12,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#30 integrados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Completado al integrar la entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) |
-| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Protocolo y ejecutor integrados; agregador #69 integrado; campaña #70 delegada; resultados y #71 pendientes |
+| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Campaña #70 medida (1,044 procesos), respaldo en Drive; revisión e integración pendientes; #71 pendiente |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
 
 ## Investigación
@@ -207,7 +207,8 @@ parte de la integración del #56, aceptada mediante la
 [PR #66](https://github.com/ZapataFrame/FHCP-Challenge/pull/66). Sus pruebas de humo
 no son una campaña experimental. El [protocolo](docs/decisions/benchmark-protocol.md)
 y el [catálogo versionado](experiments/configs/benchmark-v1.json) del #67 están integrados mediante la PR #72. El ejecutor #68 está integrado mediante la PR #73;
-no hay ajuste ejecutado ni ganadoras congeladas.
+la campaña v3 de #70 ya conserva ajuste y configuraciones congeladas, como avance
+con respaldo en Drive y revisión pendiente.
 
 | Tarea | Responsable | Issue | Depende para cierre de |
 | --- | --- | --- | --- |
@@ -221,7 +222,7 @@ Se pueden preparar herramientas con fixtures, pero su integración depende del
 protocolo aceptado. #70 no inicia evaluación antes de completar ajuste y congelación.
 El [comando de verificación del plan](README.md#protocolo-del-benchmark-m6) comprueba
 compatibilidad con las APIs actuales; no implementa las herramientas de #68/#69.
-Todos los issues de M6 permanecen abiertos durante implementación y revisión.
+#67–#69 están cerrados; #70 y #71 permanecen abiertos durante la entrega y revisión.
 
 **Criterios de cierre de M6:** integrar las cinco entregas aceptadas y verificar
 instancias, semillas, configuraciones y presupuestos congelados; manifiestos y
@@ -236,14 +237,37 @@ con preflight real, seis familias y dos grafos. Todos agotaron normalmente
 20 evaluaciones; no es una campaña de evaluación. La PR #73 está integrada.
 
 La entrega #69 añade auditoría, tablas CSV/JSON y figuras SVG/PNG regenerables
-desde el humo aceptado. La campaña #70 y la comparación #71 siguen pendientes.
+desde el humo aceptado. La campaña #70 ya está medida; su revisión y la comparación
+#71 siguen pendientes.
 
-La preparación #70 registra una [revisión previa del entorno](docs/decisions/benchmark-protocol-v2.md)
-y un coordinador reanudable. El ajuste, las ganadoras y la campaña completa siguen
-pendientes hasta conservar su evidencia medida. La PR #74 integra #69.
+La preparación histórica v2 de #70 registra una
+[revisión previa del entorno](docs/decisions/benchmark-protocol-v2.md)
+y un coordinador reanudable. Esa preparación no incluía ajuste completo ni
+ganadoras; la evidencia medida v3 se describe más abajo. La PR #74 integra #69.
 
-**Traspaso de #70:** preparación integrada mediante PR #75. Por indicación del
-usuario, el cómputo prolongado corresponde a otro integrante. Se conservan 12/12
-ensayos de humo v2 y 2/120 de ajuste; evaluación, escala, congelación y verificación
-siguen pendientes. El [traspaso](docs/experiments/m6-handoff.md) describe la evidencia
+**Traspaso histórico de #70:** preparación integrada mediante PR #75. Por indicación del
+usuario, el cómputo prolongado se delegó a otro integrante. Se conservan 12/12
+ensayos de humo v2 y 2/120 de ajuste; en ese estrato quedaron pendientes
+evaluación, escala, congelación y verificación. El [traspaso](docs/experiments/m6-handoff.md) describe la evidencia
 y cómo continuar sin mezclar equipos ni sustituir primarios. #70, #71 y M6 siguen abiertos.
+
+**Preparación v3 de #70:** el responsable eligió la laptop i5-12450H
+y aceptó la revisión v3 en este chat, autorizando su commit local.
+La [revisión v3](docs/decisions/benchmark-protocol-v3.md) y su configuración
+registran el equipo y conservan todas las decisiones de búsqueda de v1/v2.
+La [receta de terminal](README.md#campaña-en-esta-laptop-m6-v3) permite comprobar
+recursos sin búsqueda y, después de aceptar la revisión y registrar un commit
+limpio, crear una campaña nueva. Los intentos v2 permanecen separados.
+
+**Campaña v3 medida de #70:** la [entrega y recuperación](docs/experiments/m6-results.md)
+conserva 1,044 procesos completos en el commit limpio `2299403`: 12 iniciales,
+120 de ajuste, 720 de evaluación, 180 de escala y 12 de verificación. Los 900
+primarios de evaluación/escala tuvieron cero éxitos certificados; los seis pares
+de reproducibilidad coincidieron. Se conservaron las incidencias y se comprobó
+la recuperación de los cinco respaldos locales. La duración de pared fue
+7 h 01 min 36 s, incluidas pausas.
+
+La PR incluye evidencia consultable y los enlaces a los cinco `.tar.gz`
+publicados en Drive, con acceso institucional y hashes de recuperación. La
+entrega del #70 se presenta para revisión; su cierre corresponde a la integración
+aceptada. #70, #71 y M6 permanecen abiertos.

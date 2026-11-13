@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** M1–M5 integrados; la [PR #66](https://github.com/ZapataFrame/FHCP-Challenge/pull/66) completa la verificación del #56. Las seis familias están disponibles por CLI. El protocolo de M6 está integrado mediante #72; la campaña experimental sigue pendiente.
+> **Estado:** M1–M5 integrados; las seis familias están disponibles por CLI. La campaña M6 v3 terminó sus 1,044 procesos y se presenta para revisión del #70, con los cinco respaldos disponibles en Drive. El contraste externo #71 y el cierre de M6 siguen abiertos.
 
 ## El reto
 
@@ -550,8 +550,9 @@ y cálculos de recursos. Cada candidato también certifica un triángulo sintét
 no se ejecuta el ajuste ni una comparativa FHCP. En Windows se usa
 `.\.venv\Scripts\python.exe` con los mismos argumentos; esta entrega se comprobó
 en Linux. El ejecutor (#68) y el agregador (#69) se describen a continuación;
-la campaña (#70) está delegada y el contraste externo (#71) sigue pendiente.
-El protocolo v2 de campaña registra el equipo realmente disponible.
+la campaña v3 (#70) está medida y el contraste externo (#71) sigue pendiente.
+El protocolo v2 conserva el equipo anterior; v3 registra la laptop de la campaña
+actual. Véanse los [resultados y recuperación](docs/experiments/m6-results.md).
 
 ## Ejecución por lotes de M6
 
@@ -626,7 +627,7 @@ pausan antes del siguiente intento; reanudar exige revisar y restaurar condicion
 protocolo, `python -m src.cli.benchmark_campaign run experiments/results/<campaign_id>`
 coordina humo, ajuste, congelación auditada, evaluación, escala y verificación.
 El comando de ejecución se comprueba con fixtures de orquestación; la campaña
-real y sus resultados se registrarán al finalizar #70. Si se interrumpe, se usa
+real v3 y sus resultados se conservan en la entrega de #70. Si se interrumpe, se usa
 la misma carpeta y commit. No cambia primarios ni crea reintentos automáticos.
 Las revisiones del manifiesto de campaña se conservan como las de cada lote.
 
@@ -637,9 +638,107 @@ un clon se recupera con `python -m src.cli.benchmark_archive restore <index_path
 el comando rechaza corrupción, escapes y sobrescrituras de evidencia distinta.
 Los archivos recuperados mantienen sus bytes originales y rutas bajo
 `experiments/results/`. Solo esas carpetas UUID se excluyen localmente de Git;
-los archivos comprimidos, el índice, la congelación y el informe se versionan.
-La recuperación se ha probado con archivos controlados; el índice final se
-publicará con la campaña completa. La estimación temporal no es un resultado.
+el índice, la congelación y el informe se versionan. Para la campaña v3, la
+[decisión de almacenamiento](docs/decisions/campaign-evidence-storage.md) conserva
+los archivos comprimidos fuera de Git, en la carpeta
+[FHCP-results de Drive](https://drive.google.com/drive/folders/1nRT-OhkU91qVaIR8cJDyFxrhinlCSLkZ).
+La recuperación real se comprobó con copias locales de los cinco respaldos.
+La carpeta permite lectura al dominio `upv.edu.mx`. La estimación temporal no
+es un resultado; los tiempos medidos figuran en el resumen de campaña.
+
+## Resultados medidos de M6 v3
+
+La [campaña e390b61f](experiments/results/e390b61f-aae4-4248-ba71-4467920d7bac/campaign-summary.md)
+completó 1,044 procesos sobre las nueve instancias seleccionadas. En evaluación
+(720 intentos) y escala (180) no se obtuvo ningún ciclo certificado: 270 intentos
+agotaron evaluaciones y 630 alcanzaron el límite temporal cooperativo. No hubo
+errores de ejecución ni timeouts externos. Los seis pares de reproducibilidad
+coincidieron. La duración de pared, incluidas pausas, fue 7 h 01 min 36 s.
+
+Se conservan los manifiestos, la congelación, auditorías, tablas y figuras. Dos
+incidencias de swap en ajuste y dos de alimentación en evaluación limitan la
+interpretación de tiempos; sus intentos permanecen en los denominadores.
+Cero éxitos no demuestra no hamiltonicidad ni permite elegir una familia
+ganadora por tasa de éxito. La selección de grafos no representa todo FHCP.
+
+La [receta de recuperación y regeneración](docs/experiments/m6-results.md)
+explica el contenido versionado y los cinco respaldos externos. Los enlaces de
+Drive y el inventario con hashes figuran en `artifact-access.json`. La PR entrega
+el #70 para revisión; el issue se cerrará al integrar la entrega aceptada en `main`.
+
+## Campaña en esta laptop: M6 v3
+
+La [revisión v3](docs/decisions/benchmark-protocol-v3.md) prepara una campaña nueva
+en el **i5-12450H**, CPU lógico 2, con 33,293,524,992 bytes de RAM y kernel
+7.2.9-2-cachyos. El responsable aceptó esta revisión y autorizó su commit local;
+no se reutilizan los dos primarios de ajuste del otro equipo. Se mantienen las
+instancias, parámetros, semillas, repeticiones y presupuestos de v1/v2.
+
+Con el entorno fijado instalado, desde la raíz del repositorio, la comprobación
+sin búsqueda es:
+
+```bash
+bash scripts/run_laptop_campaign.sh --check
+```
+
+Comprueba perfil, energía AC, memoria, disco, gobernador, actividad de swap y
+disponibilidad del bloqueo de suspensión de systemd. No crea campaña ni exige
+árbol limpio; no acredita condiciones sostenidas durante horas. La revisión del
+protocolo y un commit limpio siguen siendo requisitos de ejecución.
+
+Después de aceptar y registrar la preparación, inicia desde **tu terminal**:
+
+```bash
+bash scripts/run_laptop_campaign.sh
+```
+
+El script usa explícitamente `benchmark-v3.json`, comprueba recursos, crea una
+carpeta UUID e imprime su ruta. Bloquea suspensión mientras coordina humo,
+ajuste, auditoría, congelación, evaluación, escala y verificación. Guarda la
+salida en `experiments/results/<campaign_id>/console.log`; los manifiestos y los
+registros por intento se conservan en sus carpetas. El log informa al completar
+cada fase, no cada ensayo; el manifiesto del lote activo se actualiza entre
+intentos. Los algoritmos se ejecutan localmente sin llamadas a servicios de IA.
+
+Mantén la terminal abierta, el cargador conectado, la tapa abierta y ventilación
+adecuada; evita otras tareas intensivas, pruebas, instalaciones, builds o solvers.
+No cambies código, paquetes, kernel, gobernador ni configuración durante la
+campaña. Una incidencia puede detenerla antes del siguiente intento, conservando
+lo realizado. Revisa su diagnóstico antes de continuar. Para reanudar, sustituye
+`<campaign_id>` por el UUID **ya creado**:
+
+```bash
+bash scripts/run_laptop_campaign.sh experiments/results/<campaign_id>
+```
+
+No vuelvas a ejecutar el comando sin argumento para reanudar: crearía una campaña
+nueva. La reanudación exige el mismo commit limpio y perfil; no reemplaza
+primarios ni reintenta automáticamente. Al completar, archiva y verifica la
+recuperación según [preparación y campaña](#preparación-y-campaña-m6).
+
+Verificaciones de esta preparación:
+
+```bash
+bash -n scripts/run_laptop_campaign.sh
+bash scripts/run_laptop_campaign.sh --help
+.venv/bin/python -m pytest -q -W error tests/test_benchmark_campaign.py tests/test_benchmark_config.py tests/test_batch.py tests/test_benchmark_analysis.py
+.venv/bin/python -m pip check
+```
+
+El `check` real y las pruebas verifican preparación y herramientas. El lanzamiento
+completo corresponde al responsable, sobre un commit limpio; sus tiempos
+y resultados no se presentan como medidos aquí.
+
+**Tiempo y disponibilidad:** los plazos de búsqueda de las fases suman 28,260 s
+(7 h 51 min) si se consumen por completo. No es una duración total predicha:
+algunos intentos terminan antes por evaluaciones o éxito, y se añaden carga,
+guardado de historiales, análisis y verificación. El supervisor dispone de un
+cupo nominal de 34.8 h para todos los procesos, más coordinación y análisis.
+Reserva una noche completa y disponibilidad durante el día siguiente; el plan
+conservador contempla dos días. La pantalla puede apagarse o bloquearse; el
+equipo y la terminal deben seguir funcionando. No suspendas, apagues ni cierres
+la tapa durante la búsqueda. Una pausa por incidencia requiere revisar el motivo
+antes de continuar con el mismo directorio.
 
 ## Entorno de desarrollo
 
@@ -709,7 +808,8 @@ Los entornos virtuales y sus cachés no se suben a Git. La ejecución de Windows
 
 **Documento base:** *Práctica - Aula invertida - Algoritmos heurísticos* ([assignment.pdf](docs/sources/assignment.pdf), proporcionado para este trabajo). La preparación del informe en LaTeX corresponde a la organización acordada por el equipo.
 
-La campaña M6 quedó detenida por indicación del usuario para delegar el cómputo
-prolongado. El [traspaso de #70](docs/experiments/m6-handoff.md) conserva 12 ensayos
-de humo y dos primarios de ajuste, sus incidencias y las condiciones de continuación.
-No hay ganadoras congeladas ni evaluación final; M6 permanece abierto.
+El [traspaso histórico de #70](docs/experiments/m6-handoff.md) conserva la campaña
+parcial v2 del otro equipo. La campaña v3 posterior completó ajuste, congelación,
+evaluación, escala y verificación con evidencia separada. Su
+[entrega](docs/experiments/m6-results.md) incluye los enlaces al respaldo en Drive;
+#70 y M6 permanecen abiertos durante revisión e integración.

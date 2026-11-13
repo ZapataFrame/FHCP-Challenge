@@ -53,18 +53,34 @@ def choose(config, rows):
     return scores,selected
 
 
-def prepare(root, config_path):
-    root=Path(root).resolve()
-    config_path=Path(config_path).resolve()
-    config=load_config(root,config_path)
+def campaign_environment(config):
+    """Check the preregistered machine without creating campaign artifacts."""
     profile=config['execution']['campaign_profile']
     cpu=profile['logical_cpu']
-    code=_commit(root)
     observed=_profile(cpu,config['execution'],[])
     for field,expected in (('cpu',profile['cpu_model']),('ram_bytes',profile['ram_bytes']),
                            ('kernel',profile['kernel']),('energy_policy',profile['energy_policy'])):
         if observed[field]!=expected:
             raise ValueError(f'Campaign machine differs: {field}')
+    return observed
+
+
+def check(root, config_path):
+    """Read-only machine/resource check; does not approve a protocol or code."""
+    config_path=Path(config_path).resolve()
+    config=load_config(Path(root).resolve(),config_path)
+    environment=campaign_environment(config)
+    resources=preflight(config,config['execution']['campaign_profile']['logical_cpu'])
+    return dict(protocol_id=config['protocol_id'],scope='machine_and_resources_only',
+                resources_ready=not resources['issues'],environment=environment,**resources)
+
+
+def prepare(root, config_path):
+    root=Path(root).resolve()
+    config_path=Path(config_path).resolve()
+    config=load_config(root,config_path)
+    code=_commit(root)
+    observed=campaign_environment(config)
     directory=root/'experiments/results'/str(uuid4())
     _exclude_batch(root,directory.relative_to(root))
     directory.mkdir(parents=True)
@@ -229,10 +245,16 @@ def main(argv=None):
     sub=parser.add_subparsers(dest='action',required=True)
     prepare_parser=sub.add_parser('prepare')
     prepare_parser.add_argument('--config',type=Path,default=_ROOT/CONFIG)
+    check_parser=sub.add_parser('check')
+    check_parser.add_argument('--config',type=Path,default=_ROOT/CONFIG)
     run_parser=sub.add_parser('run')
     run_parser.add_argument('campaign',type=Path)
     args=parser.parse_args(argv)
     try:
+        if args.action=='check':
+            result=check(_ROOT,args.config)
+            print(json.dumps(result))
+            return int(not result['resources_ready'])
         if args.action=='prepare':
             print(prepare(_ROOT,args.config))
             return 0

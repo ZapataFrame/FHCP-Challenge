@@ -229,7 +229,7 @@ def create_batch(root, config_path, phase, cpu, freeze_path=None):
         ("config", config_path, config_path.name),
         ("dataset_manifest", root / config["dataset_manifest"]["path"], "fhcp-instances.json"),
     ]
-    if config["protocol_id"] == "fhcp-m6-v2":
+    if protocol_path(config) != PROTOCOL:
         sources.append(("protocol_base", root / PROTOCOL, "protocol-base.md"))
     if freeze_path is not None:
         sources.append(("freeze", freeze_path, "freeze.json"))
