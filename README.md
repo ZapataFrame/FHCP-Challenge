@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** M1–M5 integrados; las seis familias están disponibles por CLI. La campaña M6 v3 terminó sus 1,044 procesos y se presenta para revisión del #70, con los cinco respaldos disponibles en Drive. El contraste externo #71 y el cierre de M6 siguen abiertos.
+> **Estado:** M1–M5 integrados; las seis familias están disponibles por CLI. La campaña M6 v3 completó sus 1,044 procesos y está integrada mediante la PR #77, con cinco respaldos en Drive. El contraste externo y la auditoría de cierre del #71 se presentan para revisión; M6 sigue abierto.
 
 ## El reto
 
@@ -663,8 +663,8 @@ ganadora por tasa de éxito. La selección de grafos no representa todo FHCP.
 
 La [receta de recuperación y regeneración](docs/experiments/m6-results.md)
 explica el contenido versionado y los cinco respaldos externos. Los enlaces de
-Drive y el inventario con hashes figuran en `artifact-access.json`. La PR entrega
-el #70 para revisión; el issue se cerrará al integrar la entrega aceptada en `main`.
+Drive y el inventario con hashes figuran en `artifact-access.json`. La PR #77 integró
+la entrega del #70 en `main`. El [contraste externo y auditoría de M6](docs/research/benchmark-comparison.md) del #71 registra fuentes, condiciones y reproducción.
 
 ## Campaña en esta laptop: M6 v3
 
@@ -812,4 +812,28 @@ El [traspaso histórico de #70](docs/experiments/m6-handoff.md) conserva la camp
 parcial v2 del otro equipo. La campaña v3 posterior completó ajuste, congelación,
 evaluación, escala y verificación con evidencia separada. Su
 [entrega](docs/experiments/m6-results.md) incluye los enlaces al respaldo en Drive;
-#70 y M6 permanecen abiertos durante revisión e integración.
+#70 está integrado mediante la PR #77; #71 y M6 permanecen abiertos durante revisión e integración.
+
+## Comparación externa y auditoría de M6
+
+La [entrega del #71](docs/research/benchmark-comparison.md) compara la campaña
+aceptada con fuentes primarias FHCP, el oráculo de Cohen/Coudert y HybridHAM.
+Los métodos, subconjuntos y condiciones difieren: no se afirma superioridad
+temporal ni se extrapola el 0/900 a los 1001 grafos. Incluye
+[72 celdas de campaña](docs/research/evidence/m6/campaign-cells.csv),
+[contrastes publicados](docs/research/evidence/m6/published-contrast.csv) y
+[reproducción comprobada desde main](docs/research/evidence/m6/reproduction-check.json).
+
+Para regenerar las tablas del contraste desde los análisis versionados:
+
+```bash
+.venv/bin/python scripts/build_benchmark_comparison.py
+```
+
+La restauración y regeneración de las cinco fases, sin volver a buscar soluciones,
+se describen en la entrega. Los respaldos están en Drive; se requiere cuenta
+`upv.edu.mx` y colocar los originales en las rutas del índice SHA-256.
+#67–#70 y sus PR están integrados. #71 y M6 permanecen abiertos durante revisión;
+tras aceptar e integrar esta entrega se verifica la matriz de criterios antes de
+proponer cerrar M6. La integración de plantilla, redacción y compilación del
+informe pertenecen a M7.
