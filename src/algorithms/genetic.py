@@ -7,6 +7,7 @@ from typing import cast
 from src.evaluation import evaluate_cost
 from src.graphs import Graph, GraphError
 
+from .graph_guidance import greedy_route, guided_inversion, resolve_search_options
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .permutation import initialize_route, order_crossover, swap_mutation
 
@@ -35,7 +36,7 @@ def resolve_ga_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     if not isinstance(parameters, Mapping):
         raise GAConfigurationError("invalid_parameters", None, "Parameters must be a mapping.")
     values = dict(parameters)
-    allowed = {"population_size", "tournament_size", "crossover_rate", "mutation_rate", "elite_count"}
+    allowed = {"population_size", "tournament_size", "crossover_rate", "mutation_rate", "elite_count", "initialization", "guided_move_rate"}
     if any(not isinstance(key, str) for key in values):
         raise GAConfigurationError("invalid_parameters", None, "Parameter names must be strings.")
     unknown = sorted(values.keys() - allowed)
@@ -61,7 +62,8 @@ def resolve_ga_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     elites = values.get("elite_count", max(1, size // 100))
     if type(elites) is not int or not 0 <= elites < size:
         raise GAConfigurationError("invalid_parameter", "elite_count", "Elite count must be an integer in [0, population_size - 1].")
-    return {"population_size": size, "tournament_size": tournament, **rates, "elite_count": elites}
+    return {"population_size": size, "tournament_size": tournament, **rates, "elite_count": elites,
+            **resolve_search_options(values, GAConfigurationError, moves=True)}
 
 
 def _tournament(population: list[Individual], size: int, run: SolverRun) -> tuple[int, ...]:
@@ -81,7 +83,10 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
     for _ in range(population_size):
         if not run.checkpoint():
             return run.finish()
-        route = initialize_route(graph.vertex_count(), run.rng)
+        route = (greedy_route(graph, run) if parameters.get("initialization") == "greedy"
+                 else initialize_route(graph.vertex_count(), run.rng))
+        if route is None:
+            return run.finish()
         cost = run.evaluate(route, evaluate_cost)
         if cost is None:
             return run.finish()
@@ -117,7 +122,11 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
             if not run.checkpoint():
                 return run.finish()
             if run.rng.random() < parameters["mutation_rate"]:
-                route = swap_mutation(route, rng=run.rng)
+                rate = parameters.get("guided_move_rate", 0)
+                route = (guided_inversion(graph, route, run) if rate > 0 and run.rng.random() < rate
+                         else swap_mutation(route, rng=run.rng))
+                if route is None:
+                    return run.finish()
             cost = run.evaluate(route, evaluate_cost)
             if cost is None:
                 return run.finish()

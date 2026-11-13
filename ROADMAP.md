@@ -271,3 +271,28 @@ La PR incluye evidencia consultable y los enlaces a los cinco `.tar.gz`
 publicados en Drive, con acceso institucional y hashes de recuperación. La
 entrega del #70 se presenta para revisión; su cierre corresponde a la integración
 aceptada. #70, #71 y M6 permanecen abiertos.
+
+## Mejoras exploratorias posteriores a la campaña
+
+Por solicitud del responsable, una rama independiente incorpora
+[inicialización voraz y guía por aristas](docs/decisions/graph-guided-search.md)
+como políticas opcionales: inicialización en GA/SA/ABC/DE/PSO, inversión guiada en
+GA/SA/ABC y construcción por vecinos en AS. El protocolo y los resultados M6
+permanecen separados. La verificación cubre invariantes, semillas, presupuestos y
+certificación; la evaluación con múltiples semillas requiere una campaña nueva.
+No acredita una mejora estadística ni completa por sí sola un milestone.
+
+La siguiente revisión exploratoria añade [costo incremental en SA/ABC,
+recalentamiento de SA y feromonas por arista en AS](docs/decisions/search-enhancements.md).
+Son políticas opcionales con contadores, verificaciones y versiones separadas;
+las pruebas de integración no sustituyen una campaña comparativa nueva.
+
+El seguimiento de estas mejoras corresponde al [issue #79](https://github.com/ZapataFrame/FHCP-Challenge/issues/79),
+separado de #71/PR #78. El primer lote exploratorio de tres grafos y diez semillas
+por familia terminó 180/180 intentos en 27 min 25 s, sin errores: graph2 produjo
+21 ciclos certificados (ABC 10/10, AS 7/10, GA 2/10 y DE 2/10); graph48 y graph74
+no produjeron éxitos bajo ese presupuesto. La [actualización de evidencia](https://github.com/ZapataFrame/FHCP-Challenge/pull/78#issuecomment-6861889596)
+identifica el lote local, las verificaciones y sus limitaciones. Los crudos nuevos
+siguen locales, separados de los respaldos originales; el
+[protocolo exploratorio](docs/decisions/search-exploration-40min.md) conserva el plan.
+Esta evidencia no aísla el efecto de cada cambio ni sustituye la comparación M6.

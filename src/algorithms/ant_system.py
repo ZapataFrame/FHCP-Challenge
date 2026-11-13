@@ -10,6 +10,8 @@ import numpy as np
 from src.evaluation import evaluate_cost
 from src.graphs import Graph
 
+from .graph_guidance import resolve_search_options
+from .sparse_pheromone import EdgePheromone, initialize_sparse
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 
 AS_VARIANT = "ant_system_missing_pairs_v1"
@@ -39,7 +41,7 @@ def resolve_as_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     values = dict(parameters)
     if any(not isinstance(key, str) for key in values):
         raise ASConfigurationError("invalid_parameters", None, "Parameter names must be strings.")
-    unknown = sorted(values.keys() - set(_PARAMETERS))
+    unknown = sorted(values.keys() - (set(_PARAMETERS) | {"construction", "pheromone_storage"}))
     if unknown:
         raise ASConfigurationError("unknown_parameter", unknown[0], "Unknown Ant System parameter.")
     for name in _PARAMETERS:
@@ -72,6 +74,12 @@ def resolve_as_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
         raise ASConfigurationError("invalid_parameter", "pheromone_max", "Maximum pheromone is below minimum.")
     if not effective["pheromone_min"] <= effective["initial_pheromone"] <= effective["pheromone_max"]:
         raise ASConfigurationError("invalid_parameter", "initial_pheromone", "Initial pheromone is outside the bounds.")
+    effective.update(resolve_search_options(values, ASConfigurationError, construction=True))
+    if "pheromone_storage" in values:
+        storage = values["pheromone_storage"]
+        if type(storage) is not str or storage not in ("all_pairs", "edges"):
+            raise ASConfigurationError("invalid_parameter", "pheromone_storage", "Expected all_pairs or edges.")
+        effective["pheromone_storage"] = storage
     return effective
 
 
@@ -135,7 +143,7 @@ def _normalize_log_weights(scores: np.ndarray) -> np.ndarray:
 
 def _probabilities(
     graph: Graph, pheromone: np.ndarray, current: int, candidates: np.ndarray,
-    parameters: dict[str, int | float], run: SolverRun,
+    parameters: dict[str, int | float], run: SolverRun, remaining_degrees=None,
 ) -> np.ndarray | None:
     scores = np.empty(len(candidates), dtype=np.float64)
     penalty = log(parameters["epsilon"])
@@ -145,10 +153,12 @@ def _probabilities(
             return None
         for index in range(start, min(start + _CANDIDATE_BLOCK, len(candidates))):
             vertex = int(candidates[index])
-            tau = float(pheromone[_pair_index(n, current, vertex)])
+            tau = (pheromone.value(current, vertex) if isinstance(pheromone, EdgePheromone)
+                   else float(pheromone[_pair_index(n, current, vertex)]))
             if not isfinite(tau) or tau <= 0:
                 raise FloatingPointError("Nonpositive or nonfinite pheromone.")
-            visibility = 0.0 if graph.has_edge(current, vertex) else penalty
+            visibility = (-log(1 + remaining_degrees[vertex]) if remaining_degrees is not None
+                          else (0.0 if graph.has_edge(current, vertex) else penalty))
             score = parameters["alpha"] * log(tau) + parameters["beta"] * visibility
             if not isfinite(score):
                 raise FloatingPointError("Nonfinite transition score.")
@@ -165,6 +175,13 @@ def _construct(
         return None
     run.count("constructions_started")
     n = graph.vertex_count()
+    guided = parameters.get("construction") == "neighbor_guided"
+    free = [] if guided else None
+    if guided:
+        for vertex in range(n):
+            if not run.checkpoint():
+                return None
+            free.append(graph.degree(vertex))
     first = int(run.rng.integers(n))
     route = [first]
     visited = np.zeros(n, dtype=bool)
@@ -172,8 +189,26 @@ def _construct(
     while len(route) < n:
         if not run.checkpoint():
             return None
-        candidates = np.flatnonzero(~visited)
-        probabilities = _probabilities(graph, pheromone, route[-1], candidates, parameters, run)
+        if guided:
+            candidates = []
+            for neighbor in graph.neighbors(route[-1]):
+                if not run.checkpoint():
+                    return None
+                neighbor = int(neighbor)
+                free[neighbor] -= 1
+                if not visited[neighbor]:
+                    candidates.append(neighbor)
+            if candidates:
+                candidates = np.asarray(candidates, dtype=np.intp)
+                probabilities = _probabilities(graph, pheromone, route[-1], candidates, parameters, run, free)
+            else:
+                # Blocked: keep a full permutation, recording a non-edge jump.
+                candidates = np.flatnonzero(~visited)
+                probabilities = np.full(len(candidates), 1.0 / len(candidates))
+                run.count("neighbor_guided_jumps")
+        else:
+            candidates = np.flatnonzero(~visited)
+            probabilities = _probabilities(graph, pheromone, route[-1], candidates, parameters, run)
         if probabilities is None or not run.checkpoint():
             return None
         vertex = int(run.rng.choice(candidates, p=probabilities))
@@ -197,11 +232,12 @@ def _update_pheromone(
     if not run.checkpoint():
         return False
     run.count("pheromone_updates_started")
+    values = pheromone.values if isinstance(pheromone, EdgePheromone) else pheromone
     with np.errstate(over="raise", invalid="raise", under="ignore"):
-        for start, stop in _blocks(len(pheromone)):
+        for start, stop in _blocks(len(values)):
             if not run.checkpoint():
                 return False
-            block = pheromone[start:stop]
+            block = values[start:stop]
             np.multiply(block, 1 - parameters["rho"], out=block)
             if not np.isfinite(block).all():
                 raise FloatingPointError("Nonfinite evaporated pheromone.")
@@ -211,16 +247,20 @@ def _update_pheromone(
                 if not run.checkpoint():
                     return False
                 v = route[(position + 1) % n]
-                index = _pair_index(n, u, v)
-                pheromone[index] = _deposit_value(
-                    float(pheromone[index]), increment, parameters["pheromone_max"],
+                index = (pheromone.index(u, v) if isinstance(pheromone, EdgePheromone)
+                         else _pair_index(n, u, v))
+                if index is None:
+                    run.count("pheromone_missing_deposits_skipped")
+                    continue
+                values[index] = _deposit_value(
+                    float(values[index]), increment, parameters["pheromone_max"],
                 )
                 run.count("pheromone_deposits")
-        for start, stop in _blocks(len(pheromone)):
+        for start, stop in _blocks(len(values)):
             if not run.checkpoint():
                 return False
-            np.clip(pheromone[start:stop], parameters["pheromone_min"],
-                    parameters["pheromone_max"], out=pheromone[start:stop])
+            np.clip(values[start:stop], parameters["pheromone_min"],
+                    parameters["pheromone_max"], out=values[start:stop])
     if not run.checkpoint():
         return False
     run.count("pheromone_updates_completed")
@@ -230,7 +270,9 @@ def _update_pheromone(
 def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) -> SolverResult:
     count = cast(int, parameters["ant_count"])
     n = graph.vertex_count()
-    pheromone = _initialize(n, parameters["initial_pheromone"], run)
+    pheromone = (initialize_sparse(graph, parameters["initial_pheromone"], parameters["pheromone_min"], run)
+                 if parameters.get("pheromone_storage") == "edges"
+                 else _initialize(n, parameters["initial_pheromone"], run))
     if pheromone is None:
         return run.finish()
     while run.begin_phase("round", count + 1, iteration=True):
@@ -281,7 +323,8 @@ def solve_as(
     except MemoryError:
         n = graph.vertex_count()
         return run.fail("runtime_error", "allocation_failed", "Ant System could not allocate its state.",
-                        pheromone_bytes=n * (n - 1) // 2 * 8)
+                        pheromone_bytes=(graph.edge_count() if effective.get("pheromone_storage") == "edges"
+                                         else n * (n - 1) // 2) * 8)
     except FloatingPointError:
         return run.fail("non_finite_state", "non_finite_state", "Ant System encountered invalid numeric state.")
     except _TransitionError:

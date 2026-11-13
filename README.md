@@ -813,3 +813,98 @@ parcial v2 del otro equipo. La campaña v3 posterior completó ajuste, congelaci
 evaluación, escala y verificación con evidencia separada. Su
 [entrega](docs/experiments/m6-results.md) incluye los enlaces al respaldo en Drive;
 #70 y M6 permanecen abiertos durante revisión e integración.
+
+## Pruebas con inicialización voraz y movimientos guiados
+
+Las variantes exploratorias incorporan información de las aristas del grafo.
+La [decisión y contrato](docs/decisions/graph-guided-search.md) explica los
+operadores y su separación de M6. Las opciones se activan explícitamente:
+
+| Familia | Opciones |
+| --- | --- |
+| GA, SA, ABC | `--initialization greedy --guided-move-rate 0.5` |
+| DE, PSO | `--initialization greedy` |
+| AS (hormigas) | `--construction neighbor_guided` |
+
+Ejemplo comprobado de una ejecución individual de ABC sobre graph2:
+
+```bash
+.venv/bin/python -m src.cli --instance graph2 --seed 1001 --algorithm abc \
+  --source-count 20 --limit 200 --initialization greedy --guided-move-rate 0.5 \
+  --max-evaluations 10000 --max-elapsed-ns 5000000000 \
+  --output-dir .tools/graph-guided-v2-check/abc
+```
+
+La CLI imprime el RunRecord y conserva otra copia bajo un UUID nuevo. La variante
+activa termina en `_graph_guided_v2` y registra los parámetros y el hash del
+operador. El candidato solo cuenta como éxito si pasa el validador independiente
+dentro del presupuesto. Una ruta construida de forma voraz puede conservar
+aristas faltantes y no constituye por sí sola una solución.
+
+Los [presets de las seis familias](experiments/configs/graph-guided-v2-presets.json)
+conservan los parámetros numéricos de la selección M6 para aislar estas políticas;
+son presets de pruebas individuales, no un nuevo plan de `benchmark_campaign`.
+Sin las opciones nuevas se mantienen las políticas anteriores. Para restaurar o
+analizar la campaña M6 se debe usar su checkout original, indicado en la receta.
+Las pruebas de los nuevos operadores y los solvers se ejecutan con:
+
+```bash
+.venv/bin/python -m pytest -q -W error
+```
+
+## Costo incremental, recalentamiento y feromonas dispersas
+
+Las [mejoras exploratorias v3](docs/decisions/search-enhancements.md) se pueden
+activar por separado sobre las variantes guiadas:
+
+| Familia | Opción | Efecto |
+| --- | --- | --- |
+| SA, ABC | `--cost-mode incremental --incremental-check-interval 1000` | Calcula deltas de movimientos; verifica mejoras y candidatos periódicos con recálculo completo. |
+| SA | `--reheat-after 1000` | Vuelve al mejor candidato y restaura la temperatura tras estancamiento o al finalizar el enfriamiento. |
+| AS | `--pheromone-storage edges` | Conserva feromonas únicamente en aristas reales, con espacio O(m). |
+
+Ejemplo individual de SA con las dos extensiones y guía por aristas:
+
+```bash
+.venv/bin/python -m src.cli --instance graph2 --seed 1001 --algorithm sa \
+  --initial-temperature 2 --cooling-factor 0.95 --minimum-temperature 0.000001 \
+  --moves-per-temperature 50 --initialization greedy --guided-move-rate 0.5 \
+  --cost-mode incremental --incremental-check-interval 1000 --reheat-after 1000 \
+  --max-evaluations 10000 --max-elapsed-ns 5000000000 \
+  --output-dir .tools/search-enhanced-v3-check/sa
+```
+
+Para ABC se añaden las opciones de costo al ejemplo anterior de su familia; para
+hormigas se añade `--pheromone-storage edges` a los parámetros de AS. Los
+[presets v3](experiments/configs/search-enhanced-v3-presets.json) conservan los
+valores numéricos previos y activan estas políticas en sus familias aplicables.
+La CLI registra variantes `_enhanced_v3`, sus parámetros, hashes y contadores
+completos/incrementales. El recálculo de control no consume una reserva adicional;
+un cero continúa requiriendo validación independiente dentro del presupuesto.
+La legalidad y copia de la ruta siguen teniendo costo, y el diccionario disperso
+consume memoria además del vector: no se promete tiempo constante ni un RSS
+igual al tamaño del vector. Las opciones anteriores permanecen disponibles.
+### Prueba exploratoria de hasta 40 minutos
+
+Con la laptop conectada, desde la raíz del repositorio:
+
+```bash
+.venv/bin/python scripts/run-search-exploration.py --check
+systemd-inhibit --what=sleep:idle --mode=block --why="Prueba exploratoria FHCP" .venv/bin/python -u scripts/run-search-exploration.py
+```
+
+La [configuración](experiments/configs/search-exploration-40min.json) fija
+graph2, graph48 y graph74, las seis familias y semillas 1001–1010. Cada intento
+dispone de 10 s de solver o 1,000,000 evaluaciones; el proceso completo tiene
+12 s como límite externo. El coordinador deja de admitir intentos al acercarse
+a 38 minutos y conserva los no iniciados como pendientes. Revisa corriente y
+4 GiB de RAM disponible antes de cada intento. No modificar el código durante
+la ejecución. El bloqueo de suspensión dura mientras vive el comando.
+
+Cada invocación crea un directorio nuevo `experiments/results/search-exploration-<UUID>/`,
+con snapshot de fuentes, plan, RunRecords, salida y errores por intento, auditoría
+independiente, `terminal.log` y tablas `summary.md`, `summary.csv` y `summary.json`.
+La ruta más reciente queda en `.tools/latest-search-exploration.txt`.
+Los resultados generados se excluyen de Git; no se sobrescriben ni se reanudan
+automáticamente. El [protocolo](docs/decisions/search-exploration-40min.md)
+documenta el alcance exploratorio y la interpretación de las tablas.
