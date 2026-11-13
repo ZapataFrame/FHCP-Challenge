@@ -230,3 +230,7 @@ timeouts en denominadores explícitos; tablas y gráficos regenerables; contrast
 con referencias primarias con sus limitaciones. #71 reúne la evidencia de cada
 criterio y confirma las dependencias integradas. Abrir una PR o aprobar el protocolo
 no completa el hito. El informe LaTeX pertenece a M7.
+
+La entrega #68 conserva un [humo completo de 12 ensayos](experiments/results/972e2ae0-f2f3-4375-91b7-ef10e9641b10/manifest.json)
+con preflight real, seis familias y dos grafos. Todos agotaron normalmente
+20 evaluaciones; no es una campaña de evaluación. Su integración se revisa en la PR #73.

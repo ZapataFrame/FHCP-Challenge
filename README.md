@@ -568,6 +568,14 @@ El manifiesto `fhcp-batch-manifest/1` conserva el commit, los hashes de módulos
 
 El supervisor aplica la afinidad y los límites de hilos antes de importar NumPy. Conserva la salida parcial ante timeout o interrupción. Mide por separado el proceso CLI y la publicación de sus artefactos. Registra muestras de carga, RSS e hilos de `/proc`. Los campos que no puede observar conservan valor nulo y motivo. Las pruebas funcionales lanzan las seis familias sobre `graph1` y `graph2` con el plan de humo. Para aislar el comportamiento del coordinador en CI sustituyen solo la decisión del preflight de RAM. El comando público mantiene el preflight real. Estas comprobaciones no forman parte de la campaña.
 
+El [humo oficial conservado](experiments/results/972e2ae0-f2f3-4375-91b7-ef10e9641b10/manifest.json)
+completó los 12 ensayos sobre graph1/graph2, todos con agotamiento normal de
+20 evaluaciones. Se ejecutó en Linux, CPython 3.14.10 y NumPy 2.5.4, commit
+`5155b0a`, CPU lógico 2 del Intel Core i5-1334U, un hilo observado por proceso
+y más de 7 GiB disponibles. No se sustituyó el preflight. El preflight anterior
+`10beceef-8ed9-4dc9-9234-c85792d6cabe` se conserva incompleto como diagnóstico
+histórico. Este humo acredita infraestructura; no mide calidad comparativa.
+
 ## Entorno de desarrollo
 
 Requisitos: Git y **CPython 3.14.10 estándar, con GIL, de 64 bits**. NumPy 2.5.4 es la única dependencia de ejecución; las dependencias de pruebas están fijadas en `requirements-dev.txt`. `.python-version` registra la versión elegida, pero este flujo no selecciona ni instala el intérprete automáticamente.
