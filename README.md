@@ -550,7 +550,7 @@ y cálculos de recursos. Cada candidato también certifica un triángulo sintét
 no se ejecuta el ajuste ni una comparativa FHCP. En Windows se usa
 `.\.venv\Scripts\python.exe` con los mismos argumentos; esta entrega se comprobó
 en Linux. El ejecutor (#68) y el agregador (#69) se describen a continuación;
-la campaña (#70) y el contraste externo (#71) siguen pendientes.
+la campaña (#70) está delegada y el contraste externo (#71) sigue pendiente.
 El protocolo v2 de campaña registra el equipo realmente disponible.
 
 ## Ejecución por lotes de M6
@@ -708,3 +708,8 @@ Los entornos virtuales y sus cachés no se suben a Git. La ejecución de Windows
 ---
 
 **Documento base:** *Práctica - Aula invertida - Algoritmos heurísticos* ([assignment.pdf](docs/sources/assignment.pdf), proporcionado para este trabajo). La preparación del informe en LaTeX corresponde a la organización acordada por el equipo.
+
+La campaña M6 quedó detenida por indicación del usuario para delegar el cómputo
+prolongado. El [traspaso de #70](docs/experiments/m6-handoff.md) conserva 12 ensayos
+de humo y dos primarios de ajuste, sus incidencias y las condiciones de continuación.
+No hay ganadoras congeladas ni evaluación final; M6 permanece abierto.
