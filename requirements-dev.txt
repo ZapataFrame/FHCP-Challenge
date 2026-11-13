@@ -1,4 +1,4 @@
--r requirements.txt
+-r requirements-analysis.txt
 pytest==9.2.0
 # Pin pytest's transitive dependencies for the supported Python version.
 iniconfig==2.3.1

@@ -549,7 +549,7 @@ compatibilidad CLI de los doce candidatos, presupuestos, cantidades previstas
 y cálculos de recursos. Cada candidato también certifica un triángulo sintético;
 no se ejecuta el ajuste ni una comparativa FHCP. En Windows se usa
 `.\.venv\Scripts\python.exe` con los mismos argumentos; esta entrega se comprobó
-en Linux. El ejecutor (#68) se describe a continuación. El agregador (#69),
+en Linux. El ejecutor (#68) y el agregador (#69) se describen a continuación;
 la campaña (#70) y el contraste externo (#71) siguen pendientes.
 
 ## Ejecución por lotes de M6
@@ -575,6 +575,36 @@ completó los 12 ensayos sobre graph1/graph2, todos con agotamiento normal de
 y más de 7 GiB disponibles. No se sustituyó el preflight. El preflight anterior
 `10beceef-8ed9-4dc9-9234-c85792d6cabe` se conserva incompleto como diagnóstico
 histórico. Este humo acredita infraestructura; no mide calidad comparativa.
+
+## Análisis reproducible de lotes M6
+
+Instala las dependencias de análisis separadas del solver y genera tablas y
+figuras desde un manifiesto guardado:
+
+```bash
+.venv/bin/python -m pip install -r requirements-analysis.txt
+.venv/bin/python -m src.cli.benchmark_analysis experiments/results/972e2ae0-f2f3-4375-91b7-ef10e9641b10/manifest.json
+.venv/bin/python -m pytest -q -W error tests/test_benchmark_analysis.py
+```
+
+Cada ejecución crea `analyses/<uuid>/` nuevo dentro del lote. `analysis.json`
+identifica código, entorno y hashes de entradas/salidas. `summary.csv/json`,
+`attempts.csv/json`, `durations.csv`, `counters.csv` y `outcomes.csv` permiten
+seguir cada cifra hasta su intento. Hay figuras SVG y PNG por instancia; escala
+permanece separada. La [decisión de análisis](docs/decisions/benchmark-analysis.md)
+describe esquemas, dependencias, fórmulas y limitaciones.
+
+El [análisis del humo conservado](experiments/results/972e2ae0-f2f3-4375-91b7-ef10e9641b10/analyses/ce931829-01db-4aaa-aa3f-be8e50cbb7f0/analysis.json)
+identifica el commit `5c4972a`, 12 primarios auditados y cero éxitos en el humo.
+Sus tablas y figuras se regeneran desde los crudos con el comando anterior.
+
+El análisis rechaza inventarios incompatibles o duplicados. Detecta faltantes y
+corrupción, audita candidatos y conserva fallos en N. En lotes incompletos informa
+cobertura y cotas provisionales. Los tiempos desconocidos son ausencias; los
+tiempos de éxito se separan de las duraciones de todos los intentos. Precisión,
+recall y F1 son N/A para esta búsqueda. El humo acredita regeneración funcional,
+sin sustituir ajuste ni evaluación final. Comandos comprobados en Linux; no se
+verificó Windows.
 
 ## Entorno de desarrollo
 
