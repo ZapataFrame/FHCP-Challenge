@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** M1–M5 integrados; la [PR #66](https://github.com/ZapataFrame/FHCP-Challenge/pull/66) completa la verificación del #56. Las seis familias están disponibles por CLI. El protocolo de M6 está integrado mediante #72; la campaña experimental sigue pendiente.
+> **Estado:** M1–M5 integrados; las seis familias están disponibles por CLI. La campaña M6 v3 terminó sus 1,044 procesos y se presenta como avance del #70, con respaldo en Drive todavía pendiente. El contraste externo #71 y el cierre de M6 siguen abiertos.
 
 ## El reto
 
@@ -550,8 +550,9 @@ y cálculos de recursos. Cada candidato también certifica un triángulo sintét
 no se ejecuta el ajuste ni una comparativa FHCP. En Windows se usa
 `.\.venv\Scripts\python.exe` con los mismos argumentos; esta entrega se comprobó
 en Linux. El ejecutor (#68) y el agregador (#69) se describen a continuación;
-la campaña (#70) está delegada y el contraste externo (#71) sigue pendiente.
-El protocolo v2 de campaña registra el equipo realmente disponible.
+la campaña v3 (#70) está medida y el contraste externo (#71) sigue pendiente.
+El protocolo v2 conserva el equipo anterior; v3 registra la laptop de la campaña
+actual. Véanse los [resultados y recuperación](docs/experiments/m6-results.md).
 
 ## Ejecución por lotes de M6
 
@@ -626,7 +627,7 @@ pausan antes del siguiente intento; reanudar exige revisar y restaurar condicion
 protocolo, `python -m src.cli.benchmark_campaign run experiments/results/<campaign_id>`
 coordina humo, ajuste, congelación auditada, evaluación, escala y verificación.
 El comando de ejecución se comprueba con fixtures de orquestación; la campaña
-real y sus resultados se registrarán al finalizar #70. Si se interrumpe, se usa
+real v3 y sus resultados se conservan en la entrega de #70. Si se interrumpe, se usa
 la misma carpeta y commit. No cambia primarios ni crea reintentos automáticos.
 Las revisiones del manifiesto de campaña se conservan como las de cada lote.
 
@@ -637,9 +638,32 @@ un clon se recupera con `python -m src.cli.benchmark_archive restore <index_path
 el comando rechaza corrupción, escapes y sobrescrituras de evidencia distinta.
 Los archivos recuperados mantienen sus bytes originales y rutas bajo
 `experiments/results/`. Solo esas carpetas UUID se excluyen localmente de Git;
-los archivos comprimidos, el índice, la congelación y el informe se versionan.
-La recuperación se ha probado con archivos controlados; el índice final se
-publicará con la campaña completa. La estimación temporal no es un resultado.
+el índice, la congelación y el informe se versionan. Para la campaña v3, la
+[decisión de almacenamiento](docs/decisions/campaign-evidence-storage.md) conserva
+los archivos comprimidos fuera de Git y deja su publicación en Drive pendiente.
+La recuperación real se comprobó con copias locales de los cinco respaldos.
+La disponibilidad remota todavía no está acreditada. La estimación temporal no
+es un resultado; los tiempos medidos figuran en el resumen de campaña.
+
+## Resultados medidos de M6 v3
+
+La [campaña e390b61f](experiments/results/e390b61f-aae4-4248-ba71-4467920d7bac/campaign-summary.md)
+completó 1,044 procesos sobre las nueve instancias seleccionadas. En evaluación
+(720 intentos) y escala (180) no se obtuvo ningún ciclo certificado: 270 intentos
+agotaron evaluaciones y 630 alcanzaron el límite temporal cooperativo. No hubo
+errores de ejecución ni timeouts externos. Los seis pares de reproducibilidad
+coincidieron. La duración de pared, incluidas pausas, fue 7 h 01 min 36 s.
+
+Se conservan los manifiestos, la congelación, auditorías, tablas y figuras. Dos
+incidencias de swap en ajuste y dos de alimentación en evaluación limitan la
+interpretación de tiempos; sus intentos permanecen en los denominadores.
+Cero éxitos no demuestra no hamiltonicidad ni permite elegir una familia
+ganadora por tasa de éxito. La selección de grafos no representa todo FHCP.
+
+La [receta de recuperación y regeneración](docs/experiments/m6-results.md)
+explica el contenido versionado y los cinco respaldos externos. Los enlaces de
+Drive están pendientes en `artifact-access.json`; por ello la PR es un avance
+con `Refs #70`, sin cerrar el issue ni M6.
 
 ## Campaña en esta laptop: M6 v3
 
@@ -783,7 +807,8 @@ Los entornos virtuales y sus cachés no se suben a Git. La ejecución de Windows
 
 **Documento base:** *Práctica - Aula invertida - Algoritmos heurísticos* ([assignment.pdf](docs/sources/assignment.pdf), proporcionado para este trabajo). La preparación del informe en LaTeX corresponde a la organización acordada por el equipo.
 
-La campaña M6 quedó detenida por indicación del usuario para delegar el cómputo
-prolongado. El [traspaso de #70](docs/experiments/m6-handoff.md) conserva 12 ensayos
-de humo y dos primarios de ajuste, sus incidencias y las condiciones de continuación.
-No hay ganadoras congeladas ni evaluación final; M6 permanece abierto.
+El [traspaso histórico de #70](docs/experiments/m6-handoff.md) conserva la campaña
+parcial v2 del otro equipo. La campaña v3 posterior completó ajuste, congelación,
+evaluación, escala y verificación con evidencia separada. Su
+[entrega](docs/experiments/m6-results.md) mantiene pendiente el respaldo remoto;
+#70 y M6 permanecen abiertos durante revisión e integración.
