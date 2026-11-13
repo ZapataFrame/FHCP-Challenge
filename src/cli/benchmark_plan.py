@@ -11,8 +11,14 @@ from .variants import VARIANTS
 
 CONFIG = Path("experiments/configs/benchmark-v1.json")
 PROTOCOL = Path("docs/decisions/benchmark-protocol.md")
+PROTOCOL_V2 = Path("docs/decisions/benchmark-protocol-v2.md")
 # Canonical content of the configuration accepted in PR #72. Whitespace is free.
 _V1_DIGEST = "f0984af3d1c50be0488f5aa95efea39122233f8064bd508d7ef4ff42055bb6d3"
+_V2_DIGEST = "cea4b1f93bf5058ed057dda0780de5a73d591ee8f8aedde939d48a8d2d7e5445"
+
+
+def protocol_path(config):
+    return PROTOCOL_V2 if config["protocol_id"] == "fhcp-m6-v2" else PROTOCOL
 
 
 def canonical(value):
@@ -53,8 +59,8 @@ def checked_path(root, value):
 
 def load_config(root, path):
     config = read_json(path)
-    if digest(config) != _V1_DIGEST:
-        raise ValueError("Configuration differs from the accepted fhcp-m6-v1 plan.")
+    if digest(config) not in {_V1_DIGEST, _V2_DIGEST}:
+        raise ValueError("Configuration differs from the accepted M6 plans.")
     dataset = config["dataset_manifest"]
     source = checked_path(root, dataset["path"])
     if sha256(source.read_bytes()).hexdigest() != dataset["sha256"]:
@@ -82,7 +88,7 @@ def load_freeze(root, path, config, config_path):
         or freeze["schema_version"] != "fhcp-benchmark-freeze/1"
         or freeze["protocol_id"] != config["protocol_id"]
         or freeze["config_sha256"] != sha256(config_path.read_bytes()).hexdigest()
-        or freeze["protocol_sha256"] != sha256((root / PROTOCOL).read_bytes()).hexdigest()
+        or freeze["protocol_sha256"] != sha256((root / protocol_path(config)).read_bytes()).hexdigest()
         or freeze["seeds_decimal"] != config["phases"]["evaluation"]["seeds_decimal"]
         or freeze["budgets"] != {p: config["phases"][p]["budget"] for p in ("evaluation", "scale")}
         or not isinstance(freeze["created_at_utc"], str) or not freeze["created_at_utc"]

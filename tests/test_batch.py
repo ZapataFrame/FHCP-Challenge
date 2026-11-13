@@ -326,3 +326,19 @@ def test_freeze_rejects_unverified_or_changed_tuning(tuning_evidence, mutation):
         trial['attempts'][0]['record_sha256'] = '0' * 64
     with pytest.raises(ValueError):
         validate()
+
+
+def test_terminal_keyboard_interrupt_stops_before_next_primary(checkout,monkeypatch):
+    path=_start(checkout)
+    monkeypatch.setattr(batch,'_has_required_memory',lambda *args:True)
+    monkeypatch.setattr(batch,'command_for',lambda *args:[sys.executable,'-c','import time; time.sleep(30)'])
+    def interrupt(*args):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(batch,'_sample',interrupt)
+    manifest=batch.resume_batch(checkout,path)
+    assert manifest['status']=='incomplete'
+    assert sum(len(t['attempts']) for t in manifest['trials'])==1
+    first=manifest['trials'][0]['attempts'][0]
+    assert first['state']=='finished' and first['outcome']=='interrupted'
+    assert first['signal'] is not None
+    assert all(t['state']=='pending' for t in manifest['trials'][1:])
