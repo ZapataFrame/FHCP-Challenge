@@ -99,7 +99,7 @@ def _plots(output, manifest, rows, summaries, config):
 
     dimensions = {r['id']: r['dimension'] for r in config['instances']}
     dataset = read_json(_ROOT / config['dataset_manifest']['path'])
-    structures = {r['id']: r.get('documented_structure', 'no documentada') for r in dataset['instances']}
+    structures = {r['id']: r.get('documented_structure') or 'no documentada' for r in dataset['instances']}
     for instance in sorted({r['instance_id'] for r in summaries}):
         selected = [r for r in summaries if r['instance_id'] == instance]
         labels = [r['config_id'] for r in selected]
@@ -121,7 +121,7 @@ def _plots(output, manifest, rows, summaries, config):
             axis.set(ylabel=f'{title} (s)')
         budget = selected[0]['budget']
         fig.suptitle(f"{manifest['phase']} · {instance} · n={dimensions[instance]} · estructura: {structures[instance]}\n"
-                     f"Evaluaciones ≤ {budget['max_evaluations']} · plazo solver={budget['max_elapsed_ns']} ns")
+                     f"Evaluaciones ≤ {budget['max_evaluations']} · plazo solver={None if budget['max_elapsed_ns'] is None else budget['max_elapsed_ns']/1e9} s")
         fig.savefig(output / f'{instance}.svg', metadata={'Date': None})
         fig.savefig(output / f'{instance}.png', dpi=120)
         plt.close(fig)
