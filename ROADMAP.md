@@ -12,7 +12,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#30 integrados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Completado al integrar la entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) |
-| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Protocolo y ejecutor integrados; agregador #69 en revisión; campaña pendiente |
+| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Protocolo y ejecutor integrados; agregador #69 integrado; preparación de campaña #70 en revisión |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
 
 ## Investigación
@@ -237,3 +237,7 @@ con preflight real, seis familias y dos grafos. Todos agotaron normalmente
 
 La entrega #69 añade auditoría, tablas CSV/JSON y figuras SVG/PNG regenerables
 desde el humo aceptado. La campaña #70 y la comparación #71 siguen pendientes.
+
+La preparación #70 registra una [revisión previa del entorno](docs/decisions/benchmark-protocol-v2.md)
+y un coordinador reanudable. El ajuste, las ganadoras y la campaña completa siguen
+pendientes hasta conservar su evidencia medida. La PR #74 integra #69.

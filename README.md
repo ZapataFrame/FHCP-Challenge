@@ -551,6 +551,7 @@ no se ejecuta el ajuste ni una comparativa FHCP. En Windows se usa
 `.\.venv\Scripts\python.exe` con los mismos argumentos; esta entrega se comprobó
 en Linux. El ejecutor (#68) y el agregador (#69) se describen a continuación;
 la campaña (#70) y el contraste externo (#71) siguen pendientes.
+El protocolo v2 de campaña registra el equipo realmente disponible.
 
 ## Ejecución por lotes de M6
 
@@ -605,6 +606,40 @@ tiempos de éxito se separan de las duraciones de todos los intentos. Precisión
 recall y F1 son N/A para esta búsqueda. El humo acredita regeneración funcional,
 sin sustituir ajuste ni evaluación final. Comandos comprobados en Linux; no se
 verificó Windows.
+
+## Preparación y campaña M6
+
+La [revisión v2](docs/decisions/benchmark-protocol-v2.md) conserva todos los
+parámetros y presupuestos de v1 y fija el Intel i5-1334U disponible, CPU 10 sin
+hermano SMT. `experiments/configs/benchmark-v2.json` versiona ese cambio antes de
+medir. La campaña requiere el mismo commit limpio y perfil durante ajuste y
+evaluación, AC, 4 GiB disponibles y 10 GiB de disco libre. El preflight guarda
+muestras de intercambio, gobernador y energía. Las incidencias se conservan y
+pausan antes del siguiente intento; reanudar exige revisar y restaurar condiciones.
+
+```bash
+.venv/bin/python -m src.cli.benchmark_campaign prepare
+.venv/bin/python -m pytest -q -W error tests/test_benchmark_campaign.py
+```
+
+`prepare` devuelve una carpeta UUID. Después de aceptar la revisión previa del
+protocolo, `python -m src.cli.benchmark_campaign run experiments/results/<campaign_id>`
+coordina humo, ajuste, congelación auditada, evaluación, escala y verificación.
+El comando de ejecución se comprueba con fixtures de orquestación; la campaña
+real y sus resultados se registrarán al finalizar #70. Si se interrumpe, se usa
+la misma carpeta y commit. No cambia primarios ni crea reintentos automáticos.
+Las revisiones del manifiesto de campaña se conservan como las de cada lote.
+
+La publicación durable usa `python -m src.cli.benchmark_archive pack
+experiments/results/<campaign_id>` al completar la auditoría. Produce tar.gz de
+cada lote con entradas, crudos, historial y análisis, y un índice SHA-256. Desde
+un clon se recupera con `python -m src.cli.benchmark_archive restore <index_path>`;
+el comando rechaza corrupción, escapes y sobrescrituras de evidencia distinta.
+Los archivos recuperados mantienen sus bytes originales y rutas bajo
+`experiments/results/`. Solo esas carpetas UUID se excluyen localmente de Git;
+los archivos comprimidos, el índice, la congelación y el informe se versionan.
+La recuperación se ha probado con archivos controlados; el índice final se
+publicará con la campaña completa. La estimación temporal no es un resultado.
 
 ## Entorno de desarrollo
 

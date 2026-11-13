@@ -14,7 +14,7 @@ import signal
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
-from time import get_clock_info, perf_counter_ns
+from time import CLOCK_BOOTTIME, clock_gettime_ns, get_clock_info, perf_counter_ns
 from uuid import UUID, uuid4
 
 import numpy as np
@@ -23,7 +23,7 @@ from src.evaluation import evaluate_cost, validate_cycle
 from src.graphs import GraphError, ReaderError, load_fhcp_graph
 
 from .__main__ import _ROOT
-from .benchmark_plan import CONFIG, PROTOCOL, checked_path, digest, expand_plan, load_config, load_freeze, read_json
+from .benchmark_plan import CONFIG, PROTOCOL, checked_path, digest, expand_plan, load_config, load_freeze, protocol_path, read_json
 from .run_record import _environment, _file_hash, _git
 from .variants import VARIANTS
 
@@ -156,6 +156,33 @@ def _has_required_memory(available, minimum):
     return available is not None and available >= minimum
 
 
+def resource_sample(cpu):
+    """Linux observations, never a claim of complete machine isolation."""
+    vmstat = _read_text("/proc/vmstat") or ""
+    swap = {name: int(value) for name, value in
+            re.findall(r"^(pswpin|pswpout) (\d+)$", vmstat, re.MULTILINE)}
+    power = list(Path("/sys/class/power_supply").glob("*/online"))
+    return dict(available_ram_bytes=_memory_available(), swap_pages=swap,
+                ac_online=any(_read_text(path) == "1" for path in power),
+                governor=_read_text(f"/sys/devices/system/cpu/cpu{cpu}/cpufreq/scaling_governor"),
+                suspend_offset_ns=clock_gettime_ns(CLOCK_BOOTTIME)-perf_counter_ns(),
+                load_1m=os.getloadavg()[0], at_utc=_utc())
+
+
+def resource_incidents(before, after, profile):
+    issues = []
+    if not before["ac_online"] or not after["ac_online"]:
+        issues.append("ac_power_unavailable")
+    if before["governor"] != profile["energy_policy"] or after["governor"] != profile["energy_policy"]:
+        issues.append("energy_policy_changed")
+    if (set(before["swap_pages"]) != {"pswpin", "pswpout"}
+        or before["swap_pages"] != after["swap_pages"]):
+        issues.append("swap_activity")
+    if abs(after["suspend_offset_ns"] - before["suspend_offset_ns"]) > 1_000_000_000:
+        issues.append("system_suspend")
+    return issues
+
+
 def _graph(root, identity):
     graph = load_fhcp_graph(identity["instance_id"], root=root)
     if graph.source["sha256"] != identity["instance_sha256"]:
@@ -176,6 +203,13 @@ def create_batch(root, config_path, phase, cpu, freeze_path=None):
     trials = expand_plan(config, phase, selection)
     missing = []
     environment = _profile(cpu, config["execution"], missing)
+    profile = config["execution"].get("campaign_profile")
+    if profile and (environment["cpu"] != profile["cpu_model"]
+                    or environment["ram_bytes"] != profile["ram_bytes"]
+                    or environment["kernel"] != profile["kernel"]
+                    or cpu != profile["logical_cpu"]
+                    or environment["energy_policy"] != profile["energy_policy"]):
+        raise ValueError("Machine differs from the preregistered campaign profile.")
     hashes = _module_hashes(root)
     if freeze and (
         freeze["code"]["commit"] != commit
@@ -191,10 +225,12 @@ def create_batch(root, config_path, phase, cpu, freeze_path=None):
     (batch / "manifest-history").mkdir()
     (batch / "inputs").mkdir()
     sources = [
-        ("protocol", root / PROTOCOL, "protocol.md"),
-        ("config", config_path, "benchmark-v1.json"),
+        ("protocol", root / protocol_path(config), "protocol.md"),
+        ("config", config_path, config_path.name),
         ("dataset_manifest", root / config["dataset_manifest"]["path"], "fhcp-instances.json"),
     ]
+    if config["protocol_id"] == "fhcp-m6-v2":
+        sources.append(("protocol_base", root / PROTOCOL, "protocol-base.md"))
     if freeze_path is not None:
         sources.append(("freeze", freeze_path, "freeze.json"))
     inputs = []
@@ -446,7 +482,7 @@ def _trial_state(trial, phase):
     return "pending"
 
 
-def _new_attempt(root, batch, manifest, trial, entry, role, previous, locks, graph, variables):
+def _new_attempt(root, batch, manifest, trial, entry, role, previous, locks, graph, variables, resource_before=None):
     attempt_id = str(uuid4())
     directory = batch / "attempts" / attempt_id
     directory.mkdir(parents=True, exist_ok=False)
@@ -460,6 +496,7 @@ def _new_attempt(root, batch, manifest, trial, entry, role, previous, locks, gra
         "stdout_path": None, "stdout_sha256": None, "stderr_path": None, "stderr_sha256": None,
         "process_elapsed_ns": None, "capture_write_ns": None, "load_ns": None,
         "peak_rss_bytes": None, "load_observed": {}, "missing_metadata": [], "artifacts": [],
+        "resource_before": resource_before,
     }
     trial["attempts"].append(attempt)
     trial["state"] = "started"
@@ -578,10 +615,27 @@ def resume_batch(root, batch, *, retry_ids=(), close_ids=()):
                             "required_bytes": execution["minimum_available_ram_bytes"], "at_utc": _utc(),
                         })
                         return manifest
+                    resource_before = None
+                    campaign_profile = execution.get("campaign_profile")
+                    if campaign_profile:
+                        resource_before = resource_sample(manifest["environment"]["affinity"][0])
+                        issues = resource_incidents(resource_before, resource_before, campaign_profile)
+                        if issues:
+                            manifest["deviations"].append(dict(code="resource_incident", issues=issues,
+                                                               sample=resource_before, at_utc=_utc()))
+                            return manifest
                     if _commit(root) != manifest["code"]["commit"]:
                         raise ValueError("Checkout changed before starting the next attempt.")
                     attempt = _new_attempt(root, batch, manifest, trial, entry, role, previous,
-                                           locks, graph, execution["environment_variables"])
+                                           locks, graph, execution["environment_variables"], resource_before)
+                    if resource_before is not None:
+                        after = resource_sample(manifest["environment"]["affinity"][0])
+                        attempt["resource_after"] = after
+                        issues = resource_incidents(resource_before, after, campaign_profile)
+                        if issues:
+                            manifest["deviations"].append(dict(code="resource_incident", issues=issues,
+                                                               attempt_id=attempt["attempt_id"], at_utc=_utc()))
+                            return manifest
                     _conflicts(manifest)
                     try:
                         unchanged = _commit(root) == manifest["code"]["commit"]
@@ -590,7 +644,7 @@ def resume_batch(root, batch, *, retry_ids=(), close_ids=()):
                     if not unchanged:
                         manifest["deviations"].append({"code": "checkout_changed", "at_utc": _utc()})
                         raise ValueError("Checkout changed during an attempt.")
-                    if attempt["state"] == "interrupted":
+                    if attempt["state"] == "interrupted" or attempt["outcome"] == "interrupted":
                         return manifest
             failed = False
             return manifest
