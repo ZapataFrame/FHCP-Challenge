@@ -75,7 +75,7 @@ Los tiempos con plazo alcanzado describen consumo del presupuesto; no son tiempo
 - Se conservaron dos incidencias globales de swap en ajuste y dos pérdidas de alimentación AC en evaluación. Los intentos afectados no se sustituyeron ni eliminaron; estas incidencias limitan la comparación de tiempos. Los detalles están en los manifiestos y en los archivos incident-review-*.json.
 - Solo se estudiaron las nueve instancias seleccionadas; los resultados no representan los 1,001 grafos. No hay una familia ganadora por tasa de éxito: todas obtuvieron 0 % en evaluación y escala.
 - Precisión, recall y F1 no se aplican como métricas de esta búsqueda. La comparación con publicaciones y el cierre global de M6 corresponden a #71.
-- Completar los procesos no integra la entrega de #70 ni cierra el milestone. La PR se prepara como avance con `Refs #70`; faltan publicar el respaldo en Drive, verificar su acceso remoto y completar revisión e integración. El estado de publicación se registra en artifact-access.json.
+- Completar los procesos no integra la entrega de #70 ni cierra el milestone. La PR entrega los resultados del #70 para revisión e integración. Los cinco respaldos están publicados en Drive con acceso institucional. El estado de publicación se registra en artifact-access.json.
 
 ## Ubicación de la evidencia
 

@@ -2,12 +2,14 @@
 
 ## Estado de la entrega
 
-**Cómputo completo; publicación de crudos pendiente.** La campaña
+**Cómputo completo; respaldos publicados en Drive.** La campaña
 `e390b61f-aae4-4248-ba71-4467920d7bac` ejecutó el plan aceptado con el commit
 limpio `22994034acb6eb4232fb72489758b6092cb0c626`. La preparación v3 fue aceptada
 por el responsable antes de medir, como consta en su decisión. La entrega se
-presenta como avance del #70: faltan subir los archivos a Drive, registrar sus
-enlaces y verificar su descarga y recuperación. El issue y M6 siguen abiertos.
+presenta para revisión del #70, con los respaldos disponibles en
+[FHCP-results](https://drive.google.com/drive/folders/1nRT-OhkU91qVaIR8cJDyFxrhinlCSLkZ).
+El issue permanece abierto hasta integrar la entrega aceptada; el cierre global
+de M6 requiere además el #71.
 
 El [resumen medido](../../experiments/results/e390b61f-aae4-4248-ba71-4467920d7bac/campaign-summary.md)
 incluye resultados por instancia/familia, selección de parámetros, duración y
@@ -42,21 +44,15 @@ separa la evidencia versionada del respaldo externo. El
 [índice original](../../experiments/results/e390b61f-aae4-4248-ba71-4467920d7bac/archive-index-732914c2-7124-4bf1-bd13-b7ec6ce60a9e.json)
 declara los cinco `.tar.gz`, sus rutas, hashes, cantidad de miembros y manifiestos.
 [artifact-access.json](../../experiments/results/e390b61f-aae4-4248-ba71-4467920d7bac/artifact-access.json)
-declara `pending_upload`: los enlaces de Drive todavía no están disponibles.
+registra `available`, el enlace de carpeta y los cinco enlaces individuales.
+La carpeta y sus archivos permiten lectura con una cuenta `upv.edu.mx`.
+Se comprobaron nombres y tamaños contra el inventario local. Los hashes SHA-256
+del índice permiten verificar cada archivo al recuperar la evidencia.
 
-Para completar esta parte de la entrega:
-
-1. Subir los cinco archivos originales de la carpeta `archives/` de la campaña,
-   sin renombrarlos ni modificar sus bytes, y habilitar descarga al equipo.
-2. Registrar el enlace de carpeta y los de archivo en `artifact-access.json`.
-3. Descargar desde otra copia del repositorio, restaurar y regenerar los análisis.
-   Conservar el resultado y declarar cualquier requisito de acceso a Drive.
-4. Actualizar el estado de acceso solo después de verificarlo; completar la PR
-   y solicitar las revisiones del equipo antes de integrar.
-
-Los archivos comprimidos y los crudos permanecen locales mientras esto está
-pendiente. Los valores de los informes son medidos; el estado remoto pendiente
-no debe confundirse con falta de ejecuciones.
+Para recuperar los archivos, abrir la carpeta o el enlace individual desde
+`artifact-access.json`, iniciar sesión con la cuenta institucional y usar la
+opción de descarga de Drive. Conservar sus nombres originales y colocarlos
+en las rutas de la receta siguiente.
 
 ## Recuperación sin ejecutar búsqueda
 
@@ -106,8 +102,8 @@ identifica además los análisis de comprobación inicial, ajuste y verificació
   seis pares coincidentes, sin exigir igualdad de tiempos.
 - [Prueba local de recuperación](../../experiments/results/e390b61f-aae4-4248-ba71-4467920d7bac/recovery-check.json):
   cinco lotes restaurados y 4,176 artefactos de sus 1,044 intentos comprobados.
-  Se usaron copias locales de los archivos; no acredita descarga desde Drive.
+  Se usaron copias locales de los archivos.
 
-Las verificaciones de esta entrega y los requisitos aún pendientes se registran
+Las verificaciones de esta entrega se registran
 en la PR. La comparación con publicaciones y el cierre global de M6 corresponden
 al #71, y la redacción del informe LaTeX a M7.

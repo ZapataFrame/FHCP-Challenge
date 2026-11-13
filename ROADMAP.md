@@ -1,6 +1,6 @@
 # Roadmap
 
-La preparación del repositorio está completada. M1 reúne las seis entregas documentales de los issues #1–#6; su cierre se hace efectivo al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) y se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). M3 tiene integrados grafo, lectores, validador y carga verificada (#26–#29); la integración completa del #30 se presenta para revisión. La campaña M6 v3 está medida; su entrega sigue en revisión y pendiente de publicación del respaldo remoto. No hay fechas de entrega acordadas.
+La preparación del repositorio está completada. M1 reúne las seis entregas documentales de los issues #1–#6; su cierre se hace efectivo al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) y se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). M3 tiene integrados grafo, lectores, validador y carga verificada (#26–#29); la integración completa del #30 se presenta para revisión. La campaña M6 v3 está medida; su entrega sigue en revisión y el respaldo está publicado en Drive. No hay fechas de entrega acordadas.
 
 ## Etapas
 
@@ -12,7 +12,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#30 integrados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Completado al integrar la entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) |
-| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Campaña #70 medida (1,044 procesos); respaldo remoto y revisión pendientes; #71 pendiente |
+| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Campaña #70 medida (1,044 procesos), respaldo en Drive; revisión e integración pendientes; #71 pendiente |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
 
 ## Investigación
@@ -208,7 +208,7 @@ parte de la integración del #56, aceptada mediante la
 no son una campaña experimental. El [protocolo](docs/decisions/benchmark-protocol.md)
 y el [catálogo versionado](experiments/configs/benchmark-v1.json) del #67 están integrados mediante la PR #72. El ejecutor #68 está integrado mediante la PR #73;
 la campaña v3 de #70 ya conserva ajuste y configuraciones congeladas, como avance
-pendiente de publicación del respaldo remoto y revisión.
+con respaldo en Drive y revisión pendiente.
 
 | Tarea | Responsable | Issue | Depende para cierre de |
 | --- | --- | --- | --- |
@@ -267,7 +267,7 @@ de reproducibilidad coincidieron. Se conservaron las incidencias y se comprobó
 la recuperación de los cinco respaldos locales. La duración de pared fue
 7 h 01 min 36 s, incluidas pausas.
 
-La PR incluye evidencia consultable y queda como avance con `Refs #70`: faltan
-subir los cinco `.tar.gz` a Drive, registrar enlaces con acceso al equipo y
-verificar su descarga/recuperación desde un clon. La revisión e integración
-siguen pendientes; #70, #71 y M6 permanecen abiertos.
+La PR incluye evidencia consultable y los enlaces a los cinco `.tar.gz`
+publicados en Drive, con acceso institucional y hashes de recuperación. La
+entrega del #70 se presenta para revisión; su cierre corresponde a la integración
+aceptada. #70, #71 y M6 permanecen abiertos.

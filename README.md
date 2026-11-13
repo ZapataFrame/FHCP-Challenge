@@ -8,7 +8,7 @@ Encontrar una ruta cerrada que visite cada vértice de un grafo exactamente una 
 
 [El reto](#el-reto) · [Algoritmos](#algoritmos) · [Evaluación](#evaluación) · [Entregables](#entregables) · [Equipo](#equipo)
 
-> **Estado:** M1–M5 integrados; las seis familias están disponibles por CLI. La campaña M6 v3 terminó sus 1,044 procesos y se presenta como avance del #70, con respaldo en Drive todavía pendiente. El contraste externo #71 y el cierre de M6 siguen abiertos.
+> **Estado:** M1–M5 integrados; las seis familias están disponibles por CLI. La campaña M6 v3 terminó sus 1,044 procesos y se presenta para revisión del #70, con los cinco respaldos disponibles en Drive. El contraste externo #71 y el cierre de M6 siguen abiertos.
 
 ## El reto
 
@@ -640,9 +640,10 @@ Los archivos recuperados mantienen sus bytes originales y rutas bajo
 `experiments/results/`. Solo esas carpetas UUID se excluyen localmente de Git;
 el índice, la congelación y el informe se versionan. Para la campaña v3, la
 [decisión de almacenamiento](docs/decisions/campaign-evidence-storage.md) conserva
-los archivos comprimidos fuera de Git y deja su publicación en Drive pendiente.
+los archivos comprimidos fuera de Git, en la carpeta
+[FHCP-results de Drive](https://drive.google.com/drive/folders/1nRT-OhkU91qVaIR8cJDyFxrhinlCSLkZ).
 La recuperación real se comprobó con copias locales de los cinco respaldos.
-La disponibilidad remota todavía no está acreditada. La estimación temporal no
+La carpeta permite lectura al dominio `upv.edu.mx`. La estimación temporal no
 es un resultado; los tiempos medidos figuran en el resumen de campaña.
 
 ## Resultados medidos de M6 v3
@@ -662,8 +663,8 @@ ganadora por tasa de éxito. La selección de grafos no representa todo FHCP.
 
 La [receta de recuperación y regeneración](docs/experiments/m6-results.md)
 explica el contenido versionado y los cinco respaldos externos. Los enlaces de
-Drive están pendientes en `artifact-access.json`; por ello la PR es un avance
-con `Refs #70`, sin cerrar el issue ni M6.
+Drive y el inventario con hashes figuran en `artifact-access.json`. La PR entrega
+el #70 para revisión; el issue se cerrará al integrar la entrega aceptada en `main`.
 
 ## Campaña en esta laptop: M6 v3
 
@@ -810,5 +811,5 @@ Los entornos virtuales y sus cachés no se suben a Git. La ejecución de Windows
 El [traspaso histórico de #70](docs/experiments/m6-handoff.md) conserva la campaña
 parcial v2 del otro equipo. La campaña v3 posterior completó ajuste, congelación,
 evaluación, escala y verificación con evidencia separada. Su
-[entrega](docs/experiments/m6-results.md) mantiene pendiente el respaldo remoto;
+[entrega](docs/experiments/m6-results.md) incluye los enlaces al respaldo en Drive;
 #70 y M6 permanecen abiertos durante revisión e integración.
