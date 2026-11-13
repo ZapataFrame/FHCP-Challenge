@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import signal
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
@@ -102,13 +103,10 @@ def _exclude_batch(root, relative):
 
 
 def _module_hashes(root):
-    paths = [Path("src/algorithms") / f"{spec.module}.py" for spec in VARIANTS.values()]
-    paths += [Path("src") / name for name in (
-        "algorithms/execution.py", "algorithms/real_keys.py", "evaluation/cost.py",
-        "evaluation/cycle.py", "cli/__main__.py", "cli/variants.py", "cli/run_record.py",
-        "cli/benchmark_plan.py", "cli/batch.py",
-    )]
-    return {path.as_posix(): _file_hash(root / path) for path in paths}
+    # Hash the complete runtime dependency tree, including graph ingestion and
+    # shared operators. A clean resume must use the exact recorded implementation.
+    paths = sorted((root / "src").rglob("*.py"))
+    return {path.relative_to(root).as_posix(): _file_hash(path) for path in paths}
 
 
 def _read_text(path):
@@ -270,10 +268,17 @@ def _execute(root, directory, attempt, timeout_ns, locks):
                         except subprocess.TimeoutExpired:
                             continue
                 except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
-                    child.kill()
-                    exit_code = child.wait()
+                    exit_code = None
                     outcome = "external_timeout" if isinstance(error, subprocess.TimeoutExpired) else "interrupted"
                     diagnostic = outcome
+                finally:
+                    # Stop descendants too, including when a leader exits first.
+                    # File locks inherited by children cannot outlive this group.
+                    try:
+                        os.killpg(child.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    exit_code = child.wait()
         except OSError as error:
             outcome, diagnostic = "runtime_error", str(error)
         process_elapsed = perf_counter_ns() - started
@@ -283,7 +288,7 @@ def _execute(root, directory, attempt, timeout_ns, locks):
     _write_json(directory / "process.json", {
         "exit_code": exit_code if exit_code is None or exit_code >= 0 else None,
         "signal": -exit_code if exit_code is not None and exit_code < 0 else None,
-        "process_elapsed_ns": process_elapsed, "capture_started_ns": capture_started,
+        "process_elapsed_ns": process_elapsed, "capture_write_ns": perf_counter_ns() - capture_started,
         "observed": observed, "outcome": outcome, "diagnostic": diagnostic,
     })
 
@@ -347,11 +352,15 @@ def _finish(batch, manifest, trial, entry, attempt, graph, *, recovered=False):
         "exit_code": None, "signal": None, "process_elapsed_ns": None, "observed": {},
     }
     outcome, diagnostic = process["outcome"], process["diagnostic"]
+    publication_ns = 0
+    audit_started = perf_counter_ns()
     for stream in ("stdout", "stderr"):
         path = directory / f"{stream}.txt"
         partial = directory / f"{stream}.partial"
         if process_path.is_file() and partial.exists():
+            write_started = perf_counter_ns()
             partial.replace(path)
+            publication_ns += perf_counter_ns() - write_started
         actual = path if path.exists() else partial
         artifact = _artifact(batch, actual) if actual.exists() else None
         attempt[f"{stream}_path"] = artifact["path"] if artifact else None
@@ -364,7 +373,9 @@ def _finish(batch, manifest, trial, entry, attempt, graph, *, recovered=False):
         try:
             if read_json(raw)["schema_version"] == "fhcp-run-record/1":
                 record_path = directory / "recovered-run.json"
+                write_started = perf_counter_ns()
                 _write_bytes(record_path, raw.read_bytes())
+                publication_ns += perf_counter_ns() - write_started
         except (UnicodeError, ValueError, KeyError, TypeError):
             pass
     if (
@@ -399,11 +410,12 @@ def _finish(batch, manifest, trial, entry, attempt, graph, *, recovered=False):
     observed = process["observed"]
     attempt.update(
         outcome=outcome, diagnostic=diagnostic, finished_at_utc=_utc(),
-        state="interrupted" if outcome == "interrupted" else "finished",
+        state="interrupted" if not process_path.is_file() else "finished",
         exit_code=process["exit_code"], signal=process["signal"],
         external_timeout=outcome == "external_timeout",
         process_elapsed_ns=process["process_elapsed_ns"],
-        capture_write_ns=None if recovered else perf_counter_ns() - process["capture_started_ns"],
+        capture_write_ns=None if recovered else process["capture_write_ns"] + publication_ns,
+        reconciliation_ns=perf_counter_ns() - audit_started - publication_ns,
         peak_rss_bytes=observed.get("peak_rss_bytes"), load_observed=observed,
     )
     attempt["missing_metadata"] = [
@@ -538,8 +550,11 @@ def resume_batch(root, batch, *, retry_ids=(), close_ids=()):
                 if attempt["attempt_id"] in closes:
                     if attempt["state"] != "interrupted":
                         raise ValueError("Only interrupted attempts can be closed explicitly.")
-                    attempt["state"] = "finished"
-                    attempt["diagnostic"] = "Interrupted attempt explicitly reconciled without terminal telemetry."
+                    process_path = batch / "attempts" / attempt["attempt_id"] / "process.json"
+                    if not process_path.is_file():
+                        raise ValueError("Closing an interruption requires terminal supervisor evidence.")
+                    graph = graphs[trial["identity"]["instance_id"]]
+                    _finish(batch, manifest, trial, entries[trial["config_id"]], attempt, graph, recovered=True)
                 trial["state"] = _trial_state(trial, manifest["phase"])
             if any(attempts[i][1]["state"] != "finished" for i in retries):
                 raise ValueError("A diagnostic retry requires a reconciled previous attempt.")

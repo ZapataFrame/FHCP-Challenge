@@ -12,7 +12,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#30 integrados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Completado al integrar la entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) |
-| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Protocolo #67 propuesto; herramientas y campaña pendientes |
+| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Protocolo #67 integrado; ejecutor #68 en revisión; campaña pendiente |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
 
 ## Investigación
@@ -206,8 +206,8 @@ El [milestone M6](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6)
 parte de la integración del #56, aceptada mediante la
 [PR #66](https://github.com/ZapataFrame/FHCP-Challenge/pull/66). Sus pruebas de humo
 no son una campaña experimental. El [protocolo](docs/decisions/benchmark-protocol.md)
-y el [catálogo versionado](experiments/configs/benchmark-v1.json) del #67 se presentan
-para revisión; no hay ajuste ejecutado ni ganadoras congeladas en esta entrega.
+y el [catálogo versionado](experiments/configs/benchmark-v1.json) del #67 están integrados mediante la PR #72. El ejecutor #68 está en revisión;
+no hay ajuste ejecutado ni ganadoras congeladas.
 
 | Tarea | Responsable | Issue | Depende para cierre de |
 | --- | --- | --- | --- |

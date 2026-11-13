@@ -3,6 +3,7 @@
 from hashlib import sha256
 from itertools import product
 import json
+from math import fsum
 from pathlib import Path
 
 from .variants import VARIANTS
@@ -110,6 +111,10 @@ def load_freeze(root, path, config, config_path):
     if set(selected) != set(VARIANTS):
         raise ValueError("Freeze must select exactly one candidate per family.")
     tuning_ids = set()
+    evidence = []
+    run_ids = set()
+    attempt_ids = set()
+    expected = {t["trial_id"]: t for t in expand_plan(config, "tuning")}
     seen_batches = set()
     for row in freeze["tuning_batches"]:
         manifest_path = checked_path(root, row["manifest_path"])
@@ -121,15 +126,88 @@ def load_freeze(root, path, config, config_path):
             or manifest["batch_id"] != row["batch_id"] or row["batch_id"] in seen_batches
             or manifest["protocol_id"] != config["protocol_id"]
             or manifest["phase"] != "tuning" or manifest["status"] != "complete"
+            or manifest["code"]["dirty"] is not False
+            or manifest["code"]["modules"] != freeze["code"]["modules"]
             or manifest["code"]["commit"] != freeze["code"]["commit"]
             or manifest["environment"]["environment_id"] != freeze["environment"]["environment_id"]
         ):
             raise ValueError("Freeze references incompatible or repeated tuning evidence.")
         seen_batches.add(row["batch_id"])
+        # Resolve every planned primary from original, hash-checked evidence.
+        # A top-level "complete" flag cannot establish a valid tuning freeze.
+        from .batch import _audit, _graph
+        if manifest["expected_trials"] != len(expected) or len(manifest["trials"]) != len(expected):
+            raise ValueError("Tuning manifest has an incomplete trial inventory.")
+        for item in manifest["inputs"] + manifest["artifacts"]:
+            artifact_path = checked_path(root, item["path"])
+            if not artifact_path.resolve().is_relative_to(manifest_path.parent):
+                raise ValueError("Tuning evidence escapes its batch.")
+            if sha256(artifact_path.read_bytes()).hexdigest() != item["sha256"]:
+                raise ValueError("Tuning evidence hash mismatch.")
+        graphs = {}
         for trial in manifest["trials"]:
-            if trial["trial_id"] in tuning_ids or trial["state"] != "finished":
-                raise ValueError("Freeze contains incomplete or duplicated tuning trials.")
+            planned = expected.get(trial["trial_id"])
+            keys = ("trial_id", "ordinal", "identity", "config_id")
+            if (planned is None or trial["trial_id"] in tuning_ids or trial["state"] != "finished"
+                or any(trial[k] != planned[k] for k in keys)):
+                raise ValueError("Freeze contains incomplete, changed or duplicated tuning trials.")
             tuning_ids.add(trial["trial_id"])
+            primaries = [a for a in trial["attempts"] if a["role"] == "primary"]
+            if len(primaries) != 1 or primaries[0]["state"] != "finished":
+                raise ValueError("Tuning trial lacks a reconciled primary.")
+            primary = primaries[0]
+            if primary["attempt_id"] in attempt_ids:
+                raise ValueError("Duplicated primary attempt.")
+            attempt_ids.add(primary["attempt_id"])
+            for item in primary["artifacts"]:
+                artifact_path = checked_path(root, item["path"])
+                if not artifact_path.resolve().is_relative_to(manifest_path.parent):
+                    raise ValueError("Primary evidence escapes its batch.")
+                if sha256(artifact_path.read_bytes()).hexdigest() != item["sha256"]:
+                    raise ValueError("Primary artifact hash mismatch.")
+            name = trial["identity"]["instance_id"]
+            graph = graphs.setdefault(name, None)
+            if graph is None:
+                graph = graphs[name] = _graph(root, trial["identity"])
+            entry = entries[trial["config_id"]]
+            record = None
+            if primary["record_path"] is not None:
+                record_path = checked_path(root, primary["record_path"])
+                if not record_path.resolve().is_relative_to(manifest_path.parent):
+                    raise ValueError("RunRecord escapes its batch.")
+                if sha256(record_path.read_bytes()).hexdigest() != primary["record_sha256"]:
+                    raise ValueError("Primary RunRecord hash mismatch.")
+                record = read_json(record_path)
+                if record["run"]["run_id"] != primary["run_id"] or primary["run_id"] in run_ids:
+                    raise ValueError("Duplicated or mismatched RunRecord identity.")
+                run_ids.add(primary["run_id"])
+                classification = _audit(record, manifest, trial, entry, graph)
+                if primary["outcome"] in {"success", "exhausted", "cooperative_timeout"} and classification != primary["outcome"]:
+                    raise ValueError("Primary outcome contradicts its RunRecord.")
+            elif primary["outcome"] in {"success", "exhausted", "cooperative_timeout"}:
+                raise ValueError("Normal tuning outcome requires a RunRecord.")
+            if not primary["artifacts"] or not any(Path(a["path"]).name == "process.json" for a in primary["artifacts"]):
+                raise ValueError("Primary requires terminal supervisor evidence.")
+            error = primary["outcome"] not in {"success", "exhausted", "cooperative_timeout"}
+            cost = 1 if error or record is None or record["result"]["best_cost"] is None else record["result"]["best_cost"] / graph.vertex_count()
+            evidence.append((entry["config_id"], primary["outcome"] == "success", error, cost))
+    scores = {}
+    for config_id, entry in entries.items():
+        observations = [row for row in evidence if row[0] == config_id]
+        if len(observations) != 10:
+            raise ValueError("Each candidate requires ten reconciled primaries.")
+        scores[config_id] = dict(successes=sum(r[1] for r in observations),
+                                 errors=sum(r[2] for r in observations),
+                                 mean_normalized_cost=fsum(r[3] for r in observations) / 10,
+                                 ordinal=int(config_id[-1]))
+    for row in freeze["selection"]:
+        candidates = [e for e in config["configurations"] if e["algorithm"] == row["algorithm"]]
+        def key(entry):
+            score = scores[entry["config_id"]]
+            return -score["successes"], score["errors"], score["mean_normalized_cost"], score["ordinal"]
+        winner = min(candidates, key=key)
+        if row["config_id"] != winner["config_id"] or row["score"] != scores[winner["config_id"]]:
+            raise ValueError("Frozen selection or scores differ from audited tuning primaries.")
     if tuning_ids != {trial["trial_id"] for trial in expand_plan(config, "tuning")}:
         raise ValueError("Freeze must account for all planned tuning trials.")
     if not freeze["artifacts"]:
