@@ -181,7 +181,12 @@ def load_freeze(root, path, config, config_path):
                 if record["run"]["run_id"] != primary["run_id"] or primary["run_id"] in run_ids:
                     raise ValueError("Duplicated or mismatched RunRecord identity.")
                 run_ids.add(primary["run_id"])
-                classification = _audit(record, manifest, trial, entry, graph)
+                try:
+                    classification = _audit(record, manifest, trial, entry, graph)
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    if primary["outcome"] != "invalid_evidence":
+                        raise
+                    classification = "invalid_evidence"
                 if primary["outcome"] in {"success", "exhausted", "cooperative_timeout"} and classification != primary["outcome"]:
                     raise ValueError("Primary outcome contradicts its RunRecord.")
             elif primary["outcome"] in {"success", "exhausted", "cooperative_timeout"}:
