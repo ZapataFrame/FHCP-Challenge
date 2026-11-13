@@ -43,20 +43,20 @@ def generate(root, manifest_path):
               'expected', 'resolved', 'pending', 'successes', 'final', 'success_percent',
               'provisional_lower_bound_percent', 'binary_sample_stdev', 'iteration_unit', 'max_peak_rss_bytes')
     with (output / 'summary.csv').open('w', newline='', encoding='utf-8') as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows({k: row[k] for k in fields} for row in summaries)
     with (output / 'attempts.csv').open('w', newline='', encoding='utf-8') as stream:
         fields = ('batch_id', 'trial_id', 'attempt_id', 'run_id', 'config_id', 'role', 'resolved',
                   'outcome', 'record_path', 'record_sha256', 'normalized_cost')
-        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows({k: row[k] for k in fields} for row in rows)
     for name, source in (('durations.csv', 'timings_seconds'), ('counters.csv', 'counters')):
         with (output / name).open('w', newline='', encoding='utf-8') as stream:
             fields = ('instance_id', 'algorithm', 'config_id', 'metric', 'unit', 'observed', 'missing',
                       'mean', 'median', 'q1', 'q3', 'sample_stdev')
-            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
             writer.writeheader()
             for summary in summaries:
                 metrics = dict(summary[source])
@@ -67,7 +67,7 @@ def generate(root, manifest_path):
                                      'metric': key, 'unit': 'seconds' if source=='timings_seconds' else 'count', **values})
     with (output / 'outcomes.csv').open('w', newline='', encoding='utf-8') as stream:
         fields = ('instance_id', 'algorithm', 'config_id', 'outcome', 'count')
-        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for summary in summaries:
             for outcome in sorted(OUTCOMES):
@@ -78,7 +78,10 @@ def generate(root, manifest_path):
     inputs = [{'path': manifest_path.relative_to(root).as_posix(), 'sha256': file_hash(manifest_path)}]
     inputs += [dict(item) for item in manifest['inputs'] + manifest['artifacts']]
     metadata = dict(schema_version='fhcp-benchmark-analysis/1', created_at_utc=datetime.now(UTC).isoformat(),
-                    batch_id=manifest['batch_id'], phase=manifest['phase'], analysis_code=code,
+                    batch_id=manifest['batch_id'], phase=manifest['phase'], protocol_id=config['protocol_id'],
+                    configuration=dict(attempt_policy='first_started_primary', quartiles='linear_n_minus_1',
+                                       variability='sample_n_minus_1', duration_unit='seconds', missing='null'),
+                    analysis_code=code,
                     analysis_modules={str(p.relative_to(root)): file_hash(p) for p in
                                       (root/'src/evaluation/benchmark.py', root/'src/cli/benchmark_analysis.py')},
                     analysis_environment=environment, inputs=inputs, missing_metadata=missing,
@@ -123,6 +126,8 @@ def _plots(output, manifest, rows, summaries, config):
         fig.suptitle(f"{manifest['phase']} · {instance} · n={dimensions[instance]} · estructura: {structures[instance]}\n"
                      f"Evaluaciones ≤ {budget['max_evaluations']} · plazo solver={None if budget['max_elapsed_ns'] is None else budget['max_elapsed_ns']/1e9} s")
         fig.savefig(output / f'{instance}.svg', metadata={'Date': None})
+        svg = output / f'{instance}.svg'
+        svg.write_text('\n'.join(line.rstrip() for line in svg.read_text(encoding='utf-8').splitlines()) + '\n', encoding='utf-8')
         fig.savefig(output / f'{instance}.png', dpi=120)
         plt.close(fig)
 
