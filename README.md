@@ -594,6 +594,10 @@ seguir cada cifra hasta su intento. Hay figuras SVG y PNG por instancia; escala
 permanece separada. La [decisión de análisis](docs/decisions/benchmark-analysis.md)
 describe esquemas, dependencias, fórmulas y limitaciones.
 
+El [análisis del humo conservado](experiments/results/972e2ae0-f2f3-4375-91b7-ef10e9641b10/analyses/7a930c82-fbdc-493d-b8b1-a2b1e912ac35/analysis.json)
+identifica el commit `8d3b2d1`, 12 primarios auditados y cero éxitos en el humo.
+Sus tablas y figuras se regeneran desde los crudos con el comando anterior.
+
 El análisis rechaza inventarios incompatibles o duplicados. Detecta faltantes y
 corrupción, audita candidatos y conserva fallos en N. En lotes incompletos informa
 cobertura y cotas provisionales. Los tiempos desconocidos son ausencias; los
