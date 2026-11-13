@@ -524,6 +524,7 @@ def resume_batch(root, batch, *, retry_ids=(), close_ids=()):
             raise ValueError("Unknown attempt UUID.")
         manifest["status"] = "running"
         _record_manifest(batch, manifest)
+        failed = True
         try:
             for trial, attempt in attempts.values():
                 if str(UUID(attempt["attempt_id"])) != attempt["attempt_id"]:
@@ -567,17 +568,24 @@ def resume_batch(root, batch, *, retry_ids=(), close_ids=()):
                     attempt = _new_attempt(root, batch, manifest, trial, entry, role, previous,
                                            locks, graph, execution["environment_variables"])
                     _conflicts(manifest)
-                    if _commit(root) != manifest["code"]["commit"]:
+                    try:
+                        unchanged = _commit(root) == manifest["code"]["commit"]
+                    except ValueError:
+                        unchanged = False
+                    if not unchanged:
                         manifest["deviations"].append({"code": "checkout_changed", "at_utc": _utc()})
                         raise ValueError("Checkout changed during an attempt.")
                     if attempt["state"] == "interrupted":
                         return manifest
+            failed = False
             return manifest
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
             manifest["deviations"].append({"code": "batch_error", "diagnostic": str(error), "at_utc": _utc()})
             raise
         finally:
-            clean = not any(item["code"] in {"checkout_changed", "batch_error"} for item in manifest["deviations"])
+            clean = not failed and not any(
+                item["code"] == "checkout_changed" for item in manifest["deviations"]
+            )
             manifest["status"] = "complete" if clean and all(
                 t["state"] == "finished" for t in manifest["trials"]
             ) else "incomplete"

@@ -151,6 +151,30 @@ def test_interrupted_reservation_and_diagnostic_retry_keep_original(checkout, mo
     assert trial["trial_id"] == final["trials"][0]["trial_id"]
 
 
+def test_resume_recovers_completed_process_after_write_failure(checkout, monkeypatch):
+    path = _start(checkout)
+    monkeypatch.setattr(batch, "_has_required_memory", lambda *args: True)
+    with monkeypatch.context() as context:
+        def fail_once(*args, **kwargs):
+            raise OSError("temporary artifact write failure")
+
+        context.setattr(batch, "_finish", fail_once)
+        with pytest.raises(OSError, match="temporary artifact write failure"):
+            batch.resume_batch(checkout, path)
+    interrupted = read_json(path / "manifest.json")
+    first = interrupted["trials"][0]["attempts"][0]
+    assert interrupted["status"] == "incomplete" and first["state"] == "started"
+    assert interrupted["deviations"][-1]["code"] == "batch_error"
+
+    manifest = batch.resume_batch(checkout, path)
+    assert manifest["status"] == "complete"
+    recovered, = manifest["trials"][0]["attempts"]
+    assert recovered["attempt_id"] == first["attempt_id"]
+    assert recovered["outcome"] == "exhausted" and recovered["record_sha256"]
+    assert any(item["code"] == "batch_error" for item in manifest["deviations"])
+    _assert_history(path, manifest)
+
+
 def test_external_timeout_preserves_partial_output(tmp_path, monkeypatch):
     import fcntl
 
