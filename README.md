@@ -925,26 +925,26 @@ documenta el alcance exploratorio y la interpretación de las tablas.
 
 ## Evaluación experimental FHCP
 
-El [plan compartido 15×30](experiments/configs/distributed-fhcp-15x30.json) define una cola de
+El [plan compartido 10×60](experiments/configs/distributed-fhcp-10x60.json) define una cola de
 1001 grafos candidatos, incluidas las instancias medidas anteriormente, con los seis
-algoritmos actuales y 15 semillas (1001–1015). Cada intento dispone de **30 s de
+algoritmos actuales y 10 semillas (1001–1010). Cada intento dispone de **60 s de
 solver, sin límite de evaluaciones**, o hasta un éxito certificado. El cupo
-externo es 90 s por proceso, incluidos arranque y carga. La campaña anterior y
+externo es 120 s por proceso, incluidos arranque y carga. La campaña anterior y
 sus resultados se conservan separados. El
 [protocolo](docs/decisions/distributed-campaigns.md) define recuperación,
 certificación y límites de comparación entre equipos.
 
 | Integrante | Grafos | Intentos | Techo de búsqueda, sin sobrecarga |
 |---|---:|---:|---:|
-| [@Arturo2430](docs/experiments/distributed-campaign-issues/Arturo2430.md) | 220 | 19,800 | 165 h |
-| [@ZapataFrame](docs/experiments/distributed-campaign-issues/ZapataFrame.md) | 196 | 17,640 | 147 h |
-| [@cesar-upv](docs/experiments/distributed-campaign-issues/cesar-upv.md) | 195 | 17,550 | 146.25 h |
-| [@KirbyStone69](docs/experiments/distributed-campaign-issues/KirbyStone69.md) | 195 | 17,550 | 146.25 h |
-| [@ELIASDEJESUSZUNIGADELEON](docs/experiments/distributed-campaign-issues/ELIASDEJESUSZUNIGADELEON.md) | 195 | 17,550 | 146.25 h |
+| [@Arturo2430](docs/experiments/distributed-campaign-issues/Arturo2430.md) | 220 | 13,200 | 220 h |
+| [@ZapataFrame](docs/experiments/distributed-campaign-issues/ZapataFrame.md) | 196 | 11,760 | 196 h |
+| [@cesar-upv](docs/experiments/distributed-campaign-issues/cesar-upv.md) | 195 | 11,700 | 195 h |
+| [@KirbyStone69](docs/experiments/distributed-campaign-issues/KirbyStone69.md) | 195 | 11,700 | 195 h |
+| [@ELIASDEJESUSZUNIGADELEON](docs/experiments/distributed-campaign-issues/ELIASDEJESUSZUNIGADELEON.md) | 195 | 11,700 | 195 h |
 
 Estos techos son presupuestos, no tiempos medidos ni estimaciones garantizadas.
 Cada integrante ejecuta todos los algoritmos de sus grafos en un mismo equipo.
-El conjunto suma 90,090 intentos y 750.75 horas máximas de búsqueda, más
+El conjunto suma 60,060 intentos y 1001 horas máximas de búsqueda, más
 sobrecarga, solo si se recorre toda la cola. El objetivo compartido es **60
 grafos distintos con ciclo certificado**, resueltos por cualquiera de los seis
 algoritmos. Se trabaja por sesiones y se combinan resultados para revisar el
@@ -952,10 +952,10 @@ objetivo; el coordinador no sincroniza automáticamente una parada entre equipos
 No es necesario agotar la cola si se alcanza el objetivo. Se completan los seis
 algoritmos de cada grafo iniciado, aunque uno ya haya encontrado ciclo.
 
-Evaluar 60 grafos consume hasta 45 h de búsqueda acumulada (unas 9 h por equipo
+Evaluar 60 grafos consume hasta 60 h de búsqueda acumulada (unas 12 h por equipo
 con reparto igual), más sobrecarga. Conseguir 60 resueltos puede exigir probar
-más de 60. Cada algoritmo tiene un intento por semilla: 15 intentos, cada uno
-con hasta 30 s y sin límite de evaluaciones. Los pendientes no son fallos.
+más de 60. Cada algoritmo tiene un intento por semilla: 10 intentos, cada uno
+con hasta 60 s y sin límite de evaluaciones. Los pendientes no son fallos.
 
 ### Preparación y revisión de cada equipo
 
@@ -965,27 +965,24 @@ No regenerar el plan por integrante. La preparación corresponde al
 [issue #81](https://github.com/ZapataFrame/FHCP-Challenge/issues/81) y la
 [PR #82](https://github.com/ZapataFrame/FHCP-Challenge/pull/82), sobre los
 algoritmos ya integrados de la [PR #80](https://github.com/ZapataFrame/FHCP-Challenge/pull/80).
-La revisión congelada para estas evaluaciones es
-`2ee91991f111ca60ef7597f5cd3d957ac936d8b3`; los issues incluyen una instalación
-nueva sobre ese commit para conservar fuentes y plan aunque `main` avance.
-El ejecutador pasó sus pruebas en Ubuntu 24.04 y Windows Server 2025:
-1,466 pruebas por plataforma en [CI](https://github.com/ZapataFrame/FHCP-Challenge/actions/runs/43566640381),
-incluidas 45 del ejecutador con CLI real, pausa/reanudación, combinación y ZIP
-sobre grafos sintéticos. Cada responsable debe comprobar también su propio
-equipo antes de la evaluación; estas pruebas no son resultados FHCP.
+El plan compartido **10×60** se ejecuta con la revisión publicada indicada
+en los [issues por integrante](docs/experiments/distributed-campaign-issues/README.md).
+Usar ese commit y el mismo archivo de plan durante toda la evaluación.
+El seguimiento del ejecutador es el [issue #88](https://github.com/ZapataFrame/FHCP-Challenge/issues/88).
+Cada responsable comprueba su instalación con `check` antes de medir FHCP.
 
 Desde la raíz, reemplazar `Arturo2430` por el login del responsable. Linux:
 
 ```bash
-.venv/bin/python -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430
-systemd-inhibit --what=sleep:idle --mode=block --why="Evaluación experimental FHCP" .venv/bin/python -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430 --max-session-minutes 60
+.venv/bin/python -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-10x60.json --member Arturo2430
+systemd-inhibit --what=sleep:idle --mode=block --why="Evaluación experimental FHCP" .venv/bin/python -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-10x60.json --member Arturo2430 --max-session-minutes 60
 ```
 
 PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430
-.\.venv\Scripts\python.exe -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430 --max-session-minutes 60
+.\.venv\Scripts\python.exe -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-10x60.json --member Arturo2430
+.\.venv\Scripts\python.exe -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-10x60.json --member Arturo2430 --max-session-minutes 60
 ```
 
 `check` comprueba fuentes, runtime, catálogo y hashes asignados; muestra recursos
@@ -1024,7 +1021,7 @@ directorio del lote. ZIP64 admite archivos grandes. Tras extraer los ZIP en
 directorios separados, reunirlos con el plan original:
 
 ```bash
-.venv/bin/python -m src.cli.distributed_campaign combine --plan experiments/configs/distributed-fhcp-15x30.json --inputs RUTA_LOTE_1 RUTA_LOTE_2 --output experiments/results/distributed-combined-1
+.venv/bin/python -m src.cli.distributed_campaign combine --plan experiments/configs/distributed-fhcp-10x60.json --inputs RUTA_LOTE_1 RUTA_LOTE_2 --output experiments/results/distributed-combined-1
 ```
 
 La combinación recalcula candidatos, comprueba hashes/snapshots y rechaza

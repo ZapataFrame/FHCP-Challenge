@@ -89,16 +89,34 @@ def test_invalid_or_excess_members_rejected(setup, members):
         make_plan(members, root, expected_count=1)
 
 
-def test_approved_budget_is_time_only_and_15_seeds(setup):
+def test_approved_budget_is_time_only_and_10_seeds(setup):
     root, _, _ = setup
     plan = make_plan(['Arturo2430'], root, expected_count=1)
-    assert plan['budget'] == {'max_elapsed_ns': 30_000_000_000, 'max_evaluations': None, 'max_iterations': None}
-    assert plan['seeds'] == list(range(1001, 1016))
-    assert len(list(attempt_keys(plan, 'Arturo2430'))) == 90
+    assert plan['budget'] == {'max_elapsed_ns': 60_000_000_000, 'max_evaluations': None, 'max_iterations': None}
+    assert plan['seeds'] == list(range(1001, 1011))
+    assert len(list(attempt_keys(plan, 'Arturo2430'))) == 60
+    assert plan['process_timeout_seconds'] == 120
     assert plan['goal_distinct_solved_graphs'] == 60
     command = campaign.child_command(plan, ('graph1', 'abc', 1001), root)
+    assert command[command.index('--max-elapsed-ns') + 1] == '60000000000'
     assert '--max-evaluations' not in command
     assert '--catalog' in command and '--cost-mode' in command
+
+
+def test_current_shared_plan_preserves_graphs_and_solver_parameters():
+    original = read_json(ROOT / 'experiments/configs/distributed-fhcp-15x30.json')
+    current = read_json(ROOT / 'experiments/configs/distributed-fhcp-10x60.json')
+    check_installation(current)
+    assert current['campaign_id'] != original['campaign_id']
+    assert current['plan_sha256'] != original['plan_sha256']
+    assert current['assignments'] == original['assignments']
+    assert current['instances'] == original['instances']
+    assert current['solvers'] == original['solvers']
+    assert current['seeds'] == list(range(1001, 1011))
+    assert current['budget'] == {'max_elapsed_ns': 60_000_000_000,
+                                 'max_evaluations': None, 'max_iterations': None}
+    assert current['process_timeout_seconds'] == 120
+    assert sum(len(list(attempt_keys(current, m))) for m in current['assignments']) == 60_060
 
 
 @pytest.mark.parametrize('mutation', ['hash', 'overlap', 'missing', 'seeds', 'budget', 'families', 'params'])
@@ -220,6 +238,22 @@ def test_duplicate_member_outputs_rejected(setup, monkeypatch):
         campaign.combine(plan, [output, duplicate], output.parent / 'combined', root)
 
 
+def test_changed_seed_count_or_budget_cannot_resume_or_combine(setup, monkeypatch):
+    root, original, output = setup
+    monkeypatch.setattr(campaign, 'execute_attempt', failed_attempt)
+    campaign.run_campaign(original, 'Arturo2430', output, root=root, max_attempts=1)
+    current = deepcopy(original)
+    current['seeds'] = list(range(1001, 1011))
+    current['budget']['max_elapsed_ns'] = 60_000_000_000
+    current['process_timeout_seconds'] = 120
+    seal(current)
+    with pytest.raises(ValueError, match='different plan'):
+        campaign.run_campaign(current, 'Arturo2430', output, root=root)
+    with pytest.raises(ValueError, match='plans differ'):
+        campaign.combine(current, [output], output.parent / 'combined', root)
+    assert len(list((output / 'attempts').iterdir())) == 1
+
+
 def test_changed_machine_rejected_on_resume(setup, monkeypatch):
     root, plan, output = setup
     monkeypatch.setattr(campaign, 'execute_attempt', failed_attempt)
@@ -310,10 +344,25 @@ def test_issue_handoff_preserves_assignment_and_never_overwrites(setup):
     assert campaign.handoff(plan, output) == 1
     text = (output / 'Arturo2430.md').read_text()
     assert plan['plan_sha256'] in text and 'graph1' in text
-    assert '90 intentos' in text and '15 semillas (1001, 1002' in text
+    assert '60 intentos' in text and '10 semillas (1001, 1002' in text
+    assert '60 s de solver' in text and '120 s externos' in text
+    assert 'Techo de búsqueda: 1.00 h' in text
     assert '.venv\\Scripts\\python.exe' in text
     with pytest.raises(FileExistsError):
         campaign.handoff(plan, output)
+
+
+def test_issue_handoff_uses_the_supplied_budget_instead_of_the_default(setup):
+    _, plan, output = setup
+    plan['budget']['max_elapsed_ns'] = 30_000_000_000
+    plan['process_timeout_seconds'] = 90
+    plan['seeds'] = list(range(1001, 1016))
+    seal(plan)
+    campaign.handoff(plan, output)
+    text = (output / 'Arturo2430.md').read_text()
+    assert '90 intentos' in text and '15 semillas' in text
+    assert '30 s de solver' in text and '90 s externos' in text
+    assert 'Techo de búsqueda: 0.75 h' in text
 
 
 def test_case_insensitive_duplicate_members_rejected(setup):

@@ -305,6 +305,7 @@ def handoff(plan, output):
     validate_plan(plan)
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
+    seconds = plan['budget']['max_elapsed_ns'] / 1e9
     for member, instances in plan['assignments'].items():
         count = len(instances) * len(plan['solvers']) * len(plan['seeds'])
         text = f'''## Overview
@@ -316,7 +317,7 @@ Ejecutar por sesiones la cola de @{member} hasta que el equipo alcance el objeti
 - **Depende para cierre de:** publicación y verificación del ejecutador y del plan compartido.
 - **Plan:** `{plan['campaign_id']}`; SHA-256 `{plan['plan_sha256']}`.
 - **Cobertura:** {len(instances)} grafos candidatos, seis familias, {len(plan['seeds'])} semilla{'s' if len(plan['seeds']) != 1 else ''} ({', '.join(map(str, plan['seeds']))}); {count} intentos si se agota la cola.
-- **Presupuesto:** 30 s de solver por intento, sin límite de evaluaciones; 90 s externos incluyendo arranque/carga. Techo de búsqueda: {count * 30 / 3600:.2f} h, más preparación/guardado; no es una predicción medida.
+- **Presupuesto:** {seconds:g} s de solver por intento, sin límite de evaluaciones; {plan['process_timeout_seconds']:g} s externos incluyendo arranque/carga. Techo de búsqueda: {count * seconds / 3600:.2f} h, más preparación/guardado; no es una predicción medida.
 - **Entregable:** ZIP original con plan, perfil de máquina, snapshot, RunRecords, rutas, stderr, auditorías, sesiones y tablas; checksum SHA-256 del ZIP.
 
 ### Grafos asignados
@@ -398,9 +399,10 @@ def main(argv=None):
             with args.output.open('xb') as stream:
                 stream.write(canonical(plan) + b'\n')
             print(f'PLAN: {args.output}; identidad={plan["plan_sha256"]}')
+            seconds = plan['budget']['max_elapsed_ns'] / 1e9
             for member, instances in plan['assignments'].items():
                 count = len(instances) * len(plan['solvers']) * len(plan['seeds'])
-                print(f'{member}: {len(instances)} grafos, {count} intentos; techo de búsqueda={count * 30 / 3600:.2f} h')
+                print(f'{member}: {len(instances)} grafos, {count} intentos; techo de búsqueda={count * seconds / 3600:.2f} h')
             return 0
         if args.action == 'pack':
             print(package(args.input, args.output))
