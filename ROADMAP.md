@@ -296,3 +296,31 @@ identifica el lote local, las verificaciones y sus limitaciones. Los crudos nuev
 siguen locales, separados de los respaldos originales; el
 [protocolo exploratorio](docs/decisions/search-exploration-40min.md) conserva el plan.
 Esta evidencia no aísla el efecto de cada cambio ni sustituye la comparación M6.
+
+## Evaluación experimental FHCP
+
+Se prepara mediante la [PR #82](https://github.com/ZapataFrame/FHCP-Challenge/pull/82)
+un [ejecutador reanudable](docs/decisions/distributed-campaigns.md)
+para los 1001 grafos, sin nuevos cambios en algoritmos y sin iniciar la evaluación.
+El [plan 15×30](experiments/configs/distributed-fhcp-15x30.json) incluye todos los
+grafos de la ejecución anterior, seis familias, 15 semillas (1001–1015) y 30 s de solver
+por intento, sin límite de evaluaciones. Sus 90,090 intentos se reparten entre
+las cinco cuentas del equipo (220 para Arturo, 196 para Zapata y 195 para cada integrante restante); el techo agregado
+de búsqueda es 750.75 h, sin sobrecarga. Estos conteos corresponden a la cola completa de candidatos; se trabajará por
+sesiones hasta alcanzar 60 grafos distintos certificados, sin exigir agotar
+los 1001. Los pendientes se conservan como tales; no se sustituye ni borra M6.
+
+El catálogo completo conserva hashes y parser; la selección histórica de nueve
+grafos permanece intacta. Se implementan recuperación sin repetir primarios,
+auditoría, agregación sin duplicados y ZIP con SHA-256. Los
+[issues por integrante y destinos de Drive](docs/experiments/distributed-campaign-issues/README.md)
+incluyen listas de grafos, instalación y comandos para sesiones de 60 minutos,
+reanudación y entrega final del ZIP, checksum y tablas. La carpeta
+`FHCP-evaluation` tiene los cinco destinos y acceso de edición del equipo;
+los respaldos M6 permanecen separados en `M6-original-prueba-inicial`.
+El seguimiento de la preparación es el [issue #81](https://github.com/ZapataFrame/FHCP-Challenge/issues/81),
+con dependencia ya integrada de #79/PR #80. El ejecutador pasó sus pruebas en
+Ubuntu 24.04 y Windows Server 2025 en [CI](https://github.com/ZapataFrame/FHCP-Challenge/actions/runs/43566640381).
+La revisión congelada de las evaluaciones es `2ee91991f111ca60ef7597f5cd3d957ac936d8b3`.
+Pendientes científicos: comprobar cada equipo, ejecutar los lotes, entregar sus
+crudos y agregar/certificar los resultados; la preparación no acredita 60 grafos resueltos.
