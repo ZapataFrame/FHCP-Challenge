@@ -10,6 +10,8 @@ import numpy as np
 from src.evaluation import evaluate_cost
 from src.graphs import Graph, GraphError
 
+from .graph_guidance import greedy_route, guided_inversion, resolve_search_options
+from .local_moves import guided_move, random_swap_move, resolve_cost_options
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .permutation import initialize_route, swap_mutation
 
@@ -39,7 +41,7 @@ def resolve_sa_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     names = ("initial_temperature", "cooling_factor", "minimum_temperature", "moves_per_temperature")
     if any(not isinstance(key, str) for key in values):
         raise SAConfigurationError("invalid_parameters", None, "Parameter names must be strings.")
-    unknown = sorted(values.keys() - set(names))
+    unknown = sorted(values.keys() - (set(names) | {"initialization", "guided_move_rate", "cost_mode", "incremental_check_interval", "reheat_after"}))
     if unknown:
         raise SAConfigurationError("unknown_parameter", unknown[0], "Unknown SA parameter.")
     for name in names:
@@ -68,6 +70,13 @@ def resolve_sa_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     if type(moves) is not int or moves <= 0:
         raise SAConfigurationError("invalid_parameter", "moves_per_temperature", "Moves per temperature must be a positive Python integer.")
     effective["moves_per_temperature"] = moves
+    effective.update(resolve_search_options(values, SAConfigurationError, moves=True))
+    effective.update(resolve_cost_options(values, SAConfigurationError))
+    if "reheat_after" in values:
+        reheat = values["reheat_after"]
+        if type(reheat) is not int or reheat < 0:
+            raise SAConfigurationError("invalid_parameter", "reheat_after", "Expected an integer >= 0.")
+        effective["reheat_after"] = reheat
     return effective
 
 
@@ -89,7 +98,10 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
     moves_per_temperature = cast(int, parameters["moves_per_temperature"])
     if not run.begin_phase("initialization", 1) or not run.checkpoint():
         return run.finish()
-    current = initialize_route(graph.vertex_count(), run.rng)
+    current = (greedy_route(graph, run) if parameters.get("initialization") == "greedy"
+             else initialize_route(graph.vertex_count(), run.rng))
+    if current is None:
+        return run.finish()
     current_cost = run.evaluate(current, evaluate_cost)
     if current_cost is None:
         return run.finish()
@@ -101,16 +113,41 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
     run.complete_phase()
 
     moves_at_temperature = 0
-    while temperature > minimum and run.begin_phase("move", 1, iteration=True):
+    reheat_after = parameters.get("reheat_after", 0)
+    stagnant = 0
+    best_seen_route, best_seen_cost = current, current_cost
+    incremental = parameters.get("cost_mode") == "incremental"
+    while (temperature > minimum or reheat_after > 0) and run.begin_phase("move", 1, iteration=True):
         if not run.checkpoint():
             return run.finish()
-        neighbor = swap_mutation(current, rng=run.rng)
-        cost = run.evaluate(neighbor, evaluate_cost)
+        rate = parameters.get("guided_move_rate", 0)
+        if incremental:
+            move = (guided_move(graph, current, run) if rate > 0 and run.rng.random() < rate
+                    else random_swap_move(len(current), run))
+            if move is None:
+                return run.finish()
+            neighbor = move.apply(current)
+            cost = run.evaluate_incremental(
+                neighbor, lambda g, route: move.cost_after(g, current, current_cost),
+                check_interval=parameters["incremental_check_interval"],
+            )
+        else:
+            neighbor = (guided_inversion(graph, current, run) if rate > 0 and run.rng.random() < rate
+                        else swap_mutation(current, rng=run.rng))
+            if neighbor is None:
+                return run.finish()
+            cost = run.evaluate(neighbor, evaluate_cost)
         if cost is None:
             return run.finish()
         run.record_item()
         if cost == 0:
             return run.certify_best()
+        if reheat_after > 0:
+            if cost < best_seen_cost:
+                best_seen_route, best_seen_cost = neighbor, cost
+                stagnant = 0
+            else:
+                stagnant += 1
         # Only time can interrupt an already admitted acceptance decision;
         # exhausting the final evaluation reservation must still allow it.
         if run.time_expired():
@@ -131,6 +168,14 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
             run.count("cooling_steps")
             if stalled:
                 run.count("cooling_stalls")
+        if reheat_after > 0 and (stagnant >= reheat_after or temperature <= minimum or stalled):
+            # Return to the independently checked historical best, then reheat.
+            current, current_cost = best_seen_route, best_seen_cost
+            temperature = float(parameters["initial_temperature"])
+            stagnant = moves_at_temperature = 0
+            stalled = False
+            run.count("reheats")
+            run.record_restart()
         run.complete_phase()
         if stalled:
             break

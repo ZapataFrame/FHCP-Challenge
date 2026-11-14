@@ -10,6 +10,7 @@ import numpy as np
 from src.evaluation import evaluate_cost
 from src.graphs import Graph
 
+from .graph_guidance import greedy_keys, resolve_search_options
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .real_keys import KeyDecodingError, decode_real_keys
 
@@ -35,7 +36,7 @@ def resolve_de_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     names = ("population_size", "differential_weight", "crossover_rate")
     if any(not isinstance(key, str) for key in values):
         raise DEConfigurationError("invalid_parameters", None, "Parameter names must be strings.")
-    unknown = sorted(values.keys() - set(names))
+    unknown = sorted(values.keys() - (set(names) | {"initialization"}))
     if unknown:
         raise DEConfigurationError("unknown_parameter", unknown[0], "Unknown DE parameter.")
     for name in names:
@@ -60,6 +61,7 @@ def resolve_de_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
         raise DEConfigurationError("invalid_parameter", "differential_weight", "Differential weight must be positive.")
     if not 0 <= effective["crossover_rate"] <= 1:
         raise DEConfigurationError("invalid_parameter", "crossover_rate", "Crossover rate must be in [0, 1].")
+    effective.update(resolve_search_options(values, DEConfigurationError, moves=False))
     return effective
 
 
@@ -90,7 +92,10 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
     for _ in range(size):
         if not run.checkpoint():
             return run.finish()
-        keys = run.rng.random(n)
+        keys = (greedy_keys(graph, run) if parameters.get("initialization") == "greedy"
+                    else run.rng.random(n))
+        if keys is None:
+            return run.finish()
         if not run.checkpoint():
             return run.finish()
         route = decode_real_keys(n, keys)

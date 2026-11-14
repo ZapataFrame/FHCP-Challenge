@@ -7,7 +7,7 @@ from typing import Literal
 
 import numpy as np
 
-from src.evaluation import validate_cycle
+from src.evaluation import evaluate_cost, validate_cycle
 from src.graphs import Graph, check_route_legality
 
 Route = Sequence[object] | np.ndarray
@@ -239,6 +239,24 @@ class SolverRun:
 
     def evaluate(self, route: Route, cost_function: CostFunction) -> int | None:
         """Reserve and evaluate a legal full route. None means the run stopped."""
+        return self._evaluate(route, cost_function)
+
+    def evaluate_incremental(
+        self, route: Route, cost_function: CostFunction, *, check_interval: int = 1000,
+    ) -> int | None:
+        """Reserve one delta evaluation, checking new bests and periodic candidates.
+
+        Full verification belongs to this same admitted evaluation; it does not
+        consume another reservation. Zero-cost candidates still need certification.
+        """
+        if type(check_interval) is not int or check_interval < 1:
+            raise ValueError("Incremental check interval must be a positive integer.")
+        return self._evaluate(route, cost_function, incremental=True, check_interval=check_interval)
+
+    def _evaluate(
+        self, route: Route, cost_function: CostFunction, *, incremental: bool = False,
+        check_interval: int = 1000,
+    ) -> int | None:
         if not self.checkpoint():
             return None
         self._active_phase()
@@ -269,9 +287,26 @@ class SolverRun:
         if type(cost) is not int or not 0 <= cost <= self._graph.vertex_count():
             self.fail("runtime_error", "invalid_cost", "Expected an integer cost in [0, n].")
             return None
-        completed = self._counters.evaluations_completed + 1
+        if incremental and (
+            self._best_cost is None or cost < self._best_cost
+            or (self._counters.incremental_evaluations + 1) % check_interval == 0
+        ):
+            self.count("incremental_full_checks")
+            try:
+                verified = evaluate_cost(self._graph, snapshot)
+            except Exception as exc:
+                self._fail_callback(exc, "Full verification of incremental cost failed.")
+                return None
+            if verified != cost:
+                self.fail("fitness_validation_mismatch", "incremental_cost_mismatch",
+                          "Incremental cost differs from full recomputation.",
+                          incremental_cost=cost, full_cost=verified)
+                return None
         self._counters = replace(
-            self._counters, evaluations_completed=completed, full_evaluations=completed,
+            self._counters,
+            evaluations_completed=self._counters.evaluations_completed + 1,
+            full_evaluations=self._counters.full_evaluations + int(not incremental),
+            incremental_evaluations=self._counters.incremental_evaluations + int(incremental),
         )
         if self._best_cost is None or cost < self._best_cost:
             self._best_route = snapshot

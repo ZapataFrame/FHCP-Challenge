@@ -13,11 +13,11 @@ from src.algorithms.execution import Budget, Counters, SolverError, SolverResult
 from src.graphs import GraphError, ReaderError, load_fhcp_graph
 
 from .run_record import build_record, save_record
-from .variants import CONFIGURATION_ERRORS, INTEGER_OPTIONS, VARIANTS
+from .variants import CONFIGURATION_ERRORS, INTEGER_OPTIONS, STRING_OPTIONS, VARIANTS, effective_variant
 
 
 _ROOT = Path(__file__).resolve().parents[2]
-_SOLVER_OPTIONS = tuple(dict.fromkeys(name for spec in VARIANTS.values() for name in spec.options))
+_SOLVER_OPTIONS = tuple(dict.fromkeys(name for spec in VARIANTS.values() for name in spec.options + spec.optional_options))
 
 
 class CLIConfigurationError(ValueError):
@@ -37,9 +37,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--algorithm", choices=VARIANTS, default="ga", help="solver family (default: ga)")
     parser.add_argument("--variant", help="optional exact variant identifier for the selected family")
     for name in _SOLVER_OPTIONS:
-        families = ", ".join(key for key, spec in VARIANTS.items() if name in spec.options)
+        families = ", ".join(key for key, spec in VARIANTS.items() if name in spec.options + spec.optional_options)
         parser.add_argument(
-            "--" + name.replace("_", "-"), type=int if name in INTEGER_OPTIONS else float,
+            "--" + name.replace("_", "-"), type=str if name in STRING_OPTIONS else (int if name in INTEGER_OPTIONS else float),
+            choices=STRING_OPTIONS.get(name),
             help=f"solver parameter for {families}",
         )
     budget = parser.add_argument_group("budget", "Supply at least one positive limit.")
@@ -95,14 +96,19 @@ def _run(args: argparse.Namespace) -> dict:
     }
     parameters = graph = result = None
     try:
-        if args.variant is not None and args.variant != spec.name:
-            raise CLIConfigurationError("invalid_variant", "variant", f"Expected variant {spec.name}.")
-        incompatible = sorted(requested.keys() - set(spec.options))
+        guided_name = spec.name.removesuffix("_v1") + "_graph_guided_v2"
+        enhanced_name = spec.name.removesuffix("_v1") + "_enhanced_v3"
+        if args.variant is not None and args.variant not in (spec.name, guided_name, enhanced_name):
+            raise CLIConfigurationError("invalid_variant", "variant", f"Expected variant {spec.name}, {guided_name} or {enhanced_name}.")
+        incompatible = sorted(requested.keys() - set(spec.options + spec.optional_options))
         if incompatible:
             raise CLIConfigurationError(
                 "incompatible_parameter", incompatible[0], "Parameter does not apply to the selected algorithm.",
             )
         parameters = spec.resolve(requested)
+        spec = effective_variant(spec, parameters)
+        if args.variant is not None and args.variant != spec.name:
+            raise CLIConfigurationError("invalid_variant", "variant", f"Expected variant {spec.name}.")
         _check_limits(args.seed, budget)
         graph = load_fhcp_graph(args.instance, root=_ROOT)
     except (CLIConfigurationError, *CONFIGURATION_ERRORS) as error:
