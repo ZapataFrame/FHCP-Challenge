@@ -41,7 +41,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - name: Install pinned dependencies
-        run: python -m pip --isolated install --only-binary=:all: -r requirements-dev.txt
+        run: >-
+          python -m pip --isolated install --only-binary=:all: -r requirements-dev.txt
       - name: Check dependencies
         run: python -m pip check
       - name: Test graphs, solvers and CLI
