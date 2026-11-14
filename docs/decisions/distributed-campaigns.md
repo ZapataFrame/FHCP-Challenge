@@ -6,17 +6,17 @@ El responsable solicita conservar los algoritmos actuales y buscar al menos
 60 grafos distintos con ciclos certificados, por cualquier algoritmo. Se define
 una cola de 1001 candidatos, incluidos los grafos medidos en la campaña de siete
 horas, repartida entre integrantes. No es obligatorio agotar la cola. Se fija
-**15 semillas (1001–1015), un intento por semilla/grafo/algoritmo y hasta
-30 segundos de solver por intento**.
+**10 semillas (1001–1010), un intento por semilla/grafo/algoritmo y hasta
+60 segundos de solver por intento**.
 No se limita por evaluaciones. Un éxito certificado termina antes; agotamientos
 y errores se conservan sin reintentar automáticamente. El cupo externo de
-proceso es 90 s incluidos arranque/carga, para recuperar bloqueos.
+proceso es 120 s incluidos arranque/carga, para recuperar bloqueos.
 
-Agotar toda la cola sería 90,090 intentos y hasta 2,702,700 segundos de búsqueda
-(750.75 horas acumuladas), más sobrecarga. Para el reparto solicitado (220 grafos
+Agotar toda la cola sería 60,060 intentos y hasta 3,603,600 segundos de búsqueda
+(1001 horas acumuladas), más sobrecarga. Para el reparto solicitado (220 grafos
 para Arturo, 196 para Zapata y 195 para los restantes), los techos de búsqueda
-son 165 h, 147 h y 146.25 h, respectivamente, si se ejecuta cada cola entera.
-Evaluar 60 grafos suma hasta 45 h acumuladas; conseguir 60 resueltos puede requerir
+son 220 h, 196 h y 195 h, respectivamente, si se ejecuta cada cola entera.
+Evaluar 60 grafos suma hasta 60 h acumuladas; conseguir 60 resueltos puede requerir
 probar más de 60. No se presenta ese presupuesto como duración garantizada.
 
 Se trabaja por sesiones y se combinan resultados para revisar el objetivo global.
@@ -25,7 +25,7 @@ ciclo en el mismo grafo. Es un objetivo global, no por integrante. No existe una
 parada distribuida automática: los responsables coordinan el fin de las sesiones.
 Se completan los seis algoritmos de cada grafo iniciado para evitar omitir métodos
 porque otro ya resolvió. Los pendientes no son intentos fallidos. Se conservan todos los fallos de la
-búsqueda y las 15 repeticiones de cada método, no solo los 60 grafos resueltos.
+búsqueda y las 10 repeticiones de cada método, no solo los 60 grafos resueltos.
 
 No se modifica ningún operador en `src/algorithms/`. Se usan los parámetros
 resueltos de `search-enhanced-v3-presets.json`, congelados dentro del plan.
@@ -97,7 +97,7 @@ Windows pide bloqueo temporal de suspensión por inactividad y lo restaura al
 salir; Linux utiliza `systemd-inhibit` en la receta. La suspensión manual, el
 apagado, cierre de tapa y cierre de terminal requieren la recuperación anterior.
 La implementación Windows usa biblioteca estándar y no depende de `taskset`,
-`/proc` ni rutas `.venv/bin`. El ejecutador pasó sus 45 pruebas, incluida CLI real
+`/proc` ni rutas `.venv/bin`. La versión histórica 15×30 pasó sus 45 pruebas, incluida CLI real
 con grafos sintéticos, en Ubuntu 24.04 y Windows Server 2025 en
 [CI](https://github.com/ZapataFrame/FHCP-Challenge/actions/runs/43566640381).
 Esto comprueba integración y recuperación; cada integrante debe verificar su
@@ -114,7 +114,7 @@ los intentos aún no admitidos quedan pendientes. Un costo positivo no demuestra
 que el grafo carezca de ciclo.
 
 Los resúmenes JSON/CSV/Markdown muestran por grafo y algoritmo intentados,
-pendientes, éxitos sobre 15, errores, timeouts, costos mínimo/mediano disponibles
+pendientes, éxitos sobre 10, errores, timeouts, costos mínimo/mediano disponibles
 y duración media de proceso de todos los intentos con tiempo disponible.
 Esta media incluye censura y errores y no es tiempo medio hasta resolver.
 Los resúmenes se actualizan cada 25 intentos y al terminar o pausar una sesión.
@@ -140,8 +140,33 @@ la entrega en su issue. Los originales M6 quedan en `M6-original-prueba-inicial`
 
 ## Configuración vigente
 
-El responsable fija 15 semillas y 30 s por intento, sin corte por evaluaciones.
+El responsable fija 10 semillas y 60 s por intento, sin corte por evaluaciones.
 Las 10,000 evaluaciones de campañas anteriores no forman parte de este plan.
 El reparto reserva 220 grafos para Arturo y balancea el resto; el objetivo es
 60 grafos distintos certificados entre todos los algoritmos. Se prepara un nuevo
-UUID con estas condiciones y no se han iniciado intentos de esta campaña.
+UUID con estas condiciones; no se han iniciado intentos 10×60 en esta preparación.
+
+## Cambio a 10 semillas y 60 segundos
+
+El equipo observó que 30 segundos resultaban insuficientes y solicitó un minuto
+por intento. Después redujo las repeticiones de 15 a 10. El plan vigente usa
+semillas 1001–1010, hasta 60 segundos de solver y 120 segundos externos por
+proceso: conserva un margen adicional de 60 segundos para arranque/carga y
+recuperación de bloqueos. Los algoritmos y parámetros se conservan.
+
+Se genera `distributed-fhcp-10x60.json` con otro UUID, digest y snapshot de
+fuentes; se mantiene exactamente el reparto de grafos de la preparación anterior.
+`distributed-fhcp-15x30.json` se conserva intacto como referencia histórica y
+requiere su versión de fuentes anterior. No se cambia el presupuesto dentro de
+una evaluación ya iniciada ni se importan sus intentos al plan nuevo.
+Reanudar en un directorio de otro plan o combinar ambos debe rechazarse.
+
+Cada grafo representa ahora 60 intentos y hasta una hora de búsqueda, más
+sobrecarga. La cola completa suma 60,060 intentos y hasta 1001 horas de búsqueda;
+evaluar 60 grafos suma hasta 60 horas acumuladas. Estos techos no acreditan
+duración real ni que se alcancen 60 grafos resueltos. Los textos de `prepare` y
+`handoff` calculan el presupuesto a partir del plan recibido, sin asumir 30 s.
+
+Los cinco issues fijan la revisión publicada de código y el plan compartido
+10×60. Cada equipo comprueba esa instalación antes de ejecutar; editar el texto
+de una tarea no modifica el presupuesto del archivo de plan utilizado.

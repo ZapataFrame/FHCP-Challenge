@@ -1,11 +1,11 @@
 # Evaluación experimental FHCP: responsables y entregas
 
 Cada issue contiene su lista exacta de grafos, instalación desde un checkout
-nuevo, comandos Linux/PowerShell, sesiones de 60 minutos y reanudación. La
-versión congelada es `2ee91991f111ca60ef7597f5cd3d957ac936d8b3` de la
-[PR #82](https://github.com/ZapataFrame/FHCP-Challenge/pull/82), verificada en
-[CI Linux y Windows](https://github.com/ZapataFrame/FHCP-Challenge/actions/runs/43566640381).
-No actualizar código ni regenerar el plan durante las evaluaciones.
+nuevo, comandos Linux/PowerShell, sesiones de 60 minutos y reanudación.
+El protocolo es **10 semillas (1001–1010) y hasta 60 segundos por intento**.
+La versión fijada para el equipo es `19ac5eaa46fbacc5a034dae6d14befbf171928db`. El código y el plan se
+mantienen constantes durante la evaluación; cada responsable comprueba su
+instalación antes de comenzar.
 
 | Responsable | Issue | Grafos candidatos | Instrucciones conservadas | Carpeta final en Drive |
 |---|---|---:|---|---|
@@ -16,12 +16,12 @@ No actualizar código ni regenerar el plan durante las evaluaciones.
 | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) | 195 | [ELIASDEJESUSZUNIGADELEON.md](ELIASDEJESUSZUNIGADELEON.md) | [Elias](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut) |
 
 El plan compartido es
-[`distributed-fhcp-15x30.json`](../../../experiments/configs/distributed-fhcp-15x30.json),
-UUID `8dc498c9-8d26-4e4b-9149-f7abb9b6f285` y digest canónico
-`8f79c1b08d83c65c728c7b8b4160e06b74d8cf0dc3c1c200783777d313ee3501`.
+[`distributed-fhcp-10x60.json`](../../../experiments/configs/distributed-fhcp-10x60.json),
+UUID `45f464ae-50be-441b-b7ff-a261fba5028e` y digest canónico
+`348df5525871354ff25a60b22ccb8da8d6aba9884de9a3a9b4026feafc0db250`.
 Las cinco colas cubren los 1001 candidatos sin solaparse. Cada grafo iniciado
-se evalúa con seis algoritmos y 15 semillas (1001–1015), hasta 30 s por intento,
-sin límite de evaluaciones/iteraciones. Son 90 intentos por grafo y hasta 45 min
+se evalúa con seis algoritmos y 10 semillas (1001–1010), hasta 60 s por intento,
+sin límite de evaluaciones/iteraciones. Son 60 intentos por grafo y hasta 60 min
 de búsqueda, más sobrecarga.
 
 La meta es **60 grafos distintos con ciclo certificado entre todo el equipo**.

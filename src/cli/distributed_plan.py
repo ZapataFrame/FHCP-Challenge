@@ -102,9 +102,9 @@ def make_plan(members, root=ROOT, *, expected_count=1001, graph_quotas=None):
             'catalog': {'path': CATALOG, 'sha256': sha256((root / CATALOG).read_bytes()).hexdigest()},
             'instances': entries, 'assignments': partition(entries, members, graph_quotas), 'solvers': solvers,
             'requested_graph_counts': dict(graph_quotas or {}),
-            'seeds': list(range(1001, 1016)), 'budget': {'max_elapsed_ns': 30_000_000_000,
+            'seeds': list(range(1001, 1011)), 'budget': {'max_elapsed_ns': 60_000_000_000,
                                                       'max_evaluations': None, 'max_iterations': None},
-            'process_timeout_seconds': 90, 'source_sha256': source_inventory(root),
+            'process_timeout_seconds': 120, 'source_sha256': source_inventory(root),
             'runtime': runtime(), 'workers_per_machine': 1, 'native_threads': 1}
     plan['plan_sha256'] = digest(plan)
     validate_plan(plan)
