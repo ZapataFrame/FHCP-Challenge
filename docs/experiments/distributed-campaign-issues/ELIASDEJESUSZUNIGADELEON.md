@@ -4,11 +4,11 @@
 
 - **Responsable:** @ELIASDEJESUSZUNIGADELEON · Elías de Jesús Zúñiga de León
 - **Hito:** evaluación experimental posterior a M6; seguimiento separado de #71. Sin milestone nuevo.
-- **Depende para inicio de:** integración de PR #82 / #81; algoritmos de #80 ya integrados.
-- **Versión congelada:** commit `2ee91991f111ca60ef7597f5cd3d957ac936d8b3` de PR #82; contiene el ejecutador y las pruebas de ambas plataformas. Usar esta revisión aunque `main` avance después.
-- **Plan compartido:** `experiments/configs/distributed-fhcp-15x30.json`; UUID `8dc498c9-8d26-4e4b-9149-f7abb9b6f285`; SHA-256 canónico `8f79c1b08d83c65c728c7b8b4160e06b74d8cf0dc3c1c200783777d313ee3501`. No regenerarlo ni editarlo.
-- **Protocolo:** GA, SA, AS, ABC, DE y PSO; 15 semillas (1001–1015); hasta 30 s de solver por intento, sin límite de evaluaciones ni iteraciones. Termina antes si encuentra un ciclo certificado. Cupo externo: 90 s por proceso, incluidos arranque y carga.
-- **Cola asignada:** 195 grafos, 17,550 intentos si se agota. Cada grafo completo representa 90 intentos y hasta 45 min de búsqueda, más sobrecarga. Toda esta cola supone hasta 146.25 h de búsqueda; es un techo de presupuesto, no tiempo medido.
+- **Depende para inicio de:** instalación y comprobación del equipo con la revisión fijada.
+- **Versión fijada:** commit `19ac5eaa46fbacc5a034dae6d14befbf171928db`. Usar esta revisión de código y el plan compartido durante toda la evaluación.
+- **Plan compartido:** `experiments/configs/distributed-fhcp-10x60.json`; UUID `45f464ae-50be-441b-b7ff-a261fba5028e`; SHA-256 canónico `348df5525871354ff25a60b22ccb8da8d6aba9884de9a3a9b4026feafc0db250`. No regenerarlo ni editarlo.
+- **Protocolo:** GA, SA, AS, ABC, DE y PSO; 10 semillas (1001–1010); hasta 60 s de solver por intento, sin límite de evaluaciones ni iteraciones. Termina antes si encuentra un ciclo certificado. Cupo externo: 120 s por proceso, incluidos arranque y carga.
+- **Cola asignada:** 195 grafos, 11,700 intentos si se agota. Cada grafo completo representa 60 intentos y hasta 60 min de búsqueda, más sobrecarga. Toda esta cola supone hasta 195 h de búsqueda; es un techo de presupuesto, no tiempo medido.
 - **Objetivo del equipo:** 60 grafos **distintos resueltos y certificados entre todos**. La cola es una reserva: no se exige recorrerla completa si se alcanza el objetivo. Resolver el mismo grafo con varias semillas o algoritmos cuenta una sola vez.
 - **Entrega final:** [FHCP-results / FHCP-evaluation / Elias](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut). Esta carpeta ya existe en el Drive institucional de Arturo y el equipo tiene permiso de edición.
 
@@ -27,7 +27,8 @@ Estos comandos Git sirven en Linux y PowerShell:
 ```text
 git clone -c core.autocrlf=false https://github.com/ZapataFrame/FHCP-Challenge.git FHCP-evaluation-ELIASDEJESUSZUNIGADELEON
 cd FHCP-evaluation-ELIASDEJESUSZUNIGADELEON
-git checkout --detach 2ee91991f111ca60ef7597f5cd3d957ac936d8b3
+git fetch origin 19ac5eaa46fbacc5a034dae6d14befbf171928db
+git checkout --detach 19ac5eaa46fbacc5a034dae6d14befbf171928db
 git rev-parse HEAD
 git status --short
 ```
@@ -42,7 +43,7 @@ python3.14 -m venv .venv
 .venv/bin/python -m pip --isolated install --only-binary=:all: -r requirements-dev.txt
 .venv/bin/python -m pip check
 .venv/bin/python -m pytest -q -W error tests/test_distributed_campaign.py
-.venv/bin/python -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-15x30.json --member ELIASDEJESUSZUNIGADELEON
+.venv/bin/python -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-10x60.json --member ELIASDEJESUSZUNIGADELEON
 ```
 
 Windows PowerShell, con el lanzador `py` seleccionando CPython 3.14.10 estándar de 64 bits:
@@ -53,7 +54,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip --isolated install --only-binary=:all: -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -m pytest -q -W error tests/test_distributed_campaign.py
-.\.venv\Scripts\python.exe -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-15x30.json --member ELIASDEJESUSZUNIGADELEON
+.\.venv\Scripts\python.exe -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-10x60.json --member ELIASDEJESUSZUNIGADELEON
 ```
 
 `check` valida versiones, fuentes, catálogo y hashes de todos tus grafos, sin lanzar solvers; si falla, conservar el error y comentarlo aquí antes de iniciar. Adjuntar su salida y las pruebas al issue, junto con CPU, RAM y sistema operativo. Las pruebas usan grafos sintéticos y no cuentan como resultados FHCP.
@@ -63,51 +64,51 @@ py -3.14 -m venv .venv
 Primera sesión de hasta 60 min, más el proceso que ya esté activo. Linux:
 
 ```bash
-systemd-inhibit --what=sleep:idle --mode=block --why="Evaluación experimental FHCP" .venv/bin/python -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-15x30.json --member ELIASDEJESUSZUNIGADELEON --max-session-minutes 60
+systemd-inhibit --what=sleep:idle --mode=block --why="Evaluación experimental FHCP" .venv/bin/python -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-10x60.json --member ELIASDEJESUSZUNIGADELEON --max-session-minutes 60
 ```
 
 Windows PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-15x30.json --member ELIASDEJESUSZUNIGADELEON --max-session-minutes 60
+.\.venv\Scripts\python.exe -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-10x60.json --member ELIASDEJESUSZUNIGADELEON --max-session-minutes 60
 ```
 
-Repetir **el mismo comando** para continuar desde los pendientes. El límite de sesión no reduce los 30 s de cada intento ni las 15 semillas. Código de salida 3 significa pausa con pendientes; código 0 significa que se recorrió toda la cola, incluso si hubo errores. No significa que todos los grafos se resolvieron.
+Repetir **el mismo comando** para continuar desde los pendientes. El límite de sesión no reduce los 60 s de cada intento ni las 10 semillas. Código de salida 3 significa pausa con pendientes; código 0 significa que se recorrió toda la cola, incluso si hubo errores. No significa que todos los grafos se resolvieron.
 
 Mantener el mismo equipo y entorno, un proceso a la vez, laptop conectada, terminal abierta y tapa abierta. Windows inhibe la suspensión por inactividad durante la ejecución; Linux usa `systemd-inhibit`. No apagar ni suspender manualmente. Si se interrumpe, reanudar sin borrar archivos ni repetir primarios. Los intentos interrumpidos quedan como incidencias; informar errores, timeouts y pausas por recursos.
 
-Tras cada sesión comentar aquí: grafos con los 90 intentos ya conciliados, grafos distintos certificados, intentos realizados/pendientes, errores y ruta de resultados. Una sesión puede pausar a mitad de grafo: completarlo en las siguientes antes de darlo por terminado. El equipo revisará el total global; al alcanzar 60 resueltos, coordinar la parada y completar las combinaciones de algoritmos/semillas del grafo iniciado. No hay parada global automática.
+Tras cada sesión comentar aquí: grafos con los 60 intentos ya conciliados, grafos distintos certificados, intentos realizados/pendientes, errores y ruta de resultados. Una sesión puede pausar a mitad de grafo: completarlo en las siguientes antes de darlo por terminado. El equipo revisará el total global; al alcanzar 60 resueltos, coordinar la parada y completar las combinaciones de algoritmos/semillas del grafo iniciado. No hay parada global automática.
 
 ### 3. Tablas, logs y entrega final en Drive
 
-Los resultados quedan en `experiments/results/distributed-8dc498c9-8d26-4e4b-9149-f7abb9b6f285-ELIASDEJESUSZUNIGADELEON/`: `terminal.log`, `plan.json`, perfil de máquina, snapshot de fuentes, historial de sesiones, `attempts/` con rutas originales/RunRecords, stderr y auditorías, y `summary.md`, `summary.csv`, `summary.json`. Las tablas se actualizan cada 25 intentos y al terminar cada sesión. Conservar éxitos, agotamientos, errores y pendientes.
+Los resultados quedan en `experiments/results/distributed-45f464ae-50be-441b-b7ff-a261fba5028e-ELIASDEJESUSZUNIGADELEON/`: `terminal.log`, `plan.json`, perfil de máquina, snapshot de fuentes, historial de sesiones, `attempts/` con rutas originales/RunRecords, stderr y auditorías, y `summary.md`, `summary.csv`, `summary.json`. Las tablas se actualizan cada 25 intentos y al terminar cada sesión. Conservar éxitos, agotamientos, errores y pendientes.
 
 Con el ejecutador detenido, crear el ZIP fuera del directorio de resultados. Linux:
 
 ```bash
-.venv/bin/python -m src.cli.distributed_campaign pack --input experiments/results/distributed-8dc498c9-8d26-4e4b-9149-f7abb9b6f285-ELIASDEJESUSZUNIGADELEON --output FHCP-evaluation-ELIASDEJESUSZUNIGADELEON-8dc498c9-8d26-4e4b-9149-f7abb9b6f285.zip
+.venv/bin/python -m src.cli.distributed_campaign pack --input experiments/results/distributed-45f464ae-50be-441b-b7ff-a261fba5028e-ELIASDEJESUSZUNIGADELEON --output FHCP-evaluation-ELIASDEJESUSZUNIGADELEON-45f464ae-50be-441b-b7ff-a261fba5028e.zip
 ```
 
 Windows PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.cli.distributed_campaign pack --input experiments/results/distributed-8dc498c9-8d26-4e4b-9149-f7abb9b6f285-ELIASDEJESUSZUNIGADELEON --output FHCP-evaluation-ELIASDEJESUSZUNIGADELEON-8dc498c9-8d26-4e4b-9149-f7abb9b6f285.zip
+.\.venv\Scripts\python.exe -m src.cli.distributed_campaign pack --input experiments/results/distributed-45f464ae-50be-441b-b7ff-a261fba5028e-ELIASDEJESUSZUNIGADELEON --output FHCP-evaluation-ELIASDEJESUSZUNIGADELEON-45f464ae-50be-441b-b7ff-a261fba5028e.zip
 ```
 
 **Subir manualmente a [tu carpeta Elias en FHCP-evaluation](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut):**
 
-1. `FHCP-evaluation-ELIASDEJESUSZUNIGADELEON-8dc498c9-8d26-4e4b-9149-f7abb9b6f285.zip`, completo, sin quitar intentos ni logs.
-2. `FHCP-evaluation-ELIASDEJESUSZUNIGADELEON-8dc498c9-8d26-4e4b-9149-f7abb9b6f285.zip.sha256`, generado junto al ZIP.
+1. `FHCP-evaluation-ELIASDEJESUSZUNIGADELEON-45f464ae-50be-441b-b7ff-a261fba5028e.zip`, completo, sin quitar intentos ni logs.
+2. `FHCP-evaluation-ELIASDEJESUSZUNIGADELEON-45f464ae-50be-441b-b7ff-a261fba5028e.zip.sha256`, generado junto al ZIP.
 3. Copias de `summary.md`, `summary.csv` y `summary.json` para consultar las tablas sin extraer el ZIP.
 
-El comando `pack` crea los archivos locales; **no los sube automáticamente a Drive**. No colocar los resultados nuevos en `M6-original-prueba-inicial` ni reemplazar los respaldos históricos. Si se comparte una entrega parcial y después otra final, añadir un sufijo diferente al ZIP (por ejemplo `-final-20261115`) para conservar ambas; `pack` rechaza sobrescrituras. Conservar también el directorio local para reanudar o auditar.
+El comando `pack` crea los archivos locales; **no los sube automáticamente a Drive**. Subirlos a la carpeta personal indicada. Si se comparte una entrega parcial y después otra final, añadir un sufijo diferente al ZIP (por ejemplo `-final-20261115`) para conservar ambas; `pack` rechaza sobrescrituras. Conservar también el directorio local para reanudar o auditar.
 
 Al entregar, comentar en este issue el enlace al ZIP final, SHA-256, grafos evaluados/resueltos/pendientes, errores y tiempo observado. Arturo verificará la recuperación e integridad y combinará las cinco entregas con el mismo plan para deduplicar los 60 grafos. No cerrar este issue solo porque acabó una sesión o se subió un archivo.
 
 ## Criteria
 
 - [ ] Registrar commit, CPU, RAM, SO, instalación, pruebas y `check` satisfactorios antes del lote.
-- [ ] Ejecutar únicamente los grafos asignados con las seis familias, 15 semillas y 30 s por intento en el mismo equipo; conservar el plan congelado.
+- [ ] Ejecutar únicamente los grafos asignados con las seis familias, 10 semillas y 60 s por intento en el mismo equipo; conservar el plan congelado.
 - [ ] Documentar sesiones, grafos completados y pendientes, errores/timeouts/interrupciones, conservando todos los primarios sin reintentos ocultos.
 - [ ] Certificar los ciclos con el validador independiente; distinguir grafos distintos resueltos de éxitos por intento y del presupuesto agotado.
 - [ ] Subir ZIP + SHA-256 y las tres tablas finales a **FHCP-evaluation / Elias**, y enlazarlos aquí.
