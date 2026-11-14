@@ -884,6 +884,20 @@ un cero continúa requiriendo validación independiente dentro del presupuesto.
 La legalidad y copia de la ruta siguen teniendo costo, y el diccionario disperso
 consume memoria además del vector: no se promete tiempo constante ni un RSS
 igual al tamaño del vector. Las opciones anteriores permanecen disponibles.
+
+Para ejecutar solo con un presupuesto de 30 segundos, usar
+`--max-elapsed-ns 30000000000` y omitir `--max-evaluations` y
+`--max-iterations`. No se añade un corte de evaluaciones implícito; un éxito
+certificado termina el intento antes. Los ejemplos anteriores son comprobaciones
+de integración con presupuestos propios.
+
+La [matriz de CI](.github/workflows/algorithms.yml) ejecuta pruebas de grafos,
+operadores, los seis solvers y CLI en Linux y Windows con Python/NumPy fijados.
+Incluye [pruebas de presupuesto solo temporal](tests/test_solver_time_only.py)
+con reloj controlado: agotamiento, certificación anticipada, candidato tardío y
+metadatos sin límites ocultos. Esa CI comprueba algoritmos y CLI; la verificación
+del coordinador de campañas y de cada equipo de ejecución corresponde a su entrega.
+
 ### Prueba exploratoria de hasta 40 minutos
 
 Con la laptop conectada, desde la raíz del repositorio:
