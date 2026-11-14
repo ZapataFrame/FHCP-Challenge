@@ -31,3 +31,4 @@ docs/latex/**/*.toc
 
 # Local exploratory runs; preserve artifacts without adding logs to Git.
 /experiments/results/search-exploration-*/
+/experiments/results/distributed-*/

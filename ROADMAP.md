@@ -296,3 +296,23 @@ identifica el lote local, las verificaciones y sus limitaciones. Los crudos nuev
 siguen locales, separados de los respaldos originales; el
 [protocolo exploratorio](docs/decisions/search-exploration-40min.md) conserva el plan.
 Esta evidencia no aísla el efecto de cada cambio ni sustituye la comparación M6.
+
+## Preparación de búsqueda repartida de 60 grafos resueltos
+
+Se presenta para revisión un [ejecutador reanudable](docs/decisions/distributed-campaigns.md)
+para los 1001 grafos, sin nuevos cambios en algoritmos y sin iniciar la campaña.
+El [plan 15×30](experiments/configs/distributed-fhcp-15x30.json) incluye todos los
+grafos de la ejecución anterior, seis familias, 15 semillas (1001–1015) y 30 s de solver
+por intento, sin límite de evaluaciones. Sus 90,090 intentos se reparten entre
+las cinco cuentas del equipo (220 para Arturo, 196 para Zapata y 195 para cada integrante restante); el techo agregado
+de búsqueda es 750.75 h, sin sobrecarga. Estos conteos corresponden a la cola completa de candidatos; se trabajará por
+sesiones hasta alcanzar 60 grafos distintos certificados, sin exigir agotar
+los 1001. Los pendientes se conservan como tales; no se sustituye ni borra M6.
+
+El catálogo completo conserva hashes y parser; la selección histórica de nueve
+grafos permanece intacta. Se implementan recuperación sin repetir primarios,
+auditoría, agregación sin duplicados y ZIP con SHA-256. Los borradores de issue
+por integrante están en `docs/experiments/distributed-campaign-issues/`.
+El seguimiento de la preparación es el [issue #81](https://github.com/ZapataFrame/FHCP-Challenge/issues/81),
+con dependencia de #79/PR #80. Pendientes: aceptar esta preparación, verificar cada plataforma
+(Windows no comprobado aún), crear los issues de campaña y ejecutar los lotes.

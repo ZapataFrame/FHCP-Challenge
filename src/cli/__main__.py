@@ -33,6 +33,7 @@ def _parser() -> argparse.ArgumentParser:
         description="Run one solver and emit an FHCP RunRecord as JSON.",
     )
     parser.add_argument("--instance", required=True, help="ID from the versioned FHCP selection")
+    parser.add_argument("--catalog", type=Path, help="explicit FHCP catalog; default keeps the original M6 selection")
     parser.add_argument("--seed", required=True, type=int, help="unsigned 64-bit integer seed")
     parser.add_argument("--algorithm", choices=VARIANTS, default="ga", help="solver family (default: ga)")
     parser.add_argument("--variant", help="optional exact variant identifier for the selected family")
@@ -110,7 +111,10 @@ def _run(args: argparse.Namespace) -> dict:
         if args.variant is not None and args.variant != spec.name:
             raise CLIConfigurationError("invalid_variant", "variant", f"Expected variant {spec.name}.")
         _check_limits(args.seed, budget)
-        graph = load_fhcp_graph(args.instance, root=_ROOT)
+        if args.catalog is None:
+            graph = load_fhcp_graph(args.instance, root=_ROOT)
+        else:
+            graph = load_fhcp_graph(args.instance, root=_ROOT, manifest=args.catalog)
     except (CLIConfigurationError, *CONFIGURATION_ERRORS) as error:
         result = _preparation_error(
             "invalid_config", error.code, str(error), "input", budget, spec.iteration_unit,
