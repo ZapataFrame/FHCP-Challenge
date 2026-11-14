@@ -1,4 +1,4 @@
-# Búsqueda de 60 grafos resueltos repartida por grafos
+# Evaluación experimental FHCP
 
 ## Elección y alcance
 
@@ -97,8 +97,11 @@ Windows pide bloqueo temporal de suspensión por inactividad y lo restaura al
 salir; Linux utiliza `systemd-inhibit` en la receta. La suspensión manual, el
 apagado, cierre de tapa y cierre de terminal requieren la recuperación anterior.
 La implementación Windows usa biblioteca estándar y no depende de `taskset`,
-`/proc` ni rutas `.venv/bin`; **la verificación real de Windows sigue pendiente**.
-La ejecución Linux y las pruebas no la sustituyen. No se acredita macOS.
+`/proc` ni rutas `.venv/bin`. El ejecutador pasó sus 45 pruebas, incluida CLI real
+con grafos sintéticos, en Ubuntu 24.04 y Windows Server 2025 en
+[CI](https://github.com/ZapataFrame/FHCP-Challenge/actions/runs/43566640381).
+Esto comprueba integración y recuperación; cada integrante debe verificar su
+instalación y recursos antes de medir FHCP. No se acredita macOS.
 
 ## Certificación, agregación y entrega
 
@@ -111,7 +114,7 @@ los intentos aún no admitidos quedan pendientes. Un costo positivo no demuestra
 que el grafo carezca de ciclo.
 
 Los resúmenes JSON/CSV/Markdown muestran por grafo y algoritmo intentados,
-pendientes, éxitos sobre 30, errores, timeouts, costos mínimo/mediano disponibles
+pendientes, éxitos sobre 15, errores, timeouts, costos mínimo/mediano disponibles
 y duración media de proceso de todos los intentos con tiempo disponible.
 Esta media incluye censura y errores y no es tiempo medio hasta resolver.
 Los resúmenes se actualizan cada 25 intentos y al terminar o pausar una sesión.
@@ -127,7 +130,13 @@ El empaquetado produce un ZIP64 comprimido y su SHA-256, fuera del directorio de
 origen, sin reemplazar un ZIP previo. Los crudos locales quedan fuera de Git.
 `handoff` genera borradores de issue por integrante, con asignación y comandos,
 sin publicar issues ni enviar mensajes. El seguimiento y la aceptación de cada
-lote se realizan por separado del cierre histórico de M6.
+lote se realizan por separado del cierre histórico de M6. Los
+[issues de esta evaluación](../experiments/distributed-campaign-issues/README.md)
+enriquecen los borradores genéricos con la revisión congelada, instalación,
+carpetas personales ya creadas en Drive y obligaciones de entrega final.
+Cada integrante sube manualmente ZIP, SHA-256 y las tres tablas de resumen a
+`FHCP-results/FHCP-evaluation/<integrante>`; conserva los crudos locales y enlaza
+la entrega en su issue. Los originales M6 quedan en `M6-original-prueba-inicial`.
 
 ## Configuración vigente
 

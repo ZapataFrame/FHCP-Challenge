@@ -923,7 +923,7 @@ Los resultados generados se excluyen de Git; no se sobrescriben ni se reanudan
 automáticamente. El [protocolo](docs/decisions/search-exploration-40min.md)
 documenta el alcance exploratorio y la interpretación de las tablas.
 
-## Búsqueda repartida de 60 grafos resueltos
+## Evaluación experimental FHCP
 
 El [plan compartido 15×30](experiments/configs/distributed-fhcp-15x30.json) define una cola de
 1001 grafos candidatos, incluidas las instancias medidas anteriormente, con los seis
@@ -961,25 +961,31 @@ con hasta 30 s y sin límite de evaluaciones. Los pendientes no son fallos.
 
 Usar la **misma revisión publicada del ejecutador**, Python/NumPy fijados en
 [entorno de desarrollo](#entorno-de-desarrollo), y el mismo archivo de plan.
-No regenerar el plan por integrante. La preparación se presenta para revisión
-en el [issue #81](https://github.com/ZapataFrame/FHCP-Challenge/issues/81) y depende
-de la [PR #80](https://github.com/ZapataFrame/FHCP-Challenge/pull/80). Antes de
-repartir ejecuciones, acordar una revisión publicada con ambos cambios.
-Los nuevos comandos están probados en Linux; **la comprobación real de Windows
-está pendiente** y debe adjuntarse al issue de cada equipo antes de su lote.
+No regenerar el plan por integrante. La preparación corresponde al
+[issue #81](https://github.com/ZapataFrame/FHCP-Challenge/issues/81) y la
+[PR #82](https://github.com/ZapataFrame/FHCP-Challenge/pull/82), sobre los
+algoritmos ya integrados de la [PR #80](https://github.com/ZapataFrame/FHCP-Challenge/pull/80).
+La revisión congelada para estas evaluaciones es
+`2ee91991f111ca60ef7597f5cd3d957ac936d8b3`; los issues incluyen una instalación
+nueva sobre ese commit para conservar fuentes y plan aunque `main` avance.
+El ejecutador pasó sus pruebas en Ubuntu 24.04 y Windows Server 2025:
+1,466 pruebas por plataforma en [CI](https://github.com/ZapataFrame/FHCP-Challenge/actions/runs/43566640381),
+incluidas 45 del ejecutador con CLI real, pausa/reanudación, combinación y ZIP
+sobre grafos sintéticos. Cada responsable debe comprobar también su propio
+equipo antes de la evaluación; estas pruebas no son resultados FHCP.
 
 Desde la raíz, reemplazar `Arturo2430` por el login del responsable. Linux:
 
 ```bash
 .venv/bin/python -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430
-systemd-inhibit --what=sleep:idle --mode=block --why="Campaña FHCP" .venv/bin/python -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430
+systemd-inhibit --what=sleep:idle --mode=block --why="Evaluación experimental FHCP" .venv/bin/python -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430 --max-session-minutes 60
 ```
 
-PowerShell (receta preparada; validación en Windows pendiente):
+PowerShell:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430
-.\.venv\Scripts\python.exe -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430
+.\.venv\Scripts\python.exe -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-15x30.json --member Arturo2430 --max-session-minutes 60
 ```
 
 `check` comprueba fuentes, runtime, catálogo y hashes asignados; muestra recursos
@@ -1026,9 +1032,16 @@ miembros repetidos o planes diferentes. Los integrantes o intentos ausentes
 siguen pendientes y los errores permanecen en el denominador. No se mezclan
 tiempos entre equipos como si fueran mediciones del mismo hardware.
 
-Los cinco borradores de issue enlazados en la tabla contienen las listas exactas
-por integrante y comandos. Están preparados
-localmente; aún no se han creado esos issues en GitHub. Para otro reparto futuro,
+Los [cinco issues de ejecución y sus carpetas de entrega](docs/experiments/distributed-campaign-issues/README.md)
+contienen las listas exactas, instalación, comandos, reanudación y criterios.
+Cada responsable debe subir **el ZIP final, su `.sha256` y las tablas
+`summary.md`, `summary.csv` y `summary.json`** a su carpeta dentro de
+[FHCP-evaluation](https://drive.google.com/drive/folders/1dUm3h-GP8go78XqCSwnCcCZWN9wtvgtb)
+y enlazar la entrega en su issue. `pack` crea archivos locales; la subida a Drive
+es manual. Los cinco destinos ya existen y tienen acceso de edición del equipo.
+Los respaldos originales permanecen en `M6-original-prueba-inicial`.
+
+Para otro reparto futuro,
 la preparación central admite `prepare --members login1,login2 --output NUEVO_PLAN.json`
 y `handoff --plan NUEVO_PLAN.json --output NUEVOS_BORRADORES`; no reemplaza planes.
 
