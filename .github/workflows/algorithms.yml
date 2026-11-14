@@ -57,3 +57,4 @@ jobs:
           tests/test_particle_swarm.py tests/test_graph_guidance.py
           tests/test_search_enhancements.py tests/test_solver_time_only.py
           tests/test_ga_cli.py tests/test_solver_cli.py tests/test_m5_integration.py
+          tests/test_distributed_campaign.py
