@@ -1,4 +1,4 @@
-# Evaluación distribuida de Eder · primera sesión
+# Evaluación distribuida de Eder · avances de ejecución
 
 **Responsable:** Eder Omar Zúñiga Zavala · @KirbyStone69.
 **Seguimiento:** [issue #86](https://github.com/ZapataFrame/FHCP-Challenge/issues/86).
@@ -46,3 +46,26 @@ SHA-256 del ZIP: `444aaa82a880d24e739370dc083661088cb51447018d743fef110d832febe2
 La evaluación continúa en el mismo equipo. Los tiempos describen esta
 máquina y la carga observada en esta sesión. La agregación del equipo
 requiere mantener la procedencia por equipo al interpretar las duraciones.
+
+## Segunda y tercera sesión
+
+| Grafo | Intentos conciliados | Ciclos certificados por intento |
+| --- | ---: | ---: |
+| `graph4` | 60/60 | 0 |
+| `graph9` | 60/60 | 0 |
+| `graph14` | 60/60 | 9 |
+| `graph20` | 6/60 | 0 |
+
+Al cierre de la tercera sesión se conciliaron **186 de 11700 intentos**.
+Quedaron **11514 pendientes**. Los nueve éxitos corresponden a ABC en
+`graph14` y cuentan como **un grafo distinto resuelto**. Las semillas
+certificadas fueron 1001, 1002, 1003, 1004, 1005, 1006, 1008, 1009, 1010.
+Los otros 177 intentos agotaron el presupuesto y no hubo errores.
+La tercera sesión duró 60 min 40.39 s de pared.
+
+El [issue #86](https://github.com/ZapataFrame/FHCP-Challenge/issues/86) indica la
+carpeta personal donde se archivaron los resúmenes de la sesión 3 y
+`FHCP-evaluation-KirbyStone69-45f464ae-50be-441b-b7ff-a261fba5028e-partial-20261115T035134Z.zip`. El SHA-256 del ZIP es `602f276f2d3ddb013c83d981848112d8c654d4055fa05096e013ef05bc451908`.
+Se verificó el checksum, se extrajo el ZIP y el comando oficial `combine`
+releyó y auditó los 186 intentos de la entrega individual. La agregación
+con los otros integrantes sigue pendiente.
