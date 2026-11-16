@@ -186,3 +186,19 @@ La reanudación continúa con `graph35`, PSO, semilla 1002. Avance parcial en `g
 | `graph35` | 11 | 0 |
 
 Se publicaron el ZIP, su checksum y las tres tablas del corte. SHA-256 `a8b4200e2a5809a532c6da60ecfb05bc9d72bf35347c8836b9a0ef9e96e2ce9f`. Verifiqué el checksum y las 2,275 entradas del ZIP. Después de extraerlo, `combine` volvió a auditar los 371 intentos y reprodujo el resumen. [ZIP acumulado](https://drive.google.com/file/d/1qycssvi59uzG_T1Fyf4VZUYlF2Uaty-x/view?usp=drivesdk) · [SHA-256](https://drive.google.com/file/d/1DhJWk0rFXezHW49Wbe91hL-y5T4lUJJb/view?usp=drivesdk) · [Carpeta Elias](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut).
+
+## Sesión 07 · 2026-11-15
+
+Se conciliaron **19 intentos nuevos** en 0 h 19 min 09.53 s. El ejecutador registró `low_memory` y guardó el historial de la sesión.
+
+Acumulado de **390/11,700 intentos**, 6 grafos completos y 1 grafo distinto certificado. Se registran 13 éxitos por intento, 377 agotamientos del solver, 0 errores, 0 timeouts externos y 0 interrupciones. El resto de la cola conserva 11,310 intentos pendientes.
+
+La reanudación continúa con `graph35`, GA, semilla 1006. Avance parcial en `graph35` 30/60.
+
+El ejecutador pausó entre intentos al detectar menos de 2 GiB de RAM disponible. Los intentos conciliados quedaron guardados.
+
+| Grafo de la sesión | Intentos acumulados | Éxitos certificados acumulados |
+| --- | ---: | ---: |
+| `graph35` | 30 | 0 |
+
+Se publicaron el ZIP, su checksum y las tres tablas del corte. SHA-256 `523407de2e23ab831da96314c23db377d6723ba47740c813820c2584aa622d81`. Verifiqué el checksum y las 2,390 entradas del ZIP. Después de extraerlo, `combine` volvió a auditar los 390 intentos y reprodujo el resumen. [ZIP acumulado](https://drive.google.com/file/d/1xpGZnRxuQIt4YZXmgh3NE0nd60-YRLEO/view?usp=drivesdk) · [SHA-256](https://drive.google.com/file/d/1A3YTLtEe8UrMez-QkrxQLjILIzSNmG8V/view?usp=drivesdk) · [Carpeta Elias](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut).
