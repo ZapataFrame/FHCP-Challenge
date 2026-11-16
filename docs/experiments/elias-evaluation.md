@@ -1,0 +1,91 @@
+# Evaluación distribuida FHCP de Elías
+
+**Responsable** Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON.
+
+**Seguimiento** [Issue #87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87).
+
+## Revisión y entorno
+
+La evaluación usa un checkout limpio fijado en
+`19ac5eaa46fbacc5a034dae6d14befbf171928db` y el plan compartido
+[`distributed-fhcp-10x60.json`](../../experiments/configs/distributed-fhcp-10x60.json).
+El UUID es `45f464ae-50be-441b-b7ff-a261fba5028e` y el SHA-256 canónico es
+`348df5525871354ff25a60b22ccb8da8d6aba9884de9a3a9b4026feafc0db250`.
+
+- AMD Ryzen 5 7535HS, 6 núcleos, 12 procesadores lógicos y 15.21 GiB de RAM.
+- Windows 11 Home x86_64, compilación 26300.
+- CPython 3.14.10 estándar con GIL, NumPy 2.5.4, pip 26.3 y pytest 9.2.0. Se
+  instalaron las ruedas binarias de `requirements-dev.txt` en un entorno nuevo.
+
+`pip check` reportó `No broken requirements found.`. El comando `check` verificó la
+instalación, el plan y los hashes de los 195 grafos asignados. Las 48 pruebas
+de `tests/test_distributed_campaign.py` pasaron con `-q -W error` y
+`PYTHONUTF8=1`. La primera corrida registró dos fallos de lectura de texto con la
+codificación local y un agotamiento del presupuesto sintético de 200 ms en GA.
+Se conservó su salida y se repitieron las pruebas antes de empezar la evaluación.
+[Registro de preparación](https://github.com/ZapataFrame/FHCP-Challenge/issues/87#issuecomment-6903156455).
+
+## Protocolo
+
+GA, SA, AS, ABC, DE y PSO usan las semillas 1001–1010. Cada intento dispone de
+hasta 60 s de solver y 120 s por proceso, incluida la carga. El ejecutador admite
+un intento a la vez y reanuda desde el primer pendiente. La cola de Elías
+consta de 11,700 intentos, 60 por cada grafo asignado. Los registros de rutas,
+errores, agotamientos e interrupciones se conservan en los originales.
+
+La certificación se realiza con el validador independiente. Los éxitos de
+varias semillas o algoritmos cuentan una sola vez para el objetivo de 60
+grafos distintos del equipo. Agotar el presupuesto deja abierta la existencia
+del ciclo. Los tiempos describen este equipo y su carga observada. La agregación
+conserva el entorno de cada integrante para interpretar las duraciones.
+
+El [procedimiento de ejecución y reanudación](distributed-campaign-issues/ELIASDEJESUSZUNIGADELEON.md)
+se aplica en el checkout fijado.
+
+## Primera sesión del 15 de noviembre de 2026
+
+| Métrica | Resultado observado |
+| --- | --- |
+| Grafo con todos sus intentos conciliados | `graph5` |
+| Intentos conciliados | 60 de 11,700, diez por algoritmo |
+| Pendientes | 11,640 intentos en 194 grafos, desde `graph10` |
+| Ciclos certificados | 0 por intento, 0 grafos distintos |
+| Agotamientos por tiempo de solver | 60 |
+| Errores, timeouts externos e interrupciones de intentos | 0 |
+| Mejor costo | 1 arista faltante |
+| Tiempo del primer inicio al último fin de proceso | 1 h 00 min 29.34 s |
+
+Después de conciliar los 60 intentos y guardar las tres tablas, Windows rechazó
+la ruta del archivo temporal que guarda el historial de la sesión. La ruta tenía
+264 caracteres y el coordinador salió con código `2`. El ZIP incluye el error
+original en `coordinator-close.log` y los tiempos derivados de los registros del
+primer y último intento en `session-01-observation.json`. El archivo oficial de
+historial de esa sesión quedó sin generar.
+
+Se trasladó la salida a la carpeta hermana corta `ev87` dentro de `.tools`.
+Los hashes de los 403 archivos originales coincidieron antes y después del
+traslado. La ruta temporal prevista para guardar el historial quedó en 208
+caracteres. Para reanudar desde el checkout fijado en este equipo, se usa la
+salida trasladada y el mismo presupuesto:
+
+```powershell
+$env:PYTHONUTF8 = '1'
+.\.venv\Scripts\python.exe -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-10x60.json --member ELIASDEJESUSZUNIGADELEON --max-session-minutes 60 --output '..\ev87\distributed-45f464ae-50be-441b-b7ff-a261fba5028e-ELIASDEJESUSZUNIGADELEON'
+```
+
+La comprobación de la ruta trasladada volvió a auditar los 60 primarios e
+identificó `graph10`, GA, semilla 1001 como el siguiente intento.
+
+## Evidencia y recuperación
+
+Se publicó el ZIP parcial completo, su checksum y `summary.md`, `summary.csv`
+y `summary.json` en la carpeta institucional de Elías. [Carpeta de entrega](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut).
+
+El ZIP pesa 492,051 bytes y su SHA-256 es
+`038d43bcb09d259f45b1cf8ac3823d2e2330d0ef91d4365bd2f015eaa876fa92`.
+Se comprobó la integridad de sus 404 entradas y se extrajo a un directorio
+separado. `distributed_campaign combine` auditó los 60 intentos desde la copia
+extraída y reprodujo todas las celdas del resumen individual. [ZIP parcial](https://drive.google.com/file/d/19KEPHrb7xzLRsRqYjReLMa8LXOkT7VFT/view?usp=drivesdk) · [SHA-256](https://drive.google.com/file/d/1CILeJ_fz7M5DZNNlGWEthdIlpOvtwew9/view?usp=drivesdk).
+
+La entrega final queda pendiente de las próximas sesiones, el alcance acordado
+con Arturo y la verificación conjunta de los cinco integrantes.
