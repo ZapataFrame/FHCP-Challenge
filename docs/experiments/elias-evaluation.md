@@ -87,5 +87,37 @@ Se comprobó la integridad de sus 404 entradas y se extrajo a un directorio
 separado. `distributed_campaign combine` auditó los 60 intentos desde la copia
 extraída y reprodujo todas las celdas del resumen individual. [ZIP parcial](https://drive.google.com/file/d/19KEPHrb7xzLRsRqYjReLMa8LXOkT7VFT/view?usp=drivesdk) · [SHA-256](https://drive.google.com/file/d/1CILeJ_fz7M5DZNNlGWEthdIlpOvtwew9/view?usp=drivesdk).
 
+## Segunda sesión del 15 de noviembre de 2026
+
+El ejecutador reanudó en `graph10` desde la ruta corta y conservó los 60
+primarios de `graph5`. El grafo `graph10` completó las 60 combinaciones previstas.
+
+| Algoritmo | Intentos de `graph10` | Ciclos certificados |
+| --- | ---: | ---: |
+| GA | 10 | 2 |
+| SA | 10 | 0 |
+| AS | 10 | 0 |
+| ABC | 10 | 10 |
+| DE | 10 | 0 |
+| PSO | 10 | 1 |
+
+Los 13 éxitos por intento cuentan como un grafo distinto resuelto. Los otros
+47 intentos de `graph10` agotaron el límite del solver.
+
+La sesión concilió 71 intentos nuevos en 1 h 00 min 58.91 s, incluidos 11 de
+`graph15`. Terminó con `session_limit`, código `3`, y guardó su historial en la
+ruta corta. El acumulado es **131 de 11,700 intentos**, con **11,569 pendientes**.
+Se completaron `graph5` y `graph10`. `graph15` queda en 11/60 y la reanudación
+continúa con PSO, semilla 1002. Hubo 118 agotamientos del solver, cero errores de
+intento, cero timeouts externos y cero interrupciones en el acumulado.
+
+El ZIP acumulado pesa 866,667 bytes y su SHA-256 es
+`37f2c3e3f4c4526ce98c28fd5a588d70e87ef76a83f68c89142c6c98c82f4dbd`.
+Se verificaron el checksum y las 831 entradas del ZIP. Tras extraerlo,
+`distributed_campaign combine` reprodujo las celdas del resumen y volvió a
+auditar los 131 intentos, incluidos los 13 éxitos certificados. El checksum y
+las tres tablas de la sesión se publicaron con el ZIP en la carpeta de Elías.
+[ZIP de la segunda sesión](https://drive.google.com/file/d/1Il9wc2ZPyqVifaHgmYdsS5VkzVgvAD8r/view?usp=drivesdk) · [SHA-256](https://drive.google.com/file/d/1FQWdTywzcOFRlOT2zuaAgGcXWPLhYqIZ/view?usp=drivesdk) · [Tablas en Drive](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut).
+
 La entrega final queda pendiente de las próximas sesiones, el alcance acordado
 con Arturo y la verificación conjunta de los cinco integrantes.

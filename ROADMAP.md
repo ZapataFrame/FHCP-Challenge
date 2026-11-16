@@ -326,8 +326,9 @@ de entrega, con comandos reproducibles para Linux y Windows.
 Pendientes científicos: comprobar cada equipo, ejecutar los lotes, entregar sus
 crudos y agregar/certificar los resultados; la preparación no acredita 60 grafos resueltos.
 
-El [primer corte de Elías](docs/experiments/elias-evaluation.md) del
-[#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) concilió los 60 intentos
-de `graph5` en Windows, con cero ciclos certificados. La entrega parcial en Drive
-contiene los originales y las tres tablas. Se verificó la recuperación del corte;
-las próximas sesiones y la agregación conjunta siguen pendientes.
+La [evaluación de Elías](docs/experiments/elias-evaluation.md) del
+[#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) concilió 131 intentos
+en dos sesiones de Windows. `graph5` y `graph10` están completos, y `graph15`
+lleva 11/60 intentos. Los 13 éxitos certificados corresponden a `graph10`.
+Se verificó la recuperación del ZIP parcial publicado en Drive. Las próximas
+sesiones y la agregación conjunta siguen pendientes.
