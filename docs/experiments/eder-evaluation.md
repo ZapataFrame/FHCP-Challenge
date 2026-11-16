@@ -69,3 +69,31 @@ carpeta personal donde se archivaron los resúmenes de la sesión 3 y
 Se verificó el checksum, se extrajo el ZIP y el comando oficial `combine`
 releyó y auditó los 186 intentos de la entrega individual. La agregación
 con los otros integrantes sigue pendiente.
+
+## Corte de entrega del 15 de noviembre
+
+La ejecución se pausó a las 18:21, hora de Ciudad de México, después de
+conciliar el intento de PSO con semilla 1008 en `graph106`. Al corte
+quedaron **1,188 de 11,700 intentos registrados** y **10,512 pendientes**.
+Hay 19 grafos con sus 60 intentos conciliados y 48 de 60 para `graph106`.
+
+| Grafo certificado | Éxitos por algoritmo | Éxitos por intento |
+| --- | --- | ---: |
+| `graph14` | ABC 9/10 | 9 |
+| `graph56` | ABC 1/10 | 1 |
+| `graph79` | GA 10/10, SA 3/10, ABC 10/10, DE 10/10, PSO 10/10 | 43 |
+| Total | 3 grafos distintos | 53 |
+
+Hubo 1,134 agotamientos y un intento interrumpido anteriormente
+(`graph74`, GA, semilla 1007). Se conservó su registro. La pausa de
+entrega ocurrió entre intentos y no añadió otra interrupción de solver.
+
+El paquete acumulado `FHCP-evaluation-KirbyStone69-45f464ae-50be-441b-b7ff-a261fba5028e-partial-20261115T235207Z.zip`,
+su archivo `.sha256` y los tres resúmenes `summary-1188` están en la
+carpeta de Drive indicada en el issue #86. El SHA-256 del ZIP es
+`27be57458f2b653af83a3e7d1170af44bbac327ff88c0373965eb3d19ae9027d`.
+El comando oficial `combine` recuperó los 1,188 intentos del ZIP y
+reprodujo los conteos de errores, éxitos y grafos resueltos.
+
+El corte individual aporta tres grafos a la meta del equipo.
+La aceptación y la agregación conjunta quedan pendientes.
