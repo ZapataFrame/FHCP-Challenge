@@ -327,6 +327,6 @@ Pendientes científicos: comprobar cada equipo, ejecutar los lotes, entregar sus
 crudos y agregar/certificar los resultados; la preparación no acredita 60 grafos resueltos.
 
 La [evaluación de Elías](docs/experiments/elias-evaluation.md) del
-[#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) concilió 251 intentos en Windows, con 4 grafos completos y 1 grafo distinto certificado.
+[#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) concilió 311 intentos en Windows, con 5 grafos completos y 1 grafo distinto certificado.
 Se verificó la recuperación del ZIP parcial publicado en Drive. Las próximas
 sesiones y la agregación conjunta siguen pendientes.

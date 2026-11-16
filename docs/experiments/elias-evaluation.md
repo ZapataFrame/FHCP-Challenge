@@ -156,3 +156,18 @@ La reanudación continúa con `graph26`, PSO, semilla 1002. Avance parcial en `g
 | `graph26` | 11 | 0 |
 
 Se publicaron el ZIP, su checksum y las tres tablas del corte. SHA-256 `d0bf395b5f25f3661f4321dec267e7102bb1717fcdf69d153ddb73822bd76751`. Verifiqué el checksum y las 1,553 entradas del ZIP. Después de extraerlo, `combine` volvió a auditar los 251 intentos y reprodujo el resumen. [ZIP acumulado](https://drive.google.com/file/d/1HGAlS3LVdA-12HRYE0rrqvbutkcXxCnK/view?usp=drivesdk) · [SHA-256](https://drive.google.com/file/d/1gD3lusWzcd7OFRJem-hU1pvJK9KZRQBs/view?usp=drivesdk) · [Carpeta Elias](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut).
+
+## Sesión 05 · 2026-11-15
+
+Se conciliaron **60 intentos nuevos** en 1 h 00 min 29.38 s. El ejecutador registró `session_limit` y guardó el historial de la sesión.
+
+Acumulado de **311/11,700 intentos**, 5 grafos completos y 1 grafo distinto certificado. Se registran 13 éxitos por intento, 298 agotamientos del solver, 0 errores, 0 timeouts externos y 0 interrupciones. El resto de la cola conserva 11,389 intentos pendientes.
+
+La reanudación continúa con `graph30`, PSO, semilla 1002. Avance parcial en `graph30` 11/60.
+
+| Grafo de la sesión | Intentos acumulados | Éxitos certificados acumulados |
+| --- | ---: | ---: |
+| `graph26` | 60 | 0 |
+| `graph30` | 11 | 0 |
+
+Se publicaron el ZIP, su checksum y las tres tablas del corte. SHA-256 `282c43043b77f19e0bf84914465d2c549599551a639dbac996415422e2fadfa3`. Verifiqué el checksum y las 1,914 entradas del ZIP. Después de extraerlo, `combine` volvió a auditar los 311 intentos y reprodujo el resumen. [ZIP acumulado](https://drive.google.com/file/d/1rPIE4yQwf1G2oCWInAD8VbFR6eLSNQfj/view?usp=drivesdk) · [SHA-256](https://drive.google.com/file/d/1QWA8a9me2rXRwFJWwCYTBsTSc6o1jR35/view?usp=drivesdk) · [Carpeta Elias](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut).
