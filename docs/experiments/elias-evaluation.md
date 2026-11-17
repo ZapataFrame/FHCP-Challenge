@@ -232,3 +232,18 @@ La reanudación continúa con `graph46`, GA, semilla 1006. Avance parcial en `gr
 | `graph46` | 30 | 0 |
 
 Verifiqué las 3,112 entradas del ZIP y su SHA-256 `43cb6117e00ace29f16c5ab7ba547ef5ffa06b4eddd6915f53e292c1cb4e5231`. Después de extraerlo, `combine` volvió a auditar los 510 intentos y reprodujo el resumen. El ZIP, su checksum y las tres tablas quedaron guardados en el equipo.
+
+## Sesión 10 · 2026-11-16
+
+Se conciliaron **60 intentos nuevos** en 1 h 00 min 36.88 s. El ejecutador registró `session_limit` y guardó el historial de la sesión.
+
+Acumulado de **570/11,700 intentos**, 9 grafos completos y 1 grafo distinto certificado. Se registran 13 éxitos por intento, 557 agotamientos del solver, 0 errores, 0 timeouts externos y 0 interrupciones. El resto de la cola conserva 11,130 intentos pendientes.
+
+La reanudación continúa con `graph52`, GA, semilla 1006. Avance parcial en `graph52` 30/60.
+
+| Grafo de la sesión | Intentos acumulados | Éxitos certificados acumulados |
+| --- | ---: | ---: |
+| `graph46` | 60 | 0 |
+| `graph52` | 30 | 0 |
+
+Verifiqué las 3,473 entradas del ZIP y su SHA-256 `6065652d412e7159ac82e9d4700d818c632fc57899d1c63b27de04c44a73ad18`. Después de extraerlo, `combine` volvió a auditar los 570 intentos y reprodujo el resumen. El ZIP, su checksum y las tres tablas quedaron guardados en el equipo.
