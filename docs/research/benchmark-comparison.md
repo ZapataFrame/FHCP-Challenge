@@ -5,9 +5,13 @@
 - Responsable de la entrega: Junior Arturo Vázquez Leonel · @Arturo2430, por delegación de Diego Eduardo Zapata Aguilar · @ZapataFrame.
 - Issue: [#71](https://github.com/ZapataFrame/FHCP-Challenge/issues/71). Fecha de consulta: 2026-11-13.
 - Base aceptada: `b83b19ef628712e9e10b9d9d9f5eaedacaa5bcee`, integración de [PR #77](https://github.com/ZapataFrame/FHCP-Challenge/pull/77).
-- Estado: entrega para revisión; #71 y M6 permanecen abiertos hasta integrar y comprobar la aceptación. No se modifica la campaña, sus parámetros ni sus denominadores.
+- Cierre revisado el 2026-11-17: comparación y evidencia verificadas; #71 se cierra al integrar la PR #78 y M6 después de comprobar las cinco entregas en main. No se modifica la campaña, sus parámetros ni sus denominadores.
 
-La campaña `e390b61f-aae4-4248-ba71-4467920d7bac`, ejecutada con código limpio `22994034acb6eb4232fb72489758b6092cb0c626`, completó 1,044 procesos. La evaluación principal y escala reúnen **0 éxitos / 900 intentos**. Es un resultado de búsqueda bajo presupuesto, no una prueba de no hamiltonicidad. El experimento posterior de graph2 y el ZIP de otro equipo no forman parte del protocolo aceptado ni de estas estadísticas. Las mejoras de los algoritmos requieren otra entrega.
+La campaña `e390b61f-aae4-4248-ba71-4467920d7bac`, ejecutada con código limpio `22994034acb6eb4232fb72489758b6092cb0c626`, completó 1,044 procesos. La evaluación principal y escala reúnen **0 éxitos / 900 intentos**. Es un resultado de búsqueda bajo presupuesto, no una prueba de no hamiltonicidad. El experimento posterior de graph2 y el ZIP de otro equipo no forman parte del protocolo aceptado ni de estas estadísticas. Las mejoras de los algoritmos se integraron posteriormente mediante PR #80; su
+evaluación distribuida se cerró en #94 / PR #96 con 14 grafos distintos
+certificados en 7,383 intentos. Esos resultados usan otras variantes, hardware,
+semillas y presupuestos y se conservan en [su informe separado](../experiments/distributed-evaluation.md),
+sin sumarlos a los denominadores de M6 ni atribuir causalidad a una mejora aislada.
 
 ## Fuentes primarias y condiciones publicadas
 
@@ -17,10 +21,16 @@ El [inventario de fuentes](evidence/m6/published-results.json) conserva autores,
 | --- | --- | --- |
 | [Portal FHCP](https://sites.flinders.edu.au/flinders-hamiltonian-cycle-project/fhcp-challenge-set/), `flindersFhcpChallenge` | «Challenge Results»: 985/1001 por Cohen y Coudert. «Competition rules»: concurso de un año. | Cobertura acumulada; no 30 repeticiones homogéneas ni tiempo CPU. Hardware, semillas y cupo uniforme no publicados. |
 | [Coudert y Cohen, 2017](https://interstices.info/le-defi-des-1001-graphes/), `cohenCoudert2017Challenge` | «L’oracle», filas 1 y 2: 0.76 s y 0.01 s. Oráculo MILP con SageMath/CPLEX, versiones no precisadas. | IDs compartidos con comprobación, no evaluación final. Hardware, repeticiones y límite individual no especificados. |
-| [Seeja, 2018, HybridHAM](https://doi.org/10.1155/2018/9328103), `seeja2018HybridHam` | §4: Core i5, 4 GB, MATLAB 13RA. §4.3: 6 ciclos en 250 instancias; reporta además 75 caminos. Tabla 4: graph1 HP, 0.0625 s; graph2 HC, 0.0469 s. | Camino HP no cuenta como ciclo HC. Modelo exacto de CPU, semillas, repeticiones y cupo experimental común no publicados. |
+| [Seeja, 2018, HybridHAM](https://doi.org/10.1155/2018/9328103), `seeja2018HybridHam` | §4: Core i5, 4 GB, MATLAB 13RA. §4.3 declara 6 ciclos en 250 instancias y 75 caminos; su tabla 4 contiene más etiquetas HC (discrepancia interna). Tabla 4: graph1 HP, 0.0625 s; graph2 HC, 0.0469 s. | Camino HP no cuenta como ciclo HC. Modelo exacto de CPU, semillas, repeticiones y cupo experimental común no publicados. |
 | [Haythorpe, 2018](https://bica.the-ica.org/Volumes/83/Reprints/BICA2017-32-Main-Reprint.pdf), `haythorpe2018Fhcp` | §2, p. 100: selección por dificultad para Concorde/LKH/SLH. §3, pp. 102–103: resultados del concurso. | No ofrece una matriz temporal reproducible de esos tres solvers. Los tours oficiales no son mediciones de rendimiento. |
 
-Los enlaces se consultaron nuevamente el 13 de noviembre; el artículo de HybridHAM se consultó mediante el contenido indexado de la página editorial. La versión editorial de Haythorpe es de 2018; arXiv v1 es de 2019 y no constituye otro experimento.
+Los enlaces se consultaron el 13 de noviembre y se contrastaron nuevamente el
+17 de noviembre; HybridHAM se comprobó mediante el contenido indexado de la
+página editorial. El texto de su §4.3 declara seis ciclos, mientras la tabla 4
+marca como HC más de seis instancias (entre ellas graph2, graph6, graph72,
+graph79, graph84, graph90 y graph96). Se conserva la afirmación textual con
+esa discrepancia explícita, sin inferir una cifra corregida ni una tasa global.
+Los tiempos por ID se atribuyen a sus filas, distinguiendo HP de HC. La versión editorial de Haythorpe es de 2018; arXiv v1 es de 2019 y no constituye otro experimento.
 
 ## Contraste explícito
 
@@ -104,6 +114,22 @@ El [registro de GitHub](evidence/m6/dependency-check.json) conserva la revisión
 
 Después de integrar la entrega aceptada de #71, comprobar su commit en `main`, el cierre de los cinco issues y la matriz anterior antes de proponer el cierre del milestone. Esta entrega no cierra administrativamente M6.
 
+## Revisión final de integración
+
+El 17 de noviembre se resolvieron los conflictos con main conservando las
+entregas posteriores y se regeneraron las 72 celdas y 36 contrastes: los dos
+CSV son idénticos a los del 13 de noviembre. Las 50 pruebas de configuración,
+análisis y campaña volvieron a pasar. La recuperación completa se repitió en
+un clon limpio del commit histórico, con su evidencia separada en
+[reproduction-final-check.json](evidence/m6/reproduction-final-check.json).
+No se lanzaron búsquedas ni se alteraron los respaldos o resultados originales.
+
+La [auditoría final](evidence/m6/finalization-check.json) confirma que las
+dependencias #67–#70 y sus PR están integradas. La matriz científica está
+verificada; resta la integración de #78, cierre automático de #71 y comprobación
+administrativa final del milestone. Ese cierre no exige éxitos positivos ni
+convierte los agotamientos en prueba de no hamiltonicidad.
+
 ## Insumos y pendientes de M7
 
-M7 recibe la configuración congelada, manifiestos, tablas/figuras originales, CSV de contraste, fuentes y bibliografía, prueba de recuperación y limitaciones. Quedan para M7 integrar la plantilla LaTeX, redactar el informe, seleccionar tablas/figuras sin alterar sus denominadores y compilar/verificar el PDF. Mejorar inicialización, operadores o presupuesto no es requisito retroactivo para aceptar los resultados medidos de M6.
+M7 recibe la configuración congelada, manifiestos, tablas/figuras originales, CSV de contraste, fuentes y bibliografía, prueba de recuperación y limitaciones. Quedan para M7 integrar la plantilla LaTeX, redactar el informe, seleccionar tablas/figuras sin alterar sus denominadores y compilar/verificar el PDF. Mejorar inicialización, operadores o presupuesto no es requisito retroactivo para aceptar los resultados medidos de M6. M7 también recibe la evaluación posterior de #94, presentada por separado con su alcance parcial y limitaciones.

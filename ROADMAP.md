@@ -1,6 +1,6 @@
 # Roadmap
 
-La preparación del repositorio está completada. M1 reúne las seis entregas documentales de los issues #1–#6; su cierre se hace efectivo al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) y se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). M3 tiene integrados grafo, lectores, validador y carga verificada (#26–#29); la integración completa del #30 se presenta para revisión. La campaña M6 v3 está medida e integrada mediante PR #77; el respaldo está en Drive y el contraste/auditoría #71 se presenta para revisión. No hay fechas de entrega acordadas.
+La preparación del repositorio está completada. M1 reúne las seis entregas documentales de los issues #1–#6; su cierre se hace efectivo al integrar la [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) y se registra en el [milestone M1](https://github.com/ZapataFrame/FHCP-Challenge/milestone/1). M3 tiene integrados grafo, lectores, validador y carga verificada (#26–#29); la integración completa del #30 se presenta para revisión. La campaña M6 v3 está medida e integrada mediante PR #77; el respaldo está en Drive y el contraste/auditoría #71 se entrega en la PR #78, con los criterios científicos de M6 verificados para cierre tras su integración. No hay fechas de entrega acordadas.
 
 ## Etapas
 
@@ -12,7 +12,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M3 · Carga de grafos y validación](https://github.com/ZapataFrame/FHCP-Challenge/milestone/3) | Leer instancias FHCP y validar ciclos con pruebas positivas y negativas. | #26–#30 integrados |
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Completado al integrar la entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) |
-| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Campaña #70 integrada (1,044 procesos), respaldo en Drive; contraste y auditoría #71 para revisión |
+| [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Completado al integrar PR #78 y verificar el cierre de #67–#71; campaña #70 integrada (1,044 procesos), contraste, auditoría y reproducción comprobados |
 | [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
 
 ## Investigación
@@ -270,13 +270,82 @@ la recuperación de los cinco respaldos locales. La duración de pared fue
 La PR incluye evidencia consultable y los enlaces a los cinco `.tar.gz`
 publicados en Drive, con acceso institucional y hashes de recuperación. La
 entrega del #70 está integrada mediante PR #77 y el issue está cerrado.
-#71 y M6 permanecen abiertos durante revisión e integración.
+#71 se cierra al integrar PR #78; el cierre administrativo de M6 exige comprobar las cinco entregas aceptadas.
 
 **Contraste y auditoría #71:** la [entrega](docs/research/benchmark-comparison.md)
 registra fuentes primarias, 72 celdas propias, contraste por ID con condiciones
 no equivalentes, y recuperación/regeneración comprobada de las cinco fases desde
 el commit aceptado de main. Su matriz enlaza cada criterio de M6 y confirma
-#67–#70 / PR #72/#73/#74/#77 integradas. La entrega de #71 sigue pendiente de
-revisión e integración; todavía no se propone cerrar administrativamente M6.
+#67–#70 / PR #72/#73/#74/#77 integradas. La recuperación se repitió y el contraste volvió a comprobarse el 17 de
+noviembre; al integrar PR #78 y verificar el cierre de #67–#71 se completa M6.
 M7 recibe tablas, figuras, bibliografía, trazabilidad y limitaciones para integrar
 la plantilla LaTeX, redactar y verificar el informe PDF.
+
+## Mejoras exploratorias posteriores a la campaña
+
+Por solicitud del responsable, una rama independiente incorpora
+[inicialización voraz y guía por aristas](docs/decisions/graph-guided-search.md)
+como políticas opcionales: inicialización en GA/SA/ABC/DE/PSO, inversión guiada en
+GA/SA/ABC y construcción por vecinos en AS. El protocolo y los resultados M6
+permanecen separados. La verificación cubre invariantes, semillas, presupuestos y
+certificación; la evaluación con múltiples semillas requiere una campaña nueva.
+No acredita una mejora estadística ni completa por sí sola un milestone.
+
+La siguiente revisión exploratoria añade [costo incremental en SA/ABC,
+recalentamiento de SA y feromonas por arista en AS](docs/decisions/search-enhancements.md).
+Son políticas opcionales con contadores, verificaciones y versiones separadas;
+las pruebas de integración no sustituyen una campaña comparativa nueva.
+
+El seguimiento de estas mejoras corresponde al [issue #79](https://github.com/ZapataFrame/FHCP-Challenge/issues/79),
+separado de #71/PR #78. El primer lote exploratorio de tres grafos y diez semillas
+por familia terminó 180/180 intentos en 27 min 25 s, sin errores: graph2 produjo
+21 ciclos certificados (ABC 10/10, AS 7/10, GA 2/10 y DE 2/10); graph48 y graph74
+no produjeron éxitos bajo ese presupuesto. La [actualización de evidencia](https://github.com/ZapataFrame/FHCP-Challenge/pull/78#issuecomment-6861889596)
+identifica el lote local, las verificaciones y sus limitaciones. Los crudos nuevos
+siguen locales, separados de los respaldos originales; el
+[protocolo exploratorio](docs/decisions/search-exploration-40min.md) conserva el plan.
+Esta evidencia no aísla el efecto de cada cambio ni sustituye la comparación M6.
+
+## Evaluación experimental FHCP
+
+El ejecutador integrado mediante la [PR #82](https://github.com/ZapataFrame/FHCP-Challenge/pull/82)
+es [reanudable](docs/decisions/distributed-campaigns.md)
+para los 1001 grafos, sin nuevos cambios en algoritmos. La preparación no inició
+búsquedas; las sesiones posteriores se consolidaron al cierre del #94.
+El [plan 10×60](experiments/configs/distributed-fhcp-10x60.json) incluye todos los
+grafos de la ejecución anterior, seis familias, 10 semillas (1001–1010) y 60 s de solver
+por intento, sin límite de evaluaciones. Sus 60,060 intentos se reparten entre
+las cinco cuentas del equipo (220 para Arturo, 196 para Zapata y 195 para cada integrante restante); el techo agregado
+de búsqueda es 1001 h, sin sobrecarga. Estos conteos corresponden a la cola completa de candidatos; la meta original era alcanzar
+60 grafos distintos certificados por sesiones, sin exigir agotar los 1001.
+El alcance de entrega se cerró posteriormente con el corte parcial descrito abajo. Los pendientes se conservan como tales; no se sustituye ni borra M6.
+
+El catálogo completo conserva hashes y parser; la selección histórica de nueve
+grafos permanece intacta. Se implementan recuperación sin repetir primarios,
+auditoría, agregación sin duplicados y ZIP con SHA-256. Los
+[issues por integrante y destinos de Drive](docs/experiments/distributed-campaign-issues/README.md)
+incluyen listas de grafos, instalación y comandos para sesiones de 60 minutos,
+reanudación y entrega final del ZIP, checksum y tablas. La carpeta
+`FHCP-evaluation` tiene los cinco destinos y acceso de edición del equipo;
+los respaldos M6 permanecen separados en `M6-original-prueba-inicial`.
+La preparación 10×60 se sigue en el
+[issue #88](https://github.com/ZapataFrame/FHCP-Challenge/issues/88), sobre el
+ejecutador integrado de #81/PR #82 y los algoritmos de #79/PR #80.
+Los cinco issues fijan la revisión de código, el plan compartido y los destinos
+de entrega, con comandos reproducibles para Linux y Windows.
+La [entrega conjunta de #94](docs/experiments/distributed-evaluation.md) recupera
+las cinco entregas de #83–#87, integradas mediante las PR #90–#93 y #95:
+7,383 intentos, 300 éxitos certificados por intento, 14 grafos distintos
+resueltos y 12 incidencias conservadas. Se conciliaron 60 combinaciones en
+121 grafos; cuatro quedaron parciales y 876 sin iniciar. ZIPs, hashes,
+perfiles y tablas sustentan la agregación reproducible; no se lanzaron
+nuevas búsquedas para consolidar.
+
+Arturo solicitó cerrar esta entrega y documentar que se esperaban
+aproximadamente 20 grafos resueltos. El resultado fue 14: no se alcanzó
+esa referencia aproximada ni la meta original de 60. La
+[decisión de cierre](docs/decisions/distributed-evaluation-cutoff.md) acepta
+este alcance parcial, conserva 52,677 combinaciones pendientes fuera de la
+entrega y no altera el plan. Los resultados y tablas están en
+`experiments/results/team-evaluation-20261117/`; cerrar #94 no completa por
+sí solo M6 ni el informe final.

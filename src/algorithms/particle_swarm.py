@@ -11,6 +11,7 @@ import numpy as np
 from src.evaluation import evaluate_cost
 from src.graphs import Graph
 
+from .graph_guidance import greedy_keys, resolve_search_options
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .real_keys import KeyDecodingError, decode_real_keys
 
@@ -35,7 +36,7 @@ def resolve_pso_parameters(parameters: Mapping[str, object]) -> dict[str, int | 
     values = dict(parameters)
     coefficients = ("inertia", "cognitive_coefficient", "social_coefficient")
     required = ("swarm_size", *coefficients)
-    allowed = {*required, "velocity_limit"}
+    allowed = {*required, "velocity_limit", "initialization"}
     if any(not isinstance(key, str) for key in values):
         raise PSOConfigurationError("invalid_parameters", None, "Parameter names must be strings.")
     unknown = sorted(values.keys() - allowed)
@@ -64,6 +65,7 @@ def resolve_pso_parameters(parameters: Mapping[str, object]) -> dict[str, int | 
         if name == "velocity_limit" and number == 0:
             raise PSOConfigurationError("invalid_parameter", name, "Velocity limit must be positive or None.")
         effective[name] = number
+    effective.update(resolve_search_options(values, PSOConfigurationError, moves=False))
     return effective
 
 
@@ -130,7 +132,10 @@ def _search(graph: Graph, parameters: dict[str, int | float | None], run: Solver
     for _ in range(size):
         if not run.checkpoint():
             return run.finish()
-        position = run.rng.random(n)
+        position = (greedy_keys(graph, run) if parameters.get("initialization") == "greedy"
+                    else run.rng.random(n))
+        if position is None:
+            return run.finish()
         velocity = _bounded_velocity(run.rng.random(n) - 0.5, limit)
         _require_finite(position)
         if not run.checkpoint():

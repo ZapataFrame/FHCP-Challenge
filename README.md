@@ -812,7 +812,8 @@ El [traspaso histórico de #70](docs/experiments/m6-handoff.md) conserva la camp
 parcial v2 del otro equipo. La campaña v3 posterior completó ajuste, congelación,
 evaluación, escala y verificación con evidencia separada. Su
 [entrega](docs/experiments/m6-results.md) incluye los enlaces al respaldo en Drive;
-#70 está integrado mediante la PR #77; #71 y M6 permanecen abiertos durante revisión e integración.
+#70 está integrado mediante la PR #77; la comparación y auditoría de #71 se
+entregan en PR #78, con la recuperación y los criterios científicos verificados.
 
 ## Comparación externa y auditoría de M6
 
@@ -833,7 +834,248 @@ Para regenerar las tablas del contraste desde los análisis versionados:
 La restauración y regeneración de las cinco fases, sin volver a buscar soluciones,
 se describen en la entrega. Los respaldos están en Drive; se requiere cuenta
 `upv.edu.mx` y colocar los originales en las rutas del índice SHA-256.
-#67–#70 y sus PR están integrados. #71 y M6 permanecen abiertos durante revisión;
-tras aceptar e integrar esta entrega se verifica la matriz de criterios antes de
-proponer cerrar M6. La integración de plantilla, redacción y compilación del
-informe pertenecen a M7.
+#67–#70 y sus PR están integrados. La recuperación se repitió el 17 de noviembre
+sin nuevas búsquedas; #71 se cierra al integrar PR #78 y M6 tras comprobar las
+cinco entregas aceptadas. La evaluación posterior de 14 grafos resueltos está
+[documentada por separado](docs/experiments/distributed-evaluation.md).
+La integración de plantilla, redacción y compilación del informe pertenecen a M7.
+
+## Pruebas con inicialización voraz y movimientos guiados
+
+Las variantes exploratorias incorporan información de las aristas del grafo.
+La [decisión y contrato](docs/decisions/graph-guided-search.md) explica los
+operadores y su separación de M6. Las opciones se activan explícitamente:
+
+| Familia | Opciones |
+| --- | --- |
+| GA, SA, ABC | `--initialization greedy --guided-move-rate 0.5` |
+| DE, PSO | `--initialization greedy` |
+| AS (hormigas) | `--construction neighbor_guided` |
+
+Ejemplo comprobado de una ejecución individual de ABC sobre graph2:
+
+```bash
+.venv/bin/python -m src.cli --instance graph2 --seed 1001 --algorithm abc \
+  --source-count 20 --limit 200 --initialization greedy --guided-move-rate 0.5 \
+  --max-evaluations 10000 --max-elapsed-ns 5000000000 \
+  --output-dir .tools/graph-guided-v2-check/abc
+```
+
+La CLI imprime el RunRecord y conserva otra copia bajo un UUID nuevo. La variante
+activa termina en `_graph_guided_v2` y registra los parámetros y el hash del
+operador. El candidato solo cuenta como éxito si pasa el validador independiente
+dentro del presupuesto. Una ruta construida de forma voraz puede conservar
+aristas faltantes y no constituye por sí sola una solución.
+
+Los [presets de las seis familias](experiments/configs/graph-guided-v2-presets.json)
+conservan los parámetros numéricos de la selección M6 para aislar estas políticas;
+son presets de pruebas individuales, no un nuevo plan de `benchmark_campaign`.
+Sin las opciones nuevas se mantienen las políticas anteriores. Para restaurar o
+analizar la campaña M6 se debe usar su checkout original, indicado en la receta.
+Las pruebas de los nuevos operadores y los solvers se ejecutan con:
+
+```bash
+.venv/bin/python -m pytest -q -W error
+```
+
+## Costo incremental, recalentamiento y feromonas dispersas
+
+Las [mejoras exploratorias v3](docs/decisions/search-enhancements.md) se pueden
+activar por separado sobre las variantes guiadas:
+
+| Familia | Opción | Efecto |
+| --- | --- | --- |
+| SA, ABC | `--cost-mode incremental --incremental-check-interval 1000` | Calcula deltas de movimientos; verifica mejoras y candidatos periódicos con recálculo completo. |
+| SA | `--reheat-after 1000` | Vuelve al mejor candidato y restaura la temperatura tras estancamiento o al finalizar el enfriamiento. |
+| AS | `--pheromone-storage edges` | Conserva feromonas únicamente en aristas reales, con espacio O(m). |
+
+Ejemplo individual de SA con las dos extensiones y guía por aristas:
+
+```bash
+.venv/bin/python -m src.cli --instance graph2 --seed 1001 --algorithm sa \
+  --initial-temperature 2 --cooling-factor 0.95 --minimum-temperature 0.000001 \
+  --moves-per-temperature 50 --initialization greedy --guided-move-rate 0.5 \
+  --cost-mode incremental --incremental-check-interval 1000 --reheat-after 1000 \
+  --max-evaluations 10000 --max-elapsed-ns 5000000000 \
+  --output-dir .tools/search-enhanced-v3-check/sa
+```
+
+Para ABC se añaden las opciones de costo al ejemplo anterior de su familia; para
+hormigas se añade `--pheromone-storage edges` a los parámetros de AS. Los
+[presets v3](experiments/configs/search-enhanced-v3-presets.json) conservan los
+valores numéricos previos y activan estas políticas en sus familias aplicables.
+La CLI registra variantes `_enhanced_v3`, sus parámetros, hashes y contadores
+completos/incrementales. El recálculo de control no consume una reserva adicional;
+un cero continúa requiriendo validación independiente dentro del presupuesto.
+La legalidad y copia de la ruta siguen teniendo costo, y el diccionario disperso
+consume memoria además del vector: no se promete tiempo constante ni un RSS
+igual al tamaño del vector. Las opciones anteriores permanecen disponibles.
+
+Para ejecutar solo con un presupuesto de 30 segundos, usar
+`--max-elapsed-ns 30000000000` y omitir `--max-evaluations` y
+`--max-iterations`. No se añade un corte de evaluaciones implícito; un éxito
+certificado termina el intento antes. Los ejemplos anteriores son comprobaciones
+de integración con presupuestos propios.
+
+La [matriz de CI](.github/workflows/algorithms.yml) ejecuta pruebas de grafos,
+operadores, los seis solvers y CLI en Linux y Windows con Python/NumPy fijados.
+Incluye [pruebas de presupuesto solo temporal](tests/test_solver_time_only.py)
+con reloj controlado: agotamiento, certificación anticipada, candidato tardío y
+metadatos sin límites ocultos. Esa CI comprueba algoritmos y CLI; la verificación
+del coordinador de campañas y de cada equipo de ejecución corresponde a su entrega.
+
+### Prueba exploratoria de hasta 40 minutos
+
+Con la laptop conectada, desde la raíz del repositorio:
+
+```bash
+.venv/bin/python scripts/run-search-exploration.py --check
+systemd-inhibit --what=sleep:idle --mode=block --why="Prueba exploratoria FHCP" .venv/bin/python -u scripts/run-search-exploration.py
+```
+
+La [configuración](experiments/configs/search-exploration-40min.json) fija
+graph2, graph48 y graph74, las seis familias y semillas 1001–1010. Cada intento
+dispone de 10 s de solver o 1,000,000 evaluaciones; el proceso completo tiene
+12 s como límite externo. El coordinador deja de admitir intentos al acercarse
+a 38 minutos y conserva los no iniciados como pendientes. Revisa corriente y
+4 GiB de RAM disponible antes de cada intento. No modificar el código durante
+la ejecución. El bloqueo de suspensión dura mientras vive el comando.
+
+Cada invocación crea un directorio nuevo `experiments/results/search-exploration-<UUID>/`,
+con snapshot de fuentes, plan, RunRecords, salida y errores por intento, auditoría
+independiente, `terminal.log` y tablas `summary.md`, `summary.csv` y `summary.json`.
+La ruta más reciente queda en `.tools/latest-search-exploration.txt`.
+Los resultados generados se excluyen de Git; no se sobrescriben ni se reanudan
+automáticamente. El [protocolo](docs/decisions/search-exploration-40min.md)
+documenta el alcance exploratorio y la interpretación de las tablas.
+
+## Evaluación experimental FHCP
+
+**Entrega cerrada con alcance parcial (17 de noviembre de 2026):**
+[7,383 intentos y 14 grafos distintos certificados](docs/experiments/distributed-evaluation.md).
+Se esperaban aproximadamente 20 al cierre; la meta original de 60 tampoco se
+alcanzó. [Tablas por grafo, integrante y algoritmo](experiments/results/team-evaluation-20261117/tables.md).
+La [decisión de cierre](docs/decisions/distributed-evaluation-cutoff.md) conserva
+los pendientes sin lanzar más búsquedas. Las instrucciones siguientes describen
+el plan original y permiten reproducir su funcionamiento.
+
+El [plan compartido 10×60](experiments/configs/distributed-fhcp-10x60.json) define una cola de
+1001 grafos candidatos, incluidas las instancias medidas anteriormente, con los seis
+algoritmos actuales y 10 semillas (1001–1010). Cada intento dispone de **60 s de
+solver, sin límite de evaluaciones**, o hasta un éxito certificado. El cupo
+externo es 120 s por proceso, incluidos arranque y carga. La campaña anterior y
+sus resultados se conservan separados. El
+[protocolo](docs/decisions/distributed-campaigns.md) define recuperación,
+certificación y límites de comparación entre equipos.
+
+| Integrante | Grafos | Intentos | Techo de búsqueda, sin sobrecarga |
+|---|---:|---:|---:|
+| [@Arturo2430](docs/experiments/distributed-campaign-issues/Arturo2430.md) | 220 | 13,200 | 220 h |
+| [@ZapataFrame](docs/experiments/distributed-campaign-issues/ZapataFrame.md) | 196 | 11,760 | 196 h |
+| [@cesar-upv](docs/experiments/distributed-campaign-issues/cesar-upv.md) | 195 | 11,700 | 195 h |
+| [@KirbyStone69](docs/experiments/distributed-campaign-issues/KirbyStone69.md) | 195 | 11,700 | 195 h |
+| [@ELIASDEJESUSZUNIGADELEON](docs/experiments/distributed-campaign-issues/ELIASDEJESUSZUNIGADELEON.md) | 195 | 11,700 | 195 h |
+
+Estos techos son presupuestos, no tiempos medidos ni estimaciones garantizadas.
+Cada integrante ejecuta todos los algoritmos de sus grafos en un mismo equipo.
+El conjunto suma 60,060 intentos y 1001 horas máximas de búsqueda, más
+sobrecarga, solo si se recorre toda la cola. El objetivo compartido es **60
+grafos distintos con ciclo certificado**, resueltos por cualquiera de los seis
+algoritmos. Se trabaja por sesiones y se combinan resultados para revisar el
+objetivo; el coordinador no sincroniza automáticamente una parada entre equipos.
+No es necesario agotar la cola si se alcanza el objetivo. Se completan los seis
+algoritmos de cada grafo iniciado, aunque uno ya haya encontrado ciclo.
+
+Evaluar 60 grafos consume hasta 60 h de búsqueda acumulada (unas 12 h por equipo
+con reparto igual), más sobrecarga. Conseguir 60 resueltos puede exigir probar
+más de 60. Cada algoritmo tiene un intento por semilla: 10 intentos, cada uno
+con hasta 60 s y sin límite de evaluaciones. Los pendientes no son fallos.
+
+### Preparación y revisión de cada equipo
+
+Usar la **misma revisión publicada del ejecutador**, Python/NumPy fijados en
+[entorno de desarrollo](#entorno-de-desarrollo), y el mismo archivo de plan.
+No regenerar el plan por integrante. La preparación corresponde al
+[issue #81](https://github.com/ZapataFrame/FHCP-Challenge/issues/81) y la
+[PR #82](https://github.com/ZapataFrame/FHCP-Challenge/pull/82), sobre los
+algoritmos ya integrados de la [PR #80](https://github.com/ZapataFrame/FHCP-Challenge/pull/80).
+El plan compartido **10×60** se ejecuta con la revisión publicada indicada
+en los [issues por integrante](docs/experiments/distributed-campaign-issues/README.md).
+Usar ese commit y el mismo archivo de plan durante toda la evaluación.
+El seguimiento del ejecutador es el [issue #88](https://github.com/ZapataFrame/FHCP-Challenge/issues/88).
+Cada responsable comprueba su instalación con `check` antes de medir FHCP.
+
+Desde la raíz, reemplazar `Arturo2430` por el login del responsable. Linux:
+
+```bash
+.venv/bin/python -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-10x60.json --member Arturo2430
+systemd-inhibit --what=sleep:idle --mode=block --why="Evaluación experimental FHCP" .venv/bin/python -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-10x60.json --member Arturo2430 --max-session-minutes 60
+```
+
+PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.cli.distributed_campaign check --plan experiments/configs/distributed-fhcp-10x60.json --member Arturo2430
+.\.venv\Scripts\python.exe -u -m src.cli.distributed_campaign run --plan experiments/configs/distributed-fhcp-10x60.json --member Arturo2430 --max-session-minutes 60
+```
+
+`check` comprueba fuentes, runtime, catálogo y hashes asignados; muestra recursos
+sin lanzar solvers. `run` pausa si detecta batería desconectada, poca RAM o poco
+disco. Windows bloquea temporalmente la suspensión por inactividad; Linux usa
+`systemd-inhibit`. Mantener la terminal abierta y evitar apagar o suspender el
+equipo, o cerrar la tapa. No se cambian ajustes persistentes de energía ni swap.
+
+Repetir **el mismo comando** reanuda el directorio
+`experiments/results/distributed-<campaign_id>-<login>/`. No elimina ni repite
+primarios, tampoco los interrumpidos: registra la incidencia y sigue con los
+pendientes. Para sesiones limitadas se puede añadir `--max-session-minutes 60`
+o `--max-attempts 10`; no cambia semillas ni presupuestos. La pausa con
+pendientes devuelve código 3. Cambiar `--output` crea otro directorio, por lo
+que debe conservarse la misma ruta si se eligió una ubicación personalizada.
+El código 0 indica que se conciliaron todos los intentos; puede haber errores
+registrados y no significa que se resolvieran todos los grafos.
+
+Se guardan `plan.json`, perfil de máquina, snapshot, `terminal.log`, historial
+de sesiones, tablas JSON/CSV/Markdown y, por intento, reserva, RunRecord original
+con ruta, stderr, estado de salida y auditoría con hashes. Las tablas se
+actualizan cada 25 intentos y al pausar/finalizar. `Ctrl+C` conserva el intento
+activo como incidencia. No borrar carpetas para intentar repetirlo.
+
+### Entrega y agregación
+
+Para empaquetar, sustituir las rutas por las reales mostradas al iniciar:
+
+```bash
+.venv/bin/python -m src.cli.distributed_campaign pack --input experiments/results/distributed-ID-LOGIN --output /tmp/FHCP-LOGIN.zip
+```
+
+Se produce el ZIP y `FHCP-LOGIN.zip.sha256`, sin reemplazar archivos existentes.
+En Windows usar el intérprete anterior y una ruta de salida propia, fuera del
+directorio del lote. ZIP64 admite archivos grandes. Tras extraer los ZIP en
+directorios separados, reunirlos con el plan original:
+
+```bash
+.venv/bin/python -m src.cli.distributed_campaign combine --plan experiments/configs/distributed-fhcp-10x60.json --inputs RUTA_LOTE_1 RUTA_LOTE_2 --output experiments/results/distributed-combined-1
+```
+
+La combinación recalcula candidatos, comprueba hashes/snapshots y rechaza
+miembros repetidos o planes diferentes. Los integrantes o intentos ausentes
+siguen pendientes y los errores permanecen en el denominador. No se mezclan
+tiempos entre equipos como si fueran mediciones del mismo hardware.
+
+Los [cinco issues de ejecución y sus carpetas de entrega](docs/experiments/distributed-campaign-issues/README.md)
+contienen las listas exactas, instalación, comandos, reanudación y criterios.
+Cada responsable debe subir **el ZIP final, su `.sha256` y las tablas
+`summary.md`, `summary.csv` y `summary.json`** a su carpeta dentro de
+[FHCP-evaluation](https://drive.google.com/drive/folders/1dUm3h-GP8go78XqCSwnCcCZWN9wtvgtb)
+y enlazar la entrega en su issue. `pack` crea archivos locales; la subida a Drive
+es manual. Los cinco destinos ya existen y tienen acceso de edición del equipo.
+Los respaldos originales permanecen en `M6-original-prueba-inicial`.
+
+Para otro reparto futuro,
+la preparación central admite `prepare --members login1,login2 --output NUEVO_PLAN.json`
+y `handoff --plan NUEVO_PLAN.json --output NUEVOS_BORRADORES`; no reemplaza planes.
+
+`prepare --member-graphs Arturo2430=220` permite reservar una cantidad de grafos
+para un integrante y balancear el resto. El plan actual aplica esa cuota por
+solicitud del responsable.

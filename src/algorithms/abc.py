@@ -9,6 +9,8 @@ import numpy as np
 
 from src.evaluation import evaluate_cost
 from src.graphs import Graph, GraphError
+from .graph_guidance import greedy_route, guided_inversion, resolve_search_options
+from .local_moves import RouteMove, guided_move, resolve_cost_options
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .permutation import initialize_route
 
@@ -29,7 +31,7 @@ def resolve_abc_parameters(parameters: Mapping[str, object]) -> dict[str, int]:
     if not isinstance(parameters, Mapping) or any(type(k) is not str for k in parameters):
         raise ABCConfigurationError("invalid_parameters", None, "Parameters must be a string-keyed mapping.")
     values = dict(parameters)
-    unknown = sorted(values.keys() - {"source_count", "limit"})
+    unknown = sorted(values.keys() - {"source_count", "limit", "initialization", "guided_move_rate", "cost_mode", "incremental_check_interval"})
     if unknown:
         raise ABCConfigurationError("unknown_parameter", unknown[0], "Unknown ABC parameter.")
     for name, minimum in (("source_count", 2), ("limit", 1)):
@@ -37,7 +39,9 @@ def resolve_abc_parameters(parameters: Mapping[str, object]) -> dict[str, int]:
             raise ABCConfigurationError("missing_parameter", name, "Missing ABC parameter.")
         if type(values[name]) is not int or values[name] < minimum:
             raise ABCConfigurationError("invalid_parameter", name, f"Expected a Python integer >= {minimum}.")
-    return values
+    return {"source_count": values["source_count"], "limit": values["limit"],
+            **resolve_search_options(values, ABCConfigurationError, moves=True),
+            **resolve_cost_options(values, ABCConfigurationError)}
 
 
 @dataclass(slots=True)
@@ -82,12 +86,38 @@ def _scout_index(sources: list[_Source], limit: int) -> int | None:
     return min(candidates, key=lambda i: (-sources[i].trials, i), default=None)
 
 
-def _proposal(index: int, sources: list[_Source], run: SolverRun, phase: str) -> bool:
+def _proposal(index: int, sources: list[_Source], run: SolverRun, phase: str, graph: Graph, rate: float, check_interval: int | None = None) -> bool:
     if not run.checkpoint():
         return False
-    partner = _partner_index(index, len(sources), run.rng)
-    route = _guided_neighbor(sources[index].route, sources[partner].route, run.rng)
-    cost = run.evaluate(route, evaluate_cost)
+    if check_interval is not None:
+        source = sources[index]
+        if rate > 0 and run.rng.random() < rate:
+            move = guided_move(graph, source.route, run)
+            if move is None:
+                return False
+        else:
+            partner = sources[_partner_index(index, len(sources), run.rng)].route
+            different = [i for i, (u, v) in enumerate(zip(source.route, partner)) if u != v]
+            if different:
+                first = different[int(run.rng.integers(len(different)))]
+                second = source.route.index(partner[first])
+            else:
+                first, second = (int(i) for i in run.rng.choice(len(source.route), size=2, replace=False))
+            move = RouteMove("swap", first, second)
+        route = move.apply(source.route)
+        cost = run.evaluate_incremental(
+            route, lambda g, candidate: move.cost_after(g, source.route, source.cost),
+            check_interval=check_interval,
+        )
+    else:
+        if rate > 0 and run.rng.random() < rate:
+            route = guided_inversion(graph, sources[index].route, run)
+            if route is None:
+                return False
+        else:
+            partner = _partner_index(index, len(sources), run.rng)
+            route = _guided_neighbor(sources[index].route, sources[partner].route, run.rng)
+        cost = run.evaluate(route, evaluate_cost)
     if cost is None:
         return False
     improved = cost < sources[index].cost
@@ -104,13 +134,17 @@ def _proposal(index: int, sources: list[_Source], run: SolverRun, phase: str) ->
 
 def _search(graph: Graph, parameters: dict[str, int], run: SolverRun) -> SolverResult:
     size, limit = parameters["source_count"], parameters["limit"]
+    check_interval = parameters.get("incremental_check_interval") if parameters.get("cost_mode") == "incremental" else None
     sources: list[_Source] = []
     if not run.begin_phase("initialization", size):
         return run.finish()
     for _ in range(size):
         if not run.checkpoint():
             return run.finish()
-        route = initialize_route(graph.vertex_count(), run.rng)
+        route = (greedy_route(graph, run) if parameters.get("initialization") == "greedy"
+                 else initialize_route(graph.vertex_count(), run.rng))
+        if route is None:
+            return run.finish()
         cost = run.evaluate(route, evaluate_cost)
         if cost is None:
             return run.finish()
@@ -126,7 +160,7 @@ def _search(graph: Graph, parameters: dict[str, int], run: SolverRun) -> SolverR
     # Items 0..S-1: employed; S..2S-1: onlookers; item 2S: scout decision.
     while run.begin_phase("abc_cycle", 2 * size + 1, iteration=True):
         for index in range(size):
-            if not _proposal(index, sources, run, "employed"):
+            if not _proposal(index, sources, run, "employed", graph, parameters.get("guided_move_rate", 0), check_interval):
                 return run.finish()
         if not run.checkpoint():
             return run.finish()
@@ -135,7 +169,7 @@ def _search(graph: Graph, parameters: dict[str, int], run: SolverRun) -> SolverR
             if not run.checkpoint():
                 return run.finish()
             index = int(run.rng.choice(size, p=probabilities))
-            if not _proposal(index, sources, run, "onlooker"):
+            if not _proposal(index, sources, run, "onlooker", graph, parameters.get("guided_move_rate", 0), check_interval):
                 return run.finish()
         if run.time_expired():
             return run.finish()
@@ -144,7 +178,10 @@ def _search(graph: Graph, parameters: dict[str, int], run: SolverRun) -> SolverR
             if not run.checkpoint():
                 return run.finish()
             run.count("scout_abandonments")
-            route = initialize_route(graph.vertex_count(), run.rng)
+            route = (greedy_route(graph, run) if parameters.get("initialization") == "greedy"
+                     else initialize_route(graph.vertex_count(), run.rng))
+            if route is None:
+                return run.finish()
             cost = run.evaluate(route, evaluate_cost)
             if cost is None:
                 return run.finish()

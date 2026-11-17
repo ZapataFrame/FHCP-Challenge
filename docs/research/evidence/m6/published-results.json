@@ -32,7 +32,10 @@
       "budget": null,
       "repetitions": null,
       "success_definition": "Obtención de ciclo hamiltoniano",
-      "instance_seconds": {"graph1": 0.76, "graph2": 0.01}
+      "instance_seconds": {
+        "graph1": 0.76,
+        "graph2": 0.01
+      }
     },
     {
       "id": "seeja2018HybridHam",
@@ -52,8 +55,16 @@
       "solved": 6,
       "instances": 250,
       "hamiltonian_paths_reported": 75,
-      "instance_seconds": {"graph1": 0.0625, "graph2": 0.0469},
-      "instance_output": {"graph1": "HP", "graph2": "HC"}
+      "instance_seconds": {
+        "graph1": 0.0625,
+        "graph2": 0.0469
+      },
+      "instance_output": {
+        "graph1": "HP",
+        "graph2": "HC"
+      },
+      "solved_basis": "Claim in section 4.3; not a reconciled count of Table 4",
+      "consistency_note": "Section 4.3 says 6 HC, but Table 4 labels more than six instances HC (including graph2, graph6, graph72, graph79, graph84, graph90 and graph96). This internal discrepancy is retained; no corrected aggregate or success rate is inferred."
     },
     {
       "id": "haythorpe2018Fhcp",
@@ -71,5 +82,6 @@
       "note": "Sin matriz temporal por instancia para esos tres solvers; no se inventa un baseline numérico."
     }
   ],
-  "missing_field_policy": "null = no publicado en el pasaje consultado; no equivale a cero"
+  "missing_field_policy": "null = no publicado en el pasaje consultado; no equivale a cero",
+  "rechecked_on": "2026-11-17"
 }

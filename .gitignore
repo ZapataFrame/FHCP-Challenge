@@ -28,3 +28,7 @@ docs/latex/**/*.toc
 
 # Local FHCP recovery copies; the original dataset stays tracked.
 /data/raw/fhcp-*/
+
+# Local exploratory runs; preserve artifacts without adding logs to Git.
+/experiments/results/search-exploration-*/
+/experiments/results/distributed-*/

@@ -15,10 +15,10 @@ _MANIFEST = Path("docs/decisions/fhcp-instances.json")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
-def _selection(root: Path, instance_id: str) -> tuple[dict, str]:
+def _selection(root: Path, instance_id: str, manifest_path: str | Path | None = None) -> tuple[dict, str]:
     """Find an unambiguous ID in the versioned selection."""
     try:
-        manifest_bytes = (root / _MANIFEST).read_bytes()
+        manifest_bytes = (root / (manifest_path or _MANIFEST)).read_bytes()
         manifest = json.loads(manifest_bytes.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise GraphError("manifest_mismatch", "Expected a UTF-8 JSON manifest.") from error
@@ -63,10 +63,12 @@ def _check_counts(graph: Graph, entry: dict) -> None:
             raise GraphError("manifest_mismatch", f"{entry['id']}: expected {field} {expected!r}, got {actual}.")
 
 
-def load_fhcp_graph(instance_id: str, *, root: str | Path = _CHECKOUT) -> Graph:
+def load_fhcp_graph(
+    instance_id: str, *, root: str | Path = _CHECKOUT, manifest: str | Path | None = None,
+) -> Graph:
     """Read a selected HCP by ID, checking the same bytes supplied to the parser."""
     root = Path(root)
-    entry, revision = _selection(root, instance_id)
+    entry, revision = _selection(root, instance_id, manifest)
     payload, sha256 = _verified_member(root / "data/raw/FHCPCS", entry, ".hcp")
     graph = read_hcp(BytesIO(payload), source={
         "instance_id": instance_id,
