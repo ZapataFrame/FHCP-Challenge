@@ -326,6 +326,14 @@ de entrega, con comandos reproducibles para Linux y Windows.
 Pendientes científicos: comprobar cada equipo, ejecutar los lotes, entregar sus
 crudos y agregar/certificar los resultados; la preparación no acredita 60 grafos resueltos.
 
+El [corte parcial de César del #85](docs/experiments/cesar-evaluation.md) se presenta
+para revisión: 1,853 registros, 30 grafos con 60 intentos conciliados y `graph153`
+parcial (53/60), con 90 éxitos certificados en tres grafos distintos y dos
+interrupciones conservadas. El responsable confirmó la subida a su carpeta Drive;
+la recuperación local está verificada. La comprobación de la copia remota,
+la agregación con Arturo y los pendientes de cierre se siguen en el #94; #85 se cerró
+por solicitud de Arturo con alcance limitado a la entrega parcial.
+
 La [evaluación de Elías](docs/experiments/elias-evaluation.md) del
 [#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) concilió 600 intentos en Windows, con 10 grafos completos y 1 grafo distinto certificado.
 Se verificó la recuperación del ZIP parcial guardado en el equipo. Las próximas
