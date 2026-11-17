@@ -338,3 +338,11 @@ La [evaluación de Elías](docs/experiments/elias-evaluation.md) del
 [#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) concilió 600 intentos en Windows, con 10 grafos completos y 1 grafo distinto certificado.
 Se verificó la recuperación del ZIP parcial guardado en el equipo. Las próximas
 sesiones y la agregación conjunta siguen pendientes.
+
+El [corte de Arturo del #83](docs/experiments/arturo-evaluation.md) entrega
+2,417 intentos auditados, 40 grafos con sus 60 combinaciones conciliadas y
+`graph185` parcial (17/60), con 72 éxitos en cuatro grafos distintos y tres
+interrupciones conservadas. ZIP, checksum, tablas y evidencia se publican en
+`experiments/deliveries/issue-83-partial-2417/`; se verificaron integridad y
+recuperación con `combine`. La agregación conjunta y los pendientes de alcance
+se siguen en #94; esta entrega individual no acredita la meta global.
