@@ -100,3 +100,87 @@ reprodujo los conteos de errores, éxitos y grafos resueltos.
 El corte individual aporta tres grafos a la meta del equipo.
 La entrega fue aceptada y agregada en #94; se mantienen los 12 pendientes
 de `graph106` fuera del alcance de esta entrega.
+
+## Continuación del 17 de noviembre con cuatro procesos
+
+El corte adicional recuperado del ZIP contiene **2,611 de 11,700 intentos**
+y **cuatro grafos distintos certificados**. Amplía el corte individual
+aceptado en #86 y agregado en #94. La corrida continúa y quedan 9,089
+combinaciones pendientes al corte.
+
+| Métrica | Valor |
+| --- | ---: |
+| Grafos con 60 combinaciones conciliadas | 42 |
+| Grafos parciales | graph222, 48/60; graph227, 43/60 |
+| Grafos sin iniciar en este corte | 151 |
+| Intentos con ciclo certificado | 98 |
+| Intentos agotados | 2,512 |
+| Incidencias conservadas | 1 |
+| Grafos distintos certificados | 4 |
+
+| Grafo certificado | Éxitos por algoritmo | Éxitos por intento |
+| --- | --- | ---: |
+| graph14 | ABC 9/10 | 9 |
+| graph56 | ABC 1/10 | 1 |
+| graph79 | GA 10/10, SA 3/10, ABC 10/10, DE 10/10, PSO 10/10 | 43 |
+| graph134 | GA 10/10, SA 5/10, ABC 10/10, DE 10/10, PSO 10/10 | 45 |
+
+El grafo graph134 aporta un grafo distinto adicional a los tres del corte
+aceptado. Sus 45 éxitos corresponden a combinaciones de algoritmo y semilla.
+La unicidad de los ciclos encontrados no se ha contado.
+
+### Condiciones de ejecución
+
+Los primeros **1,368 intentos** se ejecutaron de uno en uno, con 53 éxitos,
+1,314 agotamientos y una incidencia. La continuación añadió **1,243 intentos**
+con hasta cuatro grafos distintos simultáneos, con 45 éxitos y 1,198
+agotamientos. Cada proceso se fija a un núcleo físico distinto y mantiene
+un hilo nativo, las seis familias, las semillas y el presupuesto de 60 s.
+Se reutilizan los solvers congelados en
+`19ac5eaa46fbacc5a034dae6d14befbf171928db`.
+
+El plan congelado especifica un proceso simultáneo por máquina. La
+continuación paralela cambia esa condición y requiere revisión del equipo
+antes de incorporarla a la comparación oficial de tiempos. El archivo
+`parallel-continuation.json` marca el corte secuencial. El ZIP conserva
+el coordinador con su hash y el historial de sesiones con número de
+procesos y CPUs seleccionados. Las observaciones de cada intento registran
+su afinidad. La validación independiente de los ciclos se conserva.
+
+El paquete es acumulado e incluye los 1,188 intentos ya agregados en #94.
+Para actualizar la agregación debe sustituirse el corte anterior de Eder
+por este corte, identificando las dos condiciones de ejecución.
+Agregar ambos paquetes produciría combinaciones repetidas.
+
+### Entrega y comprobaciones del corte 2,611
+
+El ZIP, su SHA-256 y las tablas `summary-parallel-2611.md`,
+`summary-parallel-2611.csv` y `summary-parallel-2611.json` se subieron a la
+[carpeta Eder de FHCP-evaluation](https://drive.google.com/drive/folders/1GO8g4-chyUJnl6u7ah-2Bjfq6mdfAd3A).
+El nombre del paquete es
+`FHCP-evaluation-KirbyStone69-45f464ae-50be-441b-b7ff-a261fba5028e-parallel-20261117T183612019881881Z.zip`.
+
+Su SHA-256 es
+`b380da5bd291a9623b97bc486a53bc4add13c872d094cbdb8a837c25b54f7f5a`.
+
+Las [tablas y el registro de transición](../../experiments/deliveries/issue-86-parallel-2611/)
+permiten consultar el corte desde el repositorio. Se verificaron la suma
+SHA-256, todos los miembros comprimidos y la extracción. El comando oficial
+`combine` recuperó los 2,611 intentos, volvió a comprobar los hashes,
+recalculó las auditorías independientes y confirmó los 98 éxitos, cuatro
+grafos distintos y una incidencia. Los tres resúmenes individuales se
+regeneraron desde los primarios y coincidieron byte por byte.
+
+Comandos ejecutados con el entorno congelado, después de extraer el ZIP
+en un directorio nuevo y crear un directorio de salida nuevo
+
+```bash
+sha256sum --check FHCP-evaluation-KirbyStone69-45f464ae-50be-441b-b7ff-a261fba5028e-parallel-20261117T183612019881881Z.zip.sha256
+unzip -tq FHCP-evaluation-KirbyStone69-45f464ae-50be-441b-b7ff-a261fba5028e-parallel-20261117T183612019881881Z.zip
+.venv/bin/python -m src.cli.distributed_campaign combine --plan experiments/configs/distributed-fhcp-10x60.json --inputs /tmp/fhcp86-verify-2611/distributed-45f464ae-50be-441b-b7ff-a261fba5028e-KirbyStone69 --output /tmp/fhcp86-recovered-2611
+```
+
+El comando `combine` muestra 60,060 como denominador de la cola del equipo.
+El denominador individual de este corte sigue siendo 11,700. La actualización
+de la agregación conjunta y la aceptación de la condición paralela quedan
+pendientes de revisión.
