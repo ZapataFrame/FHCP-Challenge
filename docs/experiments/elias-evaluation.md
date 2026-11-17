@@ -202,3 +202,18 @@ El ejecutador pausó entre intentos al detectar menos de 2 GiB de RAM disponible
 | `graph35` | 30 | 0 |
 
 Se publicaron el ZIP, su checksum y las tres tablas del corte. SHA-256 `523407de2e23ab831da96314c23db377d6723ba47740c813820c2584aa622d81`. Verifiqué el checksum y las 2,390 entradas del ZIP. Después de extraerlo, `combine` volvió a auditar los 390 intentos y reprodujo el resumen. [ZIP acumulado](https://drive.google.com/file/d/1xpGZnRxuQIt4YZXmgh3NE0nd60-YRLEO/view?usp=drivesdk) · [SHA-256](https://drive.google.com/file/d/1A3YTLtEe8UrMez-QkrxQLjILIzSNmG8V/view?usp=drivesdk) · [Carpeta Elias](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut).
+
+## Sesión 08 · 2026-11-16
+
+Se conciliaron **60 intentos nuevos** en 1 h 00 min 28.26 s. El ejecutador registró `session_limit` y guardó el historial de la sesión.
+
+Acumulado de **450/11,700 intentos**, 7 grafos completos y 1 grafo distinto certificado. Se registran 13 éxitos por intento, 437 agotamientos del solver, 0 errores, 0 timeouts externos y 0 interrupciones. El resto de la cola conserva 11,250 intentos pendientes.
+
+La reanudación continúa con `graph41`, GA, semilla 1006. Avance parcial en `graph41` 30/60.
+
+| Grafo de la sesión | Intentos acumulados | Éxitos certificados acumulados |
+| --- | ---: | ---: |
+| `graph35` | 60 | 0 |
+| `graph41` | 30 | 0 |
+
+Verifiqué las 2,751 entradas del ZIP y su SHA-256 `734651d303db80f10fb2b3b7c2e13395f9af7e8912a67ddb91c04834359f1c8d`. Después de extraerlo, `combine` volvió a auditar los 450 intentos y reprodujo el resumen. El ZIP, su checksum y las tres tablas quedaron guardados en el equipo.
