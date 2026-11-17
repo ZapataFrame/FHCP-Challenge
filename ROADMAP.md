@@ -325,3 +325,8 @@ Los cinco issues fijan la revisión de código, el plan compartido y los destino
 de entrega, con comandos reproducibles para Linux y Windows.
 Pendientes científicos: comprobar cada equipo, ejecutar los lotes, entregar sus
 crudos y agregar/certificar los resultados; la preparación no acredita 60 grafos resueltos.
+
+La [evaluación de Elías](docs/experiments/elias-evaluation.md) del
+[#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) concilió 600 intentos en Windows, con 10 grafos completos y 1 grafo distinto certificado.
+Se verificó la recuperación del ZIP parcial guardado en el equipo. Las próximas
+sesiones y la agregación conjunta siguen pendientes.
