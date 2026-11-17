@@ -1,5 +1,7 @@
 # Evaluación distribuida de Eder · avances de ejecución
 
+> **Estado al cierre de #94 (17 de noviembre de 2026):** este corte ya fue recuperado y agregado con las cinco entregas. El alcance parcial fue aceptado por Arturo. [Resultados conjuntos y decisión de cierre](distributed-evaluation.md). Las referencias a pendientes dentro de las sesiones siguientes describen su estado histórico.
+
 **Responsable:** Eder Omar Zúñiga Zavala · @KirbyStone69.
 **Seguimiento:** [issue #86](https://github.com/ZapataFrame/FHCP-Challenge/issues/86).
 
@@ -96,4 +98,5 @@ El comando oficial `combine` recuperó los 1,188 intentos del ZIP y
 reprodujo los conteos de errores, éxitos y grafos resueltos.
 
 El corte individual aporta tres grafos a la meta del equipo.
-La aceptación y la agregación conjunta quedan pendientes.
+La entrega fue aceptada y agregada en #94; se mantienen los 12 pendientes
+de `graph106` fuera del alcance de esta entrega.

@@ -301,14 +301,15 @@ Esta evidencia no aísla el efecto de cada cambio ni sustituye la comparación M
 
 El ejecutador integrado mediante la [PR #82](https://github.com/ZapataFrame/FHCP-Challenge/pull/82)
 es [reanudable](docs/decisions/distributed-campaigns.md)
-para los 1001 grafos, sin nuevos cambios en algoritmos y sin iniciar la evaluación.
+para los 1001 grafos, sin nuevos cambios en algoritmos. La preparación no inició
+búsquedas; las sesiones posteriores se consolidaron al cierre del #94.
 El [plan 10×60](experiments/configs/distributed-fhcp-10x60.json) incluye todos los
 grafos de la ejecución anterior, seis familias, 10 semillas (1001–1010) y 60 s de solver
 por intento, sin límite de evaluaciones. Sus 60,060 intentos se reparten entre
 las cinco cuentas del equipo (220 para Arturo, 196 para Zapata y 195 para cada integrante restante); el techo agregado
-de búsqueda es 1001 h, sin sobrecarga. Estos conteos corresponden a la cola completa de candidatos; se trabajará por
-sesiones hasta alcanzar 60 grafos distintos certificados, sin exigir agotar
-los 1001. Los pendientes se conservan como tales; no se sustituye ni borra M6.
+de búsqueda es 1001 h, sin sobrecarga. Estos conteos corresponden a la cola completa de candidatos; la meta original era alcanzar
+60 grafos distintos certificados por sesiones, sin exigir agotar los 1001.
+El alcance de entrega se cerró posteriormente con el corte parcial descrito abajo. Los pendientes se conservan como tales; no se sustituye ni borra M6.
 
 El catálogo completo conserva hashes y parser; la selección histórica de nueve
 grafos permanece intacta. Se implementan recuperación sin repetir primarios,
@@ -323,26 +324,19 @@ La preparación 10×60 se sigue en el
 ejecutador integrado de #81/PR #82 y los algoritmos de #79/PR #80.
 Los cinco issues fijan la revisión de código, el plan compartido y los destinos
 de entrega, con comandos reproducibles para Linux y Windows.
-Pendientes científicos: comprobar cada equipo, ejecutar los lotes, entregar sus
-crudos y agregar/certificar los resultados; la preparación no acredita 60 grafos resueltos.
+La [entrega conjunta de #94](docs/experiments/distributed-evaluation.md) recupera
+las cinco entregas de #83–#87, integradas mediante las PR #90–#93 y #95:
+7,383 intentos, 300 éxitos certificados por intento, 14 grafos distintos
+resueltos y 12 incidencias conservadas. Se conciliaron 60 combinaciones en
+121 grafos; cuatro quedaron parciales y 876 sin iniciar. ZIPs, hashes,
+perfiles y tablas sustentan la agregación reproducible; no se lanzaron
+nuevas búsquedas para consolidar.
 
-El [corte parcial de César del #85](docs/experiments/cesar-evaluation.md) se presenta
-para revisión: 1,853 registros, 30 grafos con 60 intentos conciliados y `graph153`
-parcial (53/60), con 90 éxitos certificados en tres grafos distintos y dos
-interrupciones conservadas. El responsable confirmó la subida a su carpeta Drive;
-la recuperación local está verificada. La comprobación de la copia remota,
-la agregación con Arturo y los pendientes de cierre se siguen en el #94; #85 se cerró
-por solicitud de Arturo con alcance limitado a la entrega parcial.
-
-La [evaluación de Elías](docs/experiments/elias-evaluation.md) del
-[#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) concilió 600 intentos en Windows, con 10 grafos completos y 1 grafo distinto certificado.
-Se verificó la recuperación del ZIP parcial guardado en el equipo. Las próximas
-sesiones y la agregación conjunta siguen pendientes.
-
-El [corte de Arturo del #83](docs/experiments/arturo-evaluation.md) entrega
-2,417 intentos auditados, 40 grafos con sus 60 combinaciones conciliadas y
-`graph185` parcial (17/60), con 72 éxitos en cuatro grafos distintos y tres
-interrupciones conservadas. ZIP, checksum, tablas y evidencia se publican en
-`experiments/deliveries/issue-83-partial-2417/`; se verificaron integridad y
-recuperación con `combine`. La agregación conjunta y los pendientes de alcance
-se siguen en #94; esta entrega individual no acredita la meta global.
+Arturo solicitó cerrar esta entrega y documentar que se esperaban
+aproximadamente 20 grafos resueltos. El resultado fue 14: no se alcanzó
+esa referencia aproximada ni la meta original de 60. La
+[decisión de cierre](docs/decisions/distributed-evaluation-cutoff.md) acepta
+este alcance parcial, conserva 52,677 combinaciones pendientes fuera de la
+entrega y no altera el plan. Los resultados y tablas están en
+`experiments/results/team-evaluation-20261117/`; cerrar #94 no completa por
+sí solo M6 ni el informe final.

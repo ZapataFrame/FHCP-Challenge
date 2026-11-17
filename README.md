@@ -925,6 +925,14 @@ documenta el alcance exploratorio y la interpretación de las tablas.
 
 ## Evaluación experimental FHCP
 
+**Entrega cerrada con alcance parcial (17 de noviembre de 2026):**
+[7,383 intentos y 14 grafos distintos certificados](docs/experiments/distributed-evaluation.md).
+Se esperaban aproximadamente 20 al cierre; la meta original de 60 tampoco se
+alcanzó. [Tablas por grafo, integrante y algoritmo](experiments/results/team-evaluation-20261117/tables.md).
+La [decisión de cierre](docs/decisions/distributed-evaluation-cutoff.md) conserva
+los pendientes sin lanzar más búsquedas. Las instrucciones siguientes describen
+el plan original y permiten reproducir su funcionamiento.
+
 El [plan compartido 10×60](experiments/configs/distributed-fhcp-10x60.json) define una cola de
 1001 grafos candidatos, incluidas las instancias medidas anteriormente, con los seis
 algoritmos actuales y 10 semillas (1001–1010). Cada intento dispone de **60 s de

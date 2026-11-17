@@ -1,5 +1,7 @@
 # Evaluación experimental FHCP
 
+> **Cierre posterior:** el [corte aceptado del #94](distributed-evaluation-cutoff.md) conserva este plan y limita la entrega a 7,383 intentos y 14 grafos resueltos. La expectativa aproximada de 20 se registró al cierre; la meta original de 60 no se alcanzó. Las decisiones de preparación siguientes mantienen su contexto histórico.
+
 ## Elección y alcance
 
 El responsable solicita conservar los algoritmos actuales y buscar al menos

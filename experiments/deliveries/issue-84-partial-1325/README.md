@@ -2,7 +2,9 @@
 
 Evidencia de los primeros **1,325 de 11,760 intentos previstos** del
 [issue #84](https://github.com/ZapataFrame/FHCP-Challenge/issues/84).
-Este corte no completa la cola, el objetivo global ni los criterios de cierre.
+Este corte no completa la cola ni el objetivo global. Fue aceptado como
+entrega parcial; la recuperación conjunta y el cierre de alcance se registran
+en [el informe de #94](../../../docs/experiments/distributed-evaluation.md).
 No incluye la campaña histórica 15×30 ni la comparación exploratoria cancelada.
 
 - Responsable: Diego Eduardo Zapata Aguilar · @ZapataFrame.
@@ -85,11 +87,12 @@ Para comprobar el archivo descargado, desde esta carpeta en Linux:
 sha256sum -c FHCP-evaluation-ZapataFrame-45f464ae-50be-441b-b7ff-a261fba5028e-partial-1325.zip.sha256
 ```
 
-## Pendiente de entrega y aceptación
+## Ubicación y aceptación de la entrega
 
-La publicación en GitHub no sustituye la entrega requerida en
-[FHCP-evaluation / Zapata en Drive](https://drive.google.com/drive/folders/1CvuyOAML9oLtvmFrB-rIOGorJOliTwF_).
-Falta subir allí estos cinco archivos, enlazar el ZIP en #84 y obtener la
-verificación de recuperación e integridad de Arturo. Quedan pendientes
-la agregación conjunta y el acuerdo sobre el alcance final si el equipo
-alcanza la meta global. #84 debe permanecer abierto.
+Arturo aceptó el repositorio como ubicación de este paquete, sin exigir una
+segunda copia en Drive. En #94 se verificó el ZIP integrado, su checksum,
+extracción y auditorías, y se combinó con las otras cuatro entregas. Los
+pendientes de `graph104` y la reserva no ejecutada conservan su estado fuera
+del alcance aceptado. El cierre individual de #84 y el de #94 no acreditan
+cumplir la meta original de 60 grafos. Los ZIP y tablas originales permanecen
+sin modificaciones.
