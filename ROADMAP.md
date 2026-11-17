@@ -331,4 +331,10 @@ para revisión: 1,853 registros, 30 grafos con 60 intentos conciliados y `graph1
 parcial (53/60), con 90 éxitos certificados en tres grafos distintos y dos
 interrupciones conservadas. El responsable confirmó la subida a su carpeta Drive;
 la recuperación local está verificada. La comprobación de la copia remota,
-la aceptación del alcance y la agregación con Arturo siguen pendientes; #85 permanece abierto.
+la agregación con Arturo y los pendientes de cierre se siguen en el #94; #85 se cerró
+por solicitud de Arturo con alcance limitado a la entrega parcial.
+
+La [evaluación de Elías](docs/experiments/elias-evaluation.md) del
+[#87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87) concilió 600 intentos en Windows, con 10 grafos completos y 1 grafo distinto certificado.
+Se verificó la recuperación del ZIP parcial guardado en el equipo. Las próximas
+sesiones y la agregación conjunta siguen pendientes.
