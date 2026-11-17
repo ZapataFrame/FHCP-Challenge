@@ -247,3 +247,17 @@ La reanudación continúa con `graph52`, GA, semilla 1006. Avance parcial en `gr
 | `graph52` | 30 | 0 |
 
 Verifiqué las 3,473 entradas del ZIP y su SHA-256 `6065652d412e7159ac82e9d4700d818c632fc57899d1c63b27de04c44a73ad18`. Después de extraerlo, `combine` volvió a auditar los 570 intentos y reprodujo el resumen. El ZIP, su checksum y las tres tablas quedaron guardados en el equipo.
+
+## Sesión 11 · 2026-11-16
+
+Por solicitud de Elías, se detuvo la campaña al corte de 600 intentos completos. La sesión aportó **30 resultados** en 0 h 30 min 14.00 s, medidos desde el inicio de su primer intento hasta el final del último resultado del corte. El intento siguiente, `graph57-ga-1001`, arrancó antes de que llegara la señal de parada. Su registro parcial quedó en la carpeta original para que el ejecutador lo concilie si se reanuda la campaña.
+
+Acumulado de **600/11,700 intentos**, 10 grafos completos y 1 grafo distinto certificado. El corte registra 13 éxitos por intento, 587 agotamientos del solver, 0 errores, 0 timeouts externos y 0 interrupciones entre sus registros auditados. El resto de la cola conserva 11,100 intentos pendientes.
+
+El próximo registro del plan es `graph57`, GA, semilla 1001. Todos los grafos iniciados quedaron completos.
+
+| Grafo de la sesión | Intentos acumulados | Éxitos certificados acumulados |
+| --- | ---: | ---: |
+| `graph52` | 60 | 0 |
+
+Verifiqué las 3,654 entradas del ZIP y su SHA-256 `5d02eb32701b6999a3ee54948321dbbc32b4447440348c84c9720a63aade3721`. Después de extraerlo, `combine` volvió a auditar los 600 intentos y reprodujo el resumen. El ZIP, su checksum y las tres tablas quedaron guardados en el equipo.
