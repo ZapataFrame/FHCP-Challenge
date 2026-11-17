@@ -1,5 +1,7 @@
 # Evaluación distribuida FHCP de Elías
 
+> **Estado al cierre de #94 (17 de noviembre de 2026):** este corte ya fue recuperado y agregado con las cinco entregas. El alcance parcial fue aceptado por Arturo. [Resultados conjuntos y decisión de cierre](distributed-evaluation.md). Las referencias a pendientes dentro de las sesiones siguientes describen su estado histórico.
+
 **Responsable** Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON.
 
 **Seguimiento** [Issue #87](https://github.com/ZapataFrame/FHCP-Challenge/issues/87).
@@ -261,3 +263,12 @@ El próximo registro del plan es `graph57`, GA, semilla 1001. Todos los grafos i
 | `graph52` | 60 | 0 |
 
 Verifiqué las 3,654 entradas del ZIP y su SHA-256 `5d02eb32701b6999a3ee54948321dbbc32b4447440348c84c9720a63aade3721`. Después de extraerlo, `combine` volvió a auditar los 600 intentos y reprodujo el resumen. El ZIP, su checksum y las tres tablas quedaron guardados en el equipo.
+
+## Entrega final del corte aceptado
+
+El ZIP de 600 intentos, su SHA-256 y las tres tablas están en
+[la carpeta de Elías](https://drive.google.com/drive/folders/1uNyBfrIoGtrQIRzPa-XLjbJPOGR2j7ut).
+En #94 se recuperó el [ZIP](https://drive.google.com/file/d/1a7I_tBOMzz51mbZYSOk0jL5dQyn79NdQ/view),
+se comprobó el checksum ya registrado y se agregaron los 600 primarios,
+con 13 éxitos en graph10. El historial de sesiones y el intento posterior
+fuera del paquete se describen en el informe conjunto.

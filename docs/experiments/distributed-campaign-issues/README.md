@@ -1,5 +1,7 @@
 # Evaluación experimental FHCP: responsables y entregas
 
+> **Estado al 17 de noviembre de 2026:** las cinco asignaciones individuales se cerraron con entregas parciales. [#94 y resultados conjuntos](../distributed-evaluation.md) registra la recuperación, los 14 grafos certificados y el alcance final aceptado. Las instrucciones siguientes conservan el protocolo original; Arturo y Zapata entregaron sus paquetes en el repositorio.
+
 Cada issue contiene su lista exacta de grafos, instalación desde un checkout
 nuevo, comandos Linux/PowerShell, sesiones de 60 minutos y reanudación.
 El protocolo es **10 semillas (1001–1010) y hasta 60 segundos por intento**.

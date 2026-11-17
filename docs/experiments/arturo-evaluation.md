@@ -1,5 +1,7 @@
 # Avance parcial de la evaluación FHCP · Arturo · 2026-11-16
 
+> **Estado al cierre de #94 (17 de noviembre de 2026):** este corte ya fue recuperado y agregado con las cinco entregas. El alcance parcial fue aceptado por Arturo. [Resultados conjuntos y decisión de cierre](distributed-evaluation.md). Las referencias a pendientes dentro de las sesiones siguientes describen su estado histórico.
+
 **Responsable:** Junior Arturo Vázquez Leonel · @Arturo2430.
 
 Entrega del corte parcial del [issue #83](https://github.com/ZapataFrame/FHCP-Challenge/issues/83). El cierre de esta entrega individual no implica completar la cola ni alcanzar la meta global. La agregación y decisiones sobre los pendientes continúan en [#94](https://github.com/ZapataFrame/FHCP-Challenge/issues/94).

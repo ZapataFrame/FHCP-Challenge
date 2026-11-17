@@ -1,11 +1,12 @@
 # Evaluación FHCP de César: entrega parcial
 
+> **Estado al cierre de #94 (17 de noviembre de 2026):** este corte ya fue recuperado y agregado con las cinco entregas. El alcance parcial fue aceptado por Arturo. [Resultados conjuntos y decisión de cierre](distributed-evaluation.md). Las referencias a pendientes dentro de las sesiones siguientes describen su estado histórico.
+
 **Responsable:** César Euresti · @cesar-upv. **Seguimiento:** [issue #85](https://github.com/ZapataFrame/FHCP-Challenge/issues/85), sin milestone nuevo y separado de #71/M6.
 
-La ejecución está detenida por solicitud del responsable. Se presentan para revisión
-30 grafos con sus 60 registros conciliados y `graph153` parcial. No se ha acordado
-todavía con Arturo que este corte constituya la entrega final. El issue permanece
-abierto, pendiente de aceptación del alcance y agregación conjunta.
+La ejecución está detenida por solicitud del responsable. Se aceptó como entrega
+individual el corte de 30 grafos con sus 60 registros conciliados y `graph153`
+parcial; el issue #85 se cerró y el paquete se incorporó a la agregación de #94.
 
 ## Procedencia y entorno
 
@@ -127,13 +128,11 @@ desde la carpeta donde estén juntos ZIP y checksum, conservando sus nombres.
 El denominador 60,060 pertenece al plan del equipo completo: los otros cuatro
 miembros aparecen ausentes y pendientes; no se combinó esta entrega con la suya.
 
-**No se ha descargado ni verificado la copia remota de Drive.** El checksum y la
-recuperación acreditados corresponden al ZIP local que el responsable informó
-haber subido. Arturo debe comprobar la copia descargada, incorporar el paquete
-a la agregación conjunta y acordar el alcance final y los pendientes de `graph153`.
-La captura acredita lo mostrado por el responsable, no sustituye esa comprobación.
+En #94 se recuperó el paquete de Drive, se comprobó su SHA-256 y se auditó
+junto con las otras cuatro entregas; las celdas coinciden con el resumen original.
+`graph153` conserva sus siete combinaciones pendientes, fuera del alcance aceptado.
 
-## Limitaciones y aceptación pendiente
+## Limitaciones y alcance aceptado
 
 Se trata de un corte de una cola asignada, detenido por decisión del responsable,
 no de una selección representativa ni de una campaña completa sobre los 1001
@@ -141,7 +140,6 @@ grafos. Se conservan presupuestos, semillas, hardware y errores para interpretar
 el corte. No se normalizan tiempos entre máquinas ni se atribuye superioridad
 general a una familia.
 
-Esta entrega aporta tres grafos distintos a la revisión del equipo; por sí sola
-no acredita la meta global de 60 ni completa M6. Faltan la aceptación del alcance
-parcial, la recuperación remota y agregación conjunta, y la revisión de esta
-evidencia antes de plantear el cierre del #85.
+Esta entrega aporta tres grafos distintos al total conjunto de 14. Su alcance
+parcial está aceptado; #94 registra la recuperación, agregación y decisión de
+cierre sin alcanzar la meta original de 60 ni completar por ello M6.
