@@ -9,3 +9,10 @@ data/raw/** -text
 # Frozen experimental CSV snapshots are checksummed byte for byte.
 experiments/configs/near-miss-expanded-v4/**/*.csv -text
 experiments/configs/near-miss-expanded-v4/selection.csv -text
+
+# Preserve frozen report inputs and provided template bytes.
+docs/latex/tables/*.csv -text
+docs/latex/template/provided-template.tex -text
+docs/research/evidence/m6/*.csv -text
+experiments/analysis/closed-explorations-20261117/** -text
+experiments/results/team-evaluation-consolidated-20261117/*.csv -text

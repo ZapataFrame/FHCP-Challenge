@@ -1104,3 +1104,31 @@ el certificado y el registro completo. [Guía del código de entrega](docs/submi
 ```bash
 python run.py --instance graph2 --algorithm abc --seed 42 --seconds 30
 ```
+
+## Informe técnico y entrega final · M7
+
+[PDF final de 34 páginas](docs/latex/fhcp-report.pdf), con **149 grafos evaluados
+y 22 grafos distintos certificados**. Las gráficas acumuladas incluyen las tres
+entregas; tasas y tiempos conservan sus protocolos. La evaluación distribuida
+aporta 15 grafos, la exploración guiada dos y la reparación v4 cinco.
+El corte está cerrado y las combinaciones no ejecutadas no se retomarán.
+
+La [carpeta para entregar al profesor](deliverables/fhcp-final-delivery) contiene
+únicamente el PDF y el ZIP del código ejecutable: seis algoritmos, los 1001 grafos,
+exportación de rutas y guía Linux/Windows. El paquete fue verificado desde una
+extracción limpia y sus 1,322 pruebas pasaron.
+
+Las fuentes editables y datos de respaldo permanecen en el repositorio. La
+[guía del informe](docs/latex/README.md) documenta las dependencias y reproducción:
+
+```bash
+python scripts/build_report_assets.py
+cd docs/latex
+latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build report.tex
+```
+
+Las figuras se regeneraron de forma determinista y el PDF se compiló sin citas
+pendientes ni desbordamientos, con revisión visual de sus 34 páginas.
+[Procedencia](docs/latex/provenance.json), [hashes](docs/latex/asset-manifest.json)
+y [verificación](docs/latex/verification.json) identifican la evidencia.
+La integración del #97 completa los criterios documentados de M7.
