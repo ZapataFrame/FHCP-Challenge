@@ -99,7 +99,8 @@ def _run(args: argparse.Namespace) -> dict:
     try:
         guided_name = spec.name.removesuffix("_v1") + "_graph_guided_v2"
         enhanced_name = spec.name.removesuffix("_v1") + "_enhanced_v3"
-        if args.variant is not None and args.variant not in (spec.name, guided_name, enhanced_name):
+        repair_name = spec.name.removesuffix("_v1") + "_repair_v4"
+        if args.variant is not None and args.variant not in (spec.name, guided_name, enhanced_name, repair_name):
             raise CLIConfigurationError("invalid_variant", "variant", f"Expected variant {spec.name}, {guided_name} or {enhanced_name}.")
         incompatible = sorted(requested.keys() - set(spec.options + spec.optional_options))
         if incompatible:

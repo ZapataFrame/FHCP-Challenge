@@ -1079,3 +1079,28 @@ y `handoff --plan NUEVO_PLAN.json --output NUEVOS_BORRADORES`; no reemplaza plan
 `prepare --member-graphs Arturo2430=220` permite reservar una cantidad de grafos
 para un integrante y balancear el resto. El plan actual aplica esa cuota por
 solicitud del responsable.
+
+## Reparación exploratoria v4
+
+Las seis familias admiten reparación dirigida a conexiones faltantes y cierre
+mediante tres segmentos/rotaciones; ABC y DE incorporan empates limitados.
+Son opciones explícitas y conservan las variantes anteriores cuando se desactivan.
+[Políticas y consecuencias](docs/decisions/cycle-repair-v4.md),
+[presets](experiments/configs/search-repair-v4-presets.json) y
+[pruebas, resultados cortos y comandos](docs/experiments/cycle-repair-v4.md).
+La comprobación corta mejoró el costo en algunos pares, sin ciclos nuevos;
+no acredita superioridad ni modifica el consolidado del informe.
+
+La [evaluación ampliada](docs/experiments/expanded-near-miss-v4.md) prepara
+65 grafos seleccionados por costo previo 1–3 o éxito reportado por el otro equipo.
+El corte cerró en 2,976 intentos, 11 éxitos y cinco grafos distintos certificados;
+la entrega final y la evidencia se consolidan en #97, sin continuación prevista.
+
+## Ejecutador portable de entrega
+
+`run.py` aplica los presets v4 y exporta el arreglo de etiquetas originales,
+el certificado y el registro completo. [Guía del código de entrega](docs/submission-code.md).
+
+```bash
+python run.py --instance graph2 --algorithm abc --seed 42 --seconds 30
+```

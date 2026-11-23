@@ -1,0 +1,26 @@
+{
+  "plan_sha256": "aabcf4b7ceafe58d3ffacee695c4b44c774a8e610fd64a4cded7067795e626cb",
+  "instances": 65,
+  "unique_attempts": 3900,
+  "cost_counts": {
+    "1": 41,
+    "2": 15,
+    "3": 7,
+    "4": 1,
+    "5": 1
+  },
+  "peer_only_pending": 10,
+  "new_algorithm_runs_started": 0,
+  "source_inventory_sha256": "b46c82cbd0f9e6751f5e5cc8bcf184dc91a6f94a733fc73b56ab2a9fb02487b0",
+  "same_solvers_as_prepared_v4": true,
+  "original_campaign_sources_unchanged": true,
+  "new_output_exists": false,
+  "targeted_tests_passed": 11,
+  "check_plan_passed": true,
+  "cpus": [
+    0,
+    2,
+    4,
+    6
+  ]
+}

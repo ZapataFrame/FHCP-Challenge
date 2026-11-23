@@ -12,6 +12,7 @@ from src.graphs import Graph
 
 from .graph_guidance import resolve_search_options
 from .sparse_pheromone import EdgePheromone, initialize_sparse
+from .cycle_repair import REPAIR_OPTIONS, repair_candidate, resolve_repair_options
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 
 AS_VARIANT = "ant_system_missing_pairs_v1"
@@ -39,6 +40,8 @@ def resolve_as_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     if not isinstance(parameters, Mapping):
         raise ASConfigurationError("invalid_parameters", None, "Parameters must be a mapping.")
     values = dict(parameters)
+    repair_options = resolve_repair_options(values, ASConfigurationError)
+    values = {k: v for k, v in values.items() if k not in REPAIR_OPTIONS}
     if any(not isinstance(key, str) for key in values):
         raise ASConfigurationError("invalid_parameters", None, "Parameter names must be strings.")
     unknown = sorted(values.keys() - (set(_PARAMETERS) | {"construction", "pheromone_storage"}))
@@ -80,6 +83,7 @@ def resolve_as_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
         if type(storage) is not str or storage not in ("all_pairs", "edges"):
             raise ASConfigurationError("invalid_parameter", "pheromone_storage", "Expected all_pairs or edges.")
         effective["pheromone_storage"] = storage
+    effective.update(repair_options)
     return effective
 
 
@@ -284,6 +288,10 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
             cost = run.evaluate(route, evaluate_cost)
             if cost is None:
                 return run.finish()
+            if parameters.get("repair_steps", 0):
+                route, cost = repair_candidate(graph, route, cost, run, parameters)
+                if cost is None:
+                    return run.finish()
             tours.append((route, cost))
             run.record_item()
             if cost == 0:

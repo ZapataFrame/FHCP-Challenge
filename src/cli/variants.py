@@ -28,14 +28,14 @@ VARIANTS = {
         {"tournament": "lowest_population_index", "elites": "stable_order"},
         ("population_size", "tournament_size", "crossover_rate", "mutation_rate", "elite_count"),
         genetic.resolve_ga_parameters, genetic.solve_ga,
-        optional_options=("initialization", "guided_move_rate"),
+        optional_options=("repair_steps", "repair_threshold", "initialization", "guided_move_rate"),
     ),
     "sa": Variant(
         "SA", annealing.SA_VARIANT, "annealing", "move", "uniform_permutation",
         {"current": "accept_equal_cost"},
         ("initial_temperature", "cooling_factor", "minimum_temperature", "moves_per_temperature"),
         annealing.resolve_sa_parameters, annealing.solve_sa,
-        optional_options=("initialization", "guided_move_rate", "cost_mode", "incremental_check_interval", "reheat_after"),
+        optional_options=("repair_steps", "repair_threshold", "initialization", "guided_move_rate", "cost_mode", "incremental_check_interval", "reheat_after"),
     ),
     "as": Variant(
         "ACO", ant_system.AS_VARIANT, "ant_system", "round", "constant_pheromone_uniform_ant_starts",
@@ -43,26 +43,26 @@ VARIANTS = {
         ("ant_count", "alpha", "beta", "rho", "q", "epsilon",
          "initial_pheromone", "pheromone_min", "pheromone_max"),
         ant_system.resolve_as_parameters, ant_system.solve_as,
-        optional_options=("construction", "pheromone_storage"),
+        optional_options=("repair_steps", "repair_threshold", "construction", "pheromone_storage"),
     ),
     "abc": Variant(
         "ABC", abc.ABC_VARIANT, "abc", "abc_cycle", "independent_uniform_permutations",
         {"source": "keep_current_on_equal_cost", "scout": "lowest_source_index_at_max_trials"},
         ("source_count", "limit"), abc.resolve_abc_parameters, abc.solve_abc,
-        optional_options=("initialization", "guided_move_rate", "cost_mode", "incremental_check_interval"),
+        optional_options=("repair_steps", "repair_threshold", "neutral_limit", "initialization", "guided_move_rate", "cost_mode", "incremental_check_interval"),
     ),
     "de": Variant(
         "DE", differential.DE_VARIANT, "differential", "generation", "uniform_real_keys_0_1",
         {"target": "keep_current_on_equal_cost", "decoder": "lowest_vertex_index"},
         ("population_size", "differential_weight", "crossover_rate"),
-        differential.resolve_de_parameters, differential.solve_de, uses_real_keys=True, optional_options=("initialization",),
+        differential.resolve_de_parameters, differential.solve_de, uses_real_keys=True, optional_options=("repair_steps", "repair_threshold", "neutral_limit", "initialization",),
     ),
     "pso": Variant(
         "PSO", particle_swarm.PSO_VARIANT, "particle_swarm", "round",
         "uniform_real_keys_0_1_and_centered_uniform_velocities_with_optional_clip",
         {"personal": "keep_previous_on_equal_cost", "global": "first_seen", "decoder": "lowest_vertex_index"},
         ("swarm_size", "inertia", "cognitive_coefficient", "social_coefficient", "velocity_limit"),
-        particle_swarm.resolve_pso_parameters, particle_swarm.solve_pso, uses_real_keys=True, optional_options=("initialization",),
+        particle_swarm.resolve_pso_parameters, particle_swarm.solve_pso, uses_real_keys=True, optional_options=("repair_steps", "repair_threshold", "initialization",),
     ),
 }
 
@@ -73,7 +73,7 @@ CONFIGURATION_ERRORS = (
 
 INTEGER_OPTIONS = frozenset({
     "population_size", "tournament_size", "elite_count", "moves_per_temperature",
-    "ant_count", "source_count", "limit", "swarm_size", "incremental_check_interval", "reheat_after",
+    "ant_count", "source_count", "limit", "swarm_size", "incremental_check_interval", "reheat_after", "repair_steps", "repair_threshold", "neutral_limit",
 })
 
 
@@ -92,7 +92,8 @@ def effective_variant(spec: Variant, parameters: Mapping) -> Variant:
     construction = parameters.get("construction") == "neighbor_guided"
     enhanced = (parameters.get("cost_mode") == "incremental" or parameters.get("reheat_after", 0) > 0
                 or parameters.get("pheromone_storage") == "edges")
-    if not (greedy or guided or construction or enhanced):
+    repaired = parameters.get("repair_steps", 0) > 0 or parameters.get("neutral_limit", 0) > 0
+    if not (greedy or guided or construction or enhanced or repaired):
         return spec
     initialization = spec.initialization
     if greedy:
@@ -101,6 +102,9 @@ def effective_variant(spec: Variant, parameters: Mapping) -> Variant:
             initialization += "_encoded_as_rank_keys"
     if construction:
         initialization = "constant_pheromone_neighbor_guided_ant_tours"
-    suffix = "_enhanced_v3" if enhanced else "_graph_guided_v2"
-    return replace(spec, name=spec.name.removesuffix("_v1") + suffix,
+    suffix = "_repair_v4" if repaired else ("_enhanced_v3" if enhanced else "_graph_guided_v2")
+    ties = dict(spec.ties)
+    if parameters.get("neutral_limit", 0) > 0:
+        ties["source" if spec.family == "ABC" else "target"] = "bounded_neutral_replacement_without_resetting_stagnation"
+    return replace(spec, ties=ties, name=spec.name.removesuffix("_v1") + suffix,
                    initialization=initialization)

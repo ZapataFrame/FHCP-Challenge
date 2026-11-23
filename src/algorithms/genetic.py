@@ -8,6 +8,7 @@ from src.evaluation import evaluate_cost
 from src.graphs import Graph, GraphError
 
 from .graph_guidance import greedy_route, guided_inversion, resolve_search_options
+from .cycle_repair import REPAIR_OPTIONS, repair_candidate, resolve_repair_options
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .permutation import initialize_route, order_crossover, swap_mutation
 
@@ -36,6 +37,8 @@ def resolve_ga_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     if not isinstance(parameters, Mapping):
         raise GAConfigurationError("invalid_parameters", None, "Parameters must be a mapping.")
     values = dict(parameters)
+    repair_options = resolve_repair_options(values, GAConfigurationError)
+    values = {k: v for k, v in values.items() if k not in REPAIR_OPTIONS}
     allowed = {"population_size", "tournament_size", "crossover_rate", "mutation_rate", "elite_count", "initialization", "guided_move_rate"}
     if any(not isinstance(key, str) for key in values):
         raise GAConfigurationError("invalid_parameters", None, "Parameter names must be strings.")
@@ -63,7 +66,7 @@ def resolve_ga_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     if type(elites) is not int or not 0 <= elites < size:
         raise GAConfigurationError("invalid_parameter", "elite_count", "Elite count must be an integer in [0, population_size - 1].")
     return {"population_size": size, "tournament_size": tournament, **rates, "elite_count": elites,
-            **resolve_search_options(values, GAConfigurationError, moves=True)}
+            **resolve_search_options(values, GAConfigurationError, moves=True), **repair_options}
 
 
 def _tournament(population: list[Individual], size: int, run: SolverRun) -> tuple[int, ...]:
@@ -90,6 +93,10 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
         cost = run.evaluate(route, evaluate_cost)
         if cost is None:
             return run.finish()
+        if parameters.get("repair_steps", 0):
+            route, cost = repair_candidate(graph, route, cost, run, parameters)
+            if cost is None:
+                return run.finish()
         population.append((tuple(route), cost))
         run.record_item()
         if cost == 0:
@@ -130,6 +137,10 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
             cost = run.evaluate(route, evaluate_cost)
             if cost is None:
                 return run.finish()
+            if parameters.get("repair_steps", 0):
+                route, cost = repair_candidate(graph, route, cost, run, parameters)
+                if cost is None:
+                    return run.finish()
             next_population.append((tuple(route), cost))
             run.record_item()
             if cost == 0:
@@ -150,7 +161,7 @@ def solve_ga(
 ) -> SolverResult:
     """Run GA_VARIANT with private PCG64, stored costs and independent certification.
 
-    No files, certificates, cache, repair, restarts or global RNG are used.
+    No files, certificates, cache or global RNG are used. Optional repair shares the run budget.
     Limits are cooperative and include initialization and cycle certification.
     Only complete replacement counts as a generation. See ga-baseline.md.
     """

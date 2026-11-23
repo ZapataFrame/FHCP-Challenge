@@ -5,3 +5,7 @@ docs/decisions/*.json text eol=lf
 
 # Preserve the original FHCP payload and its checksums without EOL conversion.
 data/raw/** -text
+
+# Frozen experimental CSV snapshots are checksummed byte for byte.
+experiments/configs/near-miss-expanded-v4/**/*.csv -text
+experiments/configs/near-miss-expanded-v4/selection.csv -text

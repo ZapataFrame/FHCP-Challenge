@@ -106,7 +106,13 @@ def test_approved_budget_is_time_only_and_10_seeds(setup):
 def test_current_shared_plan_preserves_graphs_and_solver_parameters():
     original = read_json(ROOT / 'experiments/configs/distributed-fhcp-15x30.json')
     current = read_json(ROOT / 'experiments/configs/distributed-fhcp-10x60.json')
-    check_installation(current)
+    # The accepted campaign must retain its historical source binding. A new
+    # solver checkout must reject it rather than silently rebind old evidence.
+    if source_inventory(ROOT) == current['source_sha256']:
+        check_installation(current)
+    else:
+        with pytest.raises(ValueError, match='Source code changed'):
+            check_installation(current)
     assert current['campaign_id'] != original['campaign_id']
     assert current['plan_sha256'] != original['plan_sha256']
     assert current['assignments'] == original['assignments']

@@ -12,6 +12,7 @@ from src.evaluation import evaluate_cost
 from src.graphs import Graph
 
 from .graph_guidance import greedy_keys, resolve_search_options
+from .cycle_repair import REPAIR_OPTIONS, repair_candidate, resolve_repair_options, encode_route
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .real_keys import KeyDecodingError, decode_real_keys
 
@@ -34,6 +35,8 @@ def resolve_pso_parameters(parameters: Mapping[str, object]) -> dict[str, int | 
     if not isinstance(parameters, Mapping):
         raise PSOConfigurationError("invalid_parameters", None, "Parameters must be a mapping.")
     values = dict(parameters)
+    repair_options = resolve_repair_options(values, PSOConfigurationError)
+    values = {k: v for k, v in values.items() if k not in REPAIR_OPTIONS}
     coefficients = ("inertia", "cognitive_coefficient", "social_coefficient")
     required = ("swarm_size", *coefficients)
     allowed = {*required, "velocity_limit", "initialization"}
@@ -66,6 +69,7 @@ def resolve_pso_parameters(parameters: Mapping[str, object]) -> dict[str, int | 
             raise PSOConfigurationError("invalid_parameter", name, "Velocity limit must be positive or None.")
         effective[name] = number
     effective.update(resolve_search_options(values, PSOConfigurationError, moves=False))
+    effective.update(repair_options)
     return effective
 
 
@@ -140,9 +144,18 @@ def _search(graph: Graph, parameters: dict[str, int | float | None], run: Solver
         _require_finite(position)
         if not run.checkpoint():
             return run.finish()
-        cost = run.evaluate(decode_real_keys(n, position), evaluate_cost)
+        route = decode_real_keys(n, position)
+        cost = run.evaluate(route, evaluate_cost)
         if cost is None:
             return run.finish()
+        if parameters.get("repair_steps", 0):
+            original_route = route
+            route, cost = repair_candidate(graph, route, cost, run, parameters)
+            if cost is None:
+                return run.finish()
+            if route != original_route:
+                position = encode_route(route, position)
+                velocity = np.zeros_like(velocity)
         run.record_item()
         if cost == 0:
             return run.certify_best()
@@ -166,9 +179,18 @@ def _search(graph: Graph, parameters: dict[str, int | float | None], run: Solver
             position, velocity = _advance(particle, frozen_global, parameters, run.rng)
             if not run.checkpoint():
                 return run.finish()
-            cost = run.evaluate(decode_real_keys(n, position), evaluate_cost)
+            route = decode_real_keys(n, position)
+            cost = run.evaluate(route, evaluate_cost)
             if cost is None:
                 return run.finish()
+            if parameters.get("repair_steps", 0):
+                original_route = route
+                route, cost = repair_candidate(graph, route, cost, run, parameters)
+                if cost is None:
+                    return run.finish()
+                if route != original_route:
+                    position = encode_route(route, position)
+                    velocity = np.zeros_like(velocity)
             run.record_item()
             if cost == 0:
                 return run.certify_best()
