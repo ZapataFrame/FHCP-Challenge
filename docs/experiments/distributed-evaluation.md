@@ -1,3 +1,5 @@
+> Resultado consolidado para el informe: [evaluación del equipo](distributed-evaluation-consolidated.md). Este documento conserva el corte aceptado de #94.
+
 # Cierre de la evaluación distribuida FHCP · corte del 17 de noviembre de 2026
 
 **Responsable de consolidación:** Junior Arturo Vázquez Leonel · @Arturo2430.

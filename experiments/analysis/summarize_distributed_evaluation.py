@@ -143,7 +143,10 @@ def build(combined, packages_path, output):
     for r in member_rows:
         text += f"| {r['member']} | {r['attempted']} | {r['complete_graphs']} | {r['partial_graphs']} | {r['solved_graphs']} | {r['successes']} | {r['errors']} | {r['pending']} |\n"
     text += f"\n## Por algoritmo: {len(complete)} grafos con las {per_graph_planned} combinaciones conciliadas\n\n"
-    text += "La cobertura es balanceada por algoritmo; los errores permanecen en el denominador. Los equipos tienen hardware distinto.\n\n"
+    timing_note = "Los equipos tienen hardware distinto."
+    if any("parallel_up_to_4_workers" in p.get("execution_modes", []) for p in packages["packages"]):
+        timing_note = "Los equipos tienen hardware distinto; Eder aporta modos serial y paralelo. Las medias mezcladas son descriptivas y no comparan eficiencia."
+    text += "La cobertura es balanceada por algoritmo; los errores permanecen en el denominador. " + timing_note + "\n\n"
     text += "| Algoritmo | Intentos | Éxitos | Grafos resueltos | Incidencias | Media de proceso (s) | Duraciones disponibles |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n"
     for r in algorithm_rows:
         if r["member"] == "ALL" and r["scope"] == "complete_graphs_only":

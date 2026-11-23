@@ -13,7 +13,7 @@ La preparación del repositorio está completada. M1 reúne las seis entregas do
 | [M4 · Algoritmo genético base](https://github.com/ZapataFrame/FHCP-Challenge/milestone/4) | Implementar GA y una ejecución reproducible mediante CLI. | Completado al integrar la [PR #48](https://github.com/ZapataFrame/FHCP-Challenge/pull/48) |
 | [M5 · Metaheurísticas adicionales](https://github.com/ZapataFrame/FHCP-Challenge/milestone/5) | Implementar SA, ACO, Bee Colony, DE y PSO bajo el contrato común. | Completado al integrar la entrega del [#56](https://github.com/ZapataFrame/FHCP-Challenge/issues/56) |
 | [M6 · Benchmarking reproducible](https://github.com/ZapataFrame/FHCP-Challenge/milestone/6) | Ejecutar comparativas, conservar resultados y generar tablas y gráficos frente a referencias FHCP. | Completado al integrar PR #78 y verificar el cierre de #67–#71; campaña #70 integrada (1,044 procesos), contraste, auditoría y reproducción comprobados |
-| [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Pendiente |
+| [M7 · Informe y entrega](https://github.com/ZapataFrame/FHCP-Challenge/milestone/7) | Integrar la plantilla LaTeX, redactar el informe y verificar el PDF y las instrucciones de reproducción. | Entrega de 34 páginas y código verificados; la integración del #97 completa M7, con 22 grafos certificados acumulados |
 
 ## Investigación
 
@@ -30,7 +30,7 @@ Formato de entrega: [guía de investigación](docs/research/README.md).
 | Módulo evolutivo, heurísticas y fitness | Eder Omar Zúñiga Zavala · @KirbyStone69 | [#5](https://github.com/ZapataFrame/FHCP-Challenge/issues/5) | [Documento](docs/research/evolution-and-fitness.md) · [PR #14](https://github.com/ZapataFrame/FHCP-Challenge/pull/14) |
 | Métricas de evaluación en IA | Elías de Jesús Zúñiga de León · @ELIASDEJESUSZUNIGADELEON | [#6](https://github.com/ZapataFrame/FHCP-Challenge/issues/6) | [Documento](docs/research/evaluation-metrics.md) · [PR #13](https://github.com/ZapataFrame/FHCP-Challenge/pull/13) |
 
-M6 se desglosa en los issues #67–#71, detallados en [benchmarking reproducible](#benchmarking-reproducible). M7 se desglosará al concretar su alcance. Los criterios de cierre de cada etapa están en su milestone.
+M6 se desglosa en los issues #67–#71, detallados en [benchmarking reproducible](#benchmarking-reproducible). M7 se entrega mediante el [issue #97](https://github.com/ZapataFrame/FHCP-Challenge/issues/97), con PDF, fuentes y reproducción verificados. Los criterios de cierre de cada etapa están en su milestone.
 
 El [entregable del issue #4](docs/research/fhcp-challenge.md) incluye fuentes, capturas, inspección documental del archivo oficial y propuestas para M2/M6. La [PR #9](https://github.com/ZapataFrame/FHCP-Challenge/pull/9) registra la entrega y sus correcciones de revisión; el estado de integración y cierre se consulta en la PR y el issue #4. El cierre de M1 requiere las seis entregas y los criterios de sus issues. No se han completado M2 ni M3 por inspeccionar archivos durante la investigación.
 
@@ -357,3 +357,12 @@ empates acotados en ABC/DE, presets, pruebas y ejecutador portable. Las variante
 anteriores conservan su comportamiento al desactivar las opciones. La evidencia
 experimental se entrega por separado en #97: el corte v4 cerró en 2,976 intentos,
 11 éxitos, cinco grafos distintos y cuatro interrupciones, sin continuación prevista.
+
+## Cierre de la entrega final · M7
+
+El #97 reúne PDF de 34 páginas, código ejecutable empaquetado y fuentes de
+reproducción. Las gráficas acumuladas muestran 22 grafos certificados de 149
+evaluados: 15 de la evaluación distribuida, dos de la exploración guiada y cinco
+de v4. Los protocolos, errores y combinaciones no ejecutadas se conservan por
+separado; no se retomarán campañas. El PDF y el ZIP de código se verificaron
+antes de publicar. Los activos son regenerables con los comandos del README.
