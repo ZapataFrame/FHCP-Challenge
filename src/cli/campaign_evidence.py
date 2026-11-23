@@ -65,12 +65,14 @@ def audit_attempt(directory, plan, key, graph=None, root=ROOT):
         modules = {'implementation_version': f'src/algorithms/{spec.module}.py',
                    'fitness_version': 'src/evaluation/cost.py', 'validator_version': 'src/evaluation/cycle.py',
                    'instrumentation_version': 'src/algorithms/execution.py'}
-        if spec.name.endswith(('_graph_guided_v2', '_enhanced_v3')):
+        if spec.name.endswith(('_graph_guided_v2', '_enhanced_v3', '_repair_v4')):
             modules['search_operator_version'] = 'src/algorithms/graph_guidance.py'
         if solver['parameters'].get('cost_mode') == 'incremental':
             modules['local_moves_version'] = 'src/algorithms/local_moves.py'
         if solver['parameters'].get('pheromone_storage') == 'edges':
             modules['pheromone_storage_version'] = 'src/algorithms/sparse_pheromone.py'
+        if spec.name.endswith("_repair_v4"):
+            modules["repair_operator_version"] = "src/algorithms/cycle_repair.py"
         if spec.uses_real_keys:
             modules['decoder_version'] = 'src/algorithms/real_keys.py'
         for field, module in modules.items():

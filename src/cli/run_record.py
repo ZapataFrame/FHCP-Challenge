@@ -136,12 +136,14 @@ def _procedure(root: Path, variant: Variant, parameters: dict | None, missing: l
         ("validator_version", "evaluation/cycle.py"),
         ("instrumentation_version", "algorithms/execution.py"),
     ]
-    if variant.name.endswith(("_graph_guided_v2", "_enhanced_v3")):
+    if variant.name.endswith(("_graph_guided_v2", "_enhanced_v3", "_repair_v4")):
         modules.append(("search_operator_version", "algorithms/graph_guidance.py"))
     if parameters and parameters.get("cost_mode") == "incremental":
         modules.append(("local_moves_version", "algorithms/local_moves.py"))
     if parameters and parameters.get("pheromone_storage") == "edges":
         modules.append(("pheromone_storage_version", "algorithms/sparse_pheromone.py"))
+    if variant.name.endswith("_repair_v4"):
+        modules.append(("repair_operator_version", "algorithms/cycle_repair.py"))
     if variant.uses_real_keys:
         modules.append(("decoder_version", "algorithms/real_keys.py"))
     for field, module in modules:

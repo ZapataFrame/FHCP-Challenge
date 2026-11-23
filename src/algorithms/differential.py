@@ -11,6 +11,7 @@ from src.evaluation import evaluate_cost
 from src.graphs import Graph
 
 from .graph_guidance import greedy_keys, resolve_search_options
+from .cycle_repair import REPAIR_OPTIONS, repair_candidate, resolve_repair_options, resolve_neutral_option, encode_route
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .real_keys import KeyDecodingError, decode_real_keys
 
@@ -33,6 +34,9 @@ def resolve_de_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     if not isinstance(parameters, Mapping):
         raise DEConfigurationError("invalid_parameters", None, "Parameters must be a mapping.")
     values = dict(parameters)
+    repair_options = resolve_repair_options(values, DEConfigurationError)
+    repair_options.update(resolve_neutral_option(values, DEConfigurationError))
+    values = {k: v for k, v in values.items() if k not in REPAIR_OPTIONS and k != 'neutral_limit'}
     names = ("population_size", "differential_weight", "crossover_rate")
     if any(not isinstance(key, str) for key in values):
         raise DEConfigurationError("invalid_parameters", None, "Parameter names must be strings.")
@@ -62,6 +66,7 @@ def resolve_de_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     if not 0 <= effective["crossover_rate"] <= 1:
         raise DEConfigurationError("invalid_parameter", "crossover_rate", "Crossover rate must be in [0, 1].")
     effective.update(resolve_search_options(values, DEConfigurationError, moves=False))
+    effective.update(repair_options)
     return effective
 
 
@@ -102,12 +107,20 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
         cost = run.evaluate(route, evaluate_cost)
         if cost is None:
             return run.finish()
+        if parameters.get("repair_steps", 0):
+            original_route = route
+            route, cost = repair_candidate(graph, route, cost, run, parameters)
+            if cost is None:
+                return run.finish()
+            if route != original_route:
+                keys = encode_route(route, keys)
         population.append((keys.copy(), route, cost))
         run.record_item()
         if cost == 0:
             return run.certify_best()
     run.complete_phase()
 
+    neutral_steps = [0] * size
     while run.begin_phase("generation", size, iteration=True):
         next_population = list(population)
         for target in range(size):
@@ -120,6 +133,13 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
             cost = run.evaluate(route, evaluate_cost)
             if cost is None:
                 return run.finish()
+            if parameters.get("repair_steps", 0):
+                original_route = route
+                route, cost = repair_candidate(graph, route, cost, run, parameters)
+                if cost is None:
+                    return run.finish()
+                if route != original_route:
+                    keys = encode_route(route, keys)
             run.record_item()
             if cost == 0:
                 return run.certify_best()
@@ -128,6 +148,12 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
                 return run.finish()
             if cost < population[target][2]:
                 next_population[target] = (keys.copy(), route, cost)
+                neutral_steps[target] = 0
+            elif (cost == population[target][2] and route != population[target][1]
+                  and neutral_steps[target] < parameters.get("neutral_limit", 0)):
+                next_population[target] = (keys.copy(), route, cost)
+                neutral_steps[target] += 1
+                run.count("neutral_replacements")
         if run.time_expired():
             return run.finish()
         population = next_population

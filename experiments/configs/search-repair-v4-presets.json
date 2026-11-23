@@ -1,0 +1,94 @@
+{
+  "schema_version": "fhcp-search-repair-presets/1",
+  "purpose": "Opt-in exploratory v4: budgeted gap repair and path rotations for six families; bounded neutral moves in ABC/DE",
+  "base_presets": "experiments/configs/search-enhanced-v3-presets.json",
+  "solvers": [
+    {
+      "algorithm": "ga",
+      "parameters": {
+        "crossover_rate": 0.8,
+        "elite_count": 1,
+        "mutation_rate": 0.1,
+        "population_size": 20,
+        "tournament_size": 3,
+        "initialization": "greedy",
+        "guided_move_rate": 0.5,
+        "repair_steps": 64,
+        "repair_threshold": 3
+      }
+    },
+    {
+      "algorithm": "sa",
+      "parameters": {
+        "cooling_factor": 0.95,
+        "initial_temperature": 2.0,
+        "minimum_temperature": 1e-06,
+        "moves_per_temperature": 50,
+        "initialization": "greedy",
+        "guided_move_rate": 0.5,
+        "cost_mode": "incremental",
+        "incremental_check_interval": 1000,
+        "reheat_after": 1000,
+        "repair_steps": 64,
+        "repair_threshold": 3
+      }
+    },
+    {
+      "algorithm": "as",
+      "parameters": {
+        "alpha": 1.0,
+        "ant_count": 20,
+        "beta": 4.0,
+        "epsilon": 0.05,
+        "initial_pheromone": 1.0,
+        "pheromone_max": 10.0,
+        "pheromone_min": 0.1,
+        "q": 1.0,
+        "rho": 0.2,
+        "construction": "neighbor_guided",
+        "pheromone_storage": "edges",
+        "repair_steps": 64,
+        "repair_threshold": 3
+      }
+    },
+    {
+      "algorithm": "abc",
+      "parameters": {
+        "limit": 200,
+        "source_count": 20,
+        "initialization": "greedy",
+        "guided_move_rate": 0.5,
+        "cost_mode": "incremental",
+        "incremental_check_interval": 1000,
+        "repair_steps": 64,
+        "repair_threshold": 3,
+        "neutral_limit": 20
+      }
+    },
+    {
+      "algorithm": "de",
+      "parameters": {
+        "crossover_rate": 0.8,
+        "differential_weight": 0.8,
+        "population_size": 20,
+        "initialization": "greedy",
+        "repair_steps": 64,
+        "repair_threshold": 3,
+        "neutral_limit": 20
+      }
+    },
+    {
+      "algorithm": "pso",
+      "parameters": {
+        "cognitive_coefficient": 1.0,
+        "inertia": 0.5,
+        "social_coefficient": 1.0,
+        "swarm_size": 20,
+        "velocity_limit": 0.5,
+        "initialization": "greedy",
+        "repair_steps": 64,
+        "repair_threshold": 3
+      }
+    }
+  ]
+}

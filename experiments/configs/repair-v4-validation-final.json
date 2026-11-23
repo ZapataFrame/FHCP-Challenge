@@ -1,0 +1,302 @@
+{
+  "purpose": "Small exploratory paired check; reused instances, not a confirmatory benchmark",
+  "instances": [
+    "graph1",
+    "graph8",
+    "graph39"
+  ],
+  "algorithms": [
+    "abc",
+    "ga",
+    "de"
+  ],
+  "seeds": [
+    3001,
+    3002,
+    3003
+  ],
+  "budget": {
+    "max_elapsed_ns": 2000000000,
+    "max_evaluations": null,
+    "max_iterations": null
+  },
+  "execution_mode": "serial",
+  "cpu": 2,
+  "native_threads": 1,
+  "process_timeout_seconds": 20,
+  "started_utc": "2026-11-17T21:47:31.240675+00:00",
+  "runtime": {
+    "python": "3.14.10",
+    "implementation": "CPython",
+    "numpy": "2.5.4",
+    "gil_enabled": true,
+    "bits": 64,
+    "architecture": "x86_64"
+  },
+  "resources": {
+    "at_utc": "2026-11-17T21:47:31.241755+00:00",
+    "host": "victus",
+    "os": "Linux-7.2.9-2-cachyos-x86_64-with-glibc2.44",
+    "available_ram_bytes": 18724282368,
+    "ac_online": false,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "solvers": {
+    "baseline": [
+      {
+        "algorithm": "ga",
+        "parameters": {
+          "crossover_rate": 0.8,
+          "elite_count": 1,
+          "guided_move_rate": 0.5,
+          "initialization": "greedy",
+          "mutation_rate": 0.1,
+          "population_size": 20,
+          "tournament_size": 3
+        }
+      },
+      {
+        "algorithm": "sa",
+        "parameters": {
+          "cooling_factor": 0.95,
+          "cost_mode": "incremental",
+          "guided_move_rate": 0.5,
+          "incremental_check_interval": 1000,
+          "initial_temperature": 2.0,
+          "initialization": "greedy",
+          "minimum_temperature": 1e-06,
+          "moves_per_temperature": 50,
+          "reheat_after": 1000
+        }
+      },
+      {
+        "algorithm": "as",
+        "parameters": {
+          "alpha": 1.0,
+          "ant_count": 20,
+          "beta": 4.0,
+          "construction": "neighbor_guided",
+          "epsilon": 0.05,
+          "initial_pheromone": 1.0,
+          "pheromone_max": 10.0,
+          "pheromone_min": 0.1,
+          "pheromone_storage": "edges",
+          "q": 1.0,
+          "rho": 0.2
+        }
+      },
+      {
+        "algorithm": "abc",
+        "parameters": {
+          "cost_mode": "incremental",
+          "guided_move_rate": 0.5,
+          "incremental_check_interval": 1000,
+          "initialization": "greedy",
+          "limit": 200,
+          "source_count": 20
+        }
+      },
+      {
+        "algorithm": "de",
+        "parameters": {
+          "crossover_rate": 0.8,
+          "differential_weight": 0.8,
+          "initialization": "greedy",
+          "population_size": 20
+        }
+      },
+      {
+        "algorithm": "pso",
+        "parameters": {
+          "cognitive_coefficient": 1.0,
+          "inertia": 0.5,
+          "initialization": "greedy",
+          "social_coefficient": 1.0,
+          "swarm_size": 20,
+          "velocity_limit": 0.5
+        }
+      }
+    ],
+    "repair_v4": [
+      {
+        "algorithm": "ga",
+        "parameters": {
+          "crossover_rate": 0.8,
+          "elite_count": 1,
+          "mutation_rate": 0.1,
+          "population_size": 20,
+          "tournament_size": 3,
+          "initialization": "greedy",
+          "guided_move_rate": 0.5,
+          "repair_steps": 64,
+          "repair_threshold": 3
+        }
+      },
+      {
+        "algorithm": "sa",
+        "parameters": {
+          "cooling_factor": 0.95,
+          "initial_temperature": 2.0,
+          "minimum_temperature": 1e-06,
+          "moves_per_temperature": 50,
+          "initialization": "greedy",
+          "guided_move_rate": 0.5,
+          "cost_mode": "incremental",
+          "incremental_check_interval": 1000,
+          "reheat_after": 1000,
+          "repair_steps": 64,
+          "repair_threshold": 3
+        }
+      },
+      {
+        "algorithm": "as",
+        "parameters": {
+          "alpha": 1.0,
+          "ant_count": 20,
+          "beta": 4.0,
+          "epsilon": 0.05,
+          "initial_pheromone": 1.0,
+          "pheromone_max": 10.0,
+          "pheromone_min": 0.1,
+          "q": 1.0,
+          "rho": 0.2,
+          "construction": "neighbor_guided",
+          "pheromone_storage": "edges",
+          "repair_steps": 64,
+          "repair_threshold": 3
+        }
+      },
+      {
+        "algorithm": "abc",
+        "parameters": {
+          "limit": 200,
+          "source_count": 20,
+          "initialization": "greedy",
+          "guided_move_rate": 0.5,
+          "cost_mode": "incremental",
+          "incremental_check_interval": 1000,
+          "repair_steps": 64,
+          "repair_threshold": 3,
+          "neutral_limit": 20
+        }
+      },
+      {
+        "algorithm": "de",
+        "parameters": {
+          "crossover_rate": 0.8,
+          "differential_weight": 0.8,
+          "population_size": 20,
+          "initialization": "greedy",
+          "repair_steps": 64,
+          "repair_threshold": 3,
+          "neutral_limit": 20
+        }
+      },
+      {
+        "algorithm": "pso",
+        "parameters": {
+          "cognitive_coefficient": 1.0,
+          "inertia": 0.5,
+          "social_coefficient": 1.0,
+          "swarm_size": 20,
+          "velocity_limit": 0.5,
+          "initialization": "greedy",
+          "repair_steps": 64,
+          "repair_threshold": 3
+        }
+      }
+    ]
+  },
+  "source_sha256": {
+    "baseline": {
+      "src/algorithms/__init__.py": "2eccbae325a1f27f50e0c7da4b4afef91df3579fb19359e87fb8cab78fcecba8",
+      "src/algorithms/abc.py": "4b596576ebdd417f7fc6882264d6e1b878ba104093b82e5dbe62eca25286f4b2",
+      "src/algorithms/annealing.py": "8ef8bff5a67a84492c8a5da7a53047c2b7b20bc991692e1032cdd633cba7326a",
+      "src/algorithms/ant_system.py": "4d0ba0ba9bf3d85eac3da2475c19bd5960deca6dca95c7ae56cb888bfc7117ca",
+      "src/algorithms/differential.py": "963ac62b4b799ac2097a433b7619ed11b42f483e22d8ab9c1b7231871a0eb391",
+      "src/algorithms/execution.py": "cd12c149b5d4f51b011754350f91c91beee94005d4cfca8502761b18fc0a21e4",
+      "src/algorithms/genetic.py": "93532d93bdf428e20e79f4068ccdf42a21eab17d9197302916a6dcb896368028",
+      "src/algorithms/graph_guidance.py": "e366bef9fc71e10adbfb8e54dd071b0efb3a74eb9e75b08c49125e2c8c5723b0",
+      "src/algorithms/local_moves.py": "f5b0af1288fdb9ba7d37a53635dde0f7754add00fe8f666f94fd6c98eb441efd",
+      "src/algorithms/particle_swarm.py": "d7af4da496fd89ce3f737cee50c407a157d430813478242c63bbd5a1cc1d3472",
+      "src/algorithms/permutation.py": "37b0b89817035d84d71a027ef0493e27b3bfc08b54c5aa98985265d2f8ceb597",
+      "src/algorithms/real_keys.py": "f3706f22e70813a31b87b12bad558ba50c9e631f319d02048148f3513af64292",
+      "src/algorithms/sparse_pheromone.py": "7cdccf40034e86e9a3f2920691eb6d8202ddf111be4c7ff37303d58af90fa094",
+      "src/cli/__init__.py": "4f528a18ceffa4fab02e7228cd75cea8f2cbb4c994ddd2aab5dd139dccf09c18",
+      "src/cli/__main__.py": "59ecae1a5b7a6bb57533fce8941a1f213d1796898c40105261439b147e42a280",
+      "src/cli/batch.py": "448cd759430e40ee255e262090acebe9425e3597d55f495aad513ea6834cde3e",
+      "src/cli/benchmark_analysis.py": "bc02ba9b26f07d95a601db8652ee88047a77359f13f638f718a6aaa54ec1dc56",
+      "src/cli/benchmark_archive.py": "eb94df07c6a823c856dc7fccad92ee7599e55090f62866217152eb1494225031",
+      "src/cli/benchmark_campaign.py": "246bb42f9688c1ad97e91af89044379a54c80ec9d27060267d62db34176a70d9",
+      "src/cli/benchmark_plan.py": "5fb37aad00cba741956bb04efaf53f612407fa10dbad5426f4a1d4d8f2f2ca1a",
+      "src/cli/campaign_evidence.py": "bf9c0a4db9b65ed344ed9d9a84d3aebc649059d8dcb188621cf5dd09811cec91",
+      "src/cli/campaign_system.py": "3a7d9b4ab731cef0e3977027798a890d3133a8896fa5e0612369d083e4ca7166",
+      "src/cli/dataset_catalog.py": "80d1420745ae4ff8739af692665adc49a7f67406574da2ceed7640f9f5815b46",
+      "src/cli/distributed_campaign.py": "ff6f555c005df5a4068ce6b251fb902510a558ca9b3a408b820f490133a4a42d",
+      "src/cli/distributed_plan.py": "0852528a373a72346676a68aa4941de2482d36b938aa2617a68ba4b147730983",
+      "src/cli/run_record.py": "c337c288c84ad69c767f9b8f13c2b03aa72a59c52e966da081002a9f14533465",
+      "src/cli/variants.py": "795058617cf8046f9ab3e01c7db3c6b0acd1247ff3abb6de47b6e7436ef448e6",
+      "src/evaluation/__init__.py": "aed91c7b71a5ae05e69754f227de999ee5a9bb3a924d0733b639304163b163d8",
+      "src/evaluation/benchmark.py": "a5a214aee467279839f1b56b79fb6ff612cd698f4ace56e554ecc1748cf8b12d",
+      "src/evaluation/cost.py": "ac1523e5e152c36e53c77e240b98fbb8a7865124d43cb0826fa0bd8e0a0b21d2",
+      "src/evaluation/cycle.py": "c756f98722b8893541e112f64877054619b91ba81d09f0119080a7458a843ee0",
+      "src/graphs/__init__.py": "9d385bb4aa899aa2132627615ade20e36f2781462557c72710b39b7aa5c23024",
+      "src/graphs/fhcp.py": "0c66ee2b9c3c0d70dc34b98195b68582c46a35dd9bb9babddcc95d176601499b",
+      "src/graphs/graph.py": "b939877634acae562d31957eb9de7bf994264a252db0cae5f0654da3e98e48ab",
+      "src/graphs/readers.py": "a97ecfc183de2b666a1ea168e1f91d2677a025c77872e135826a838a367a7b9f",
+      "src/graphs/routes.py": "076e364f151a8012a1336d2035f1056f9d98b52dfb9c10b6d560912442a020e9"
+    },
+    "repair_v4": {
+      "src/algorithms/__init__.py": "2eccbae325a1f27f50e0c7da4b4afef91df3579fb19359e87fb8cab78fcecba8",
+      "src/algorithms/abc.py": "8586aac5d69b01b8b1d4b259d6f62346a151fc6a84c8fc04b422cb024365cf6c",
+      "src/algorithms/annealing.py": "cf50a2181b9228ef46c7ca4bfd15c45023caa9fe721c935ed81540b1f1a189d4",
+      "src/algorithms/ant_system.py": "7faaf6404bb94e6ed8043b87836316cf54e2266b7098098fe3fd6f58d4bd2452",
+      "src/algorithms/cycle_repair.py": "e3296e35012b2fba131b12ae26fafa3fa30b86ef93817aa6522f323d3bb387e5",
+      "src/algorithms/differential.py": "725e785ab3d24ccfb7df4d3f2b1b844086a409fd63cde6791d00e67e23930ccf",
+      "src/algorithms/execution.py": "cd12c149b5d4f51b011754350f91c91beee94005d4cfca8502761b18fc0a21e4",
+      "src/algorithms/genetic.py": "5228070909f69eb9db052ce5c93cc813f2c080566a047733de82f38ffbd37c9e",
+      "src/algorithms/graph_guidance.py": "e366bef9fc71e10adbfb8e54dd071b0efb3a74eb9e75b08c49125e2c8c5723b0",
+      "src/algorithms/local_moves.py": "f5b0af1288fdb9ba7d37a53635dde0f7754add00fe8f666f94fd6c98eb441efd",
+      "src/algorithms/particle_swarm.py": "539dfe27c25b5dc40df0989c112a828b4559df0d8e155657cc62a1dbb5f99d07",
+      "src/algorithms/permutation.py": "37b0b89817035d84d71a027ef0493e27b3bfc08b54c5aa98985265d2f8ceb597",
+      "src/algorithms/real_keys.py": "f3706f22e70813a31b87b12bad558ba50c9e631f319d02048148f3513af64292",
+      "src/algorithms/sparse_pheromone.py": "7cdccf40034e86e9a3f2920691eb6d8202ddf111be4c7ff37303d58af90fa094",
+      "src/cli/__init__.py": "4f528a18ceffa4fab02e7228cd75cea8f2cbb4c994ddd2aab5dd139dccf09c18",
+      "src/cli/__main__.py": "3f94ecca2f13ed00be571a30ec1b5c9e9669a2073de6f554aea7d6bd21ee8aa5",
+      "src/cli/batch.py": "448cd759430e40ee255e262090acebe9425e3597d55f495aad513ea6834cde3e",
+      "src/cli/benchmark_analysis.py": "bc02ba9b26f07d95a601db8652ee88047a77359f13f638f718a6aaa54ec1dc56",
+      "src/cli/benchmark_archive.py": "eb94df07c6a823c856dc7fccad92ee7599e55090f62866217152eb1494225031",
+      "src/cli/benchmark_campaign.py": "246bb42f9688c1ad97e91af89044379a54c80ec9d27060267d62db34176a70d9",
+      "src/cli/benchmark_plan.py": "5fb37aad00cba741956bb04efaf53f612407fa10dbad5426f4a1d4d8f2f2ca1a",
+      "src/cli/campaign_evidence.py": "797384e5d136a4a969ad8fa21311a0436f1c8b05074fd166c600eb756845a32c",
+      "src/cli/campaign_system.py": "3a7d9b4ab731cef0e3977027798a890d3133a8896fa5e0612369d083e4ca7166",
+      "src/cli/dataset_catalog.py": "80d1420745ae4ff8739af692665adc49a7f67406574da2ceed7640f9f5815b46",
+      "src/cli/distributed_campaign.py": "ff6f555c005df5a4068ce6b251fb902510a558ca9b3a408b820f490133a4a42d",
+      "src/cli/distributed_plan.py": "0852528a373a72346676a68aa4941de2482d36b938aa2617a68ba4b147730983",
+      "src/cli/run_record.py": "958a2b14783ea0142f2f1415113bd2b3379b7629ce452ea5ad757522fb62c2e2",
+      "src/cli/variants.py": "8edd5245055426bc59655f766f451537ee592188ee7917ba7f793141daafcc41",
+      "src/evaluation/__init__.py": "aed91c7b71a5ae05e69754f227de999ee5a9bb3a924d0733b639304163b163d8",
+      "src/evaluation/benchmark.py": "a5a214aee467279839f1b56b79fb6ff612cd698f4ace56e554ecc1748cf8b12d",
+      "src/evaluation/cost.py": "ac1523e5e152c36e53c77e240b98fbb8a7865124d43cb0826fa0bd8e0a0b21d2",
+      "src/evaluation/cycle.py": "c756f98722b8893541e112f64877054619b91ba81d09f0119080a7458a843ee0",
+      "src/graphs/__init__.py": "9d385bb4aa899aa2132627615ade20e36f2781462557c72710b39b7aa5c23024",
+      "src/graphs/fhcp.py": "0c66ee2b9c3c0d70dc34b98195b68582c46a35dd9bb9babddcc95d176601499b",
+      "src/graphs/graph.py": "b939877634acae562d31957eb9de7bf994264a252db0cae5f0654da3e98e48ab",
+      "src/graphs/readers.py": "a97ecfc183de2b666a1ea168e1f91d2677a025c77872e135826a838a367a7b9f",
+      "src/graphs/routes.py": "076e364f151a8012a1336d2035f1056f9d98b52dfb9c10b6d560912442a020e9"
+    }
+  }
+}

@@ -11,6 +11,7 @@ from src.evaluation import evaluate_cost
 from src.graphs import Graph, GraphError
 from .graph_guidance import greedy_route, guided_inversion, resolve_search_options
 from .local_moves import RouteMove, guided_move, resolve_cost_options
+from .cycle_repair import REPAIR_OPTIONS, repair_candidate, resolve_repair_options, resolve_neutral_option
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .permutation import initialize_route
 
@@ -31,6 +32,9 @@ def resolve_abc_parameters(parameters: Mapping[str, object]) -> dict[str, int]:
     if not isinstance(parameters, Mapping) or any(type(k) is not str for k in parameters):
         raise ABCConfigurationError("invalid_parameters", None, "Parameters must be a string-keyed mapping.")
     values = dict(parameters)
+    repair_options = resolve_repair_options(values, ABCConfigurationError)
+    repair_options.update(resolve_neutral_option(values, ABCConfigurationError))
+    values = {k: v for k, v in values.items() if k not in REPAIR_OPTIONS and k != 'neutral_limit'}
     unknown = sorted(values.keys() - {"source_count", "limit", "initialization", "guided_move_rate", "cost_mode", "incremental_check_interval"})
     if unknown:
         raise ABCConfigurationError("unknown_parameter", unknown[0], "Unknown ABC parameter.")
@@ -41,7 +45,7 @@ def resolve_abc_parameters(parameters: Mapping[str, object]) -> dict[str, int]:
             raise ABCConfigurationError("invalid_parameter", name, f"Expected a Python integer >= {minimum}.")
     return {"source_count": values["source_count"], "limit": values["limit"],
             **resolve_search_options(values, ABCConfigurationError, moves=True),
-            **resolve_cost_options(values, ABCConfigurationError)}
+            **resolve_cost_options(values, ABCConfigurationError), **repair_options}
 
 
 @dataclass(slots=True)
@@ -49,6 +53,7 @@ class _Source:
     route: tuple[int, ...]
     cost: int
     trials: int = 0
+    neutral_steps: int = 0
 
 
 def _partner_index(index: int, size: int, rng: np.random.Generator) -> int:
@@ -68,10 +73,14 @@ def _guided_neighbor(route: tuple[int, ...], partner: tuple[int, ...], rng: np.r
     return tuple(child)
 
 
-def _accept(source: _Source, route: tuple[int, ...], cost: int) -> None:
+def _accept(source: _Source, route: tuple[int, ...], cost: int, neutral_limit: int = 0) -> None:
     if cost < source.cost:
         source.route, source.cost, source.trials = route, cost, 0
+        source.neutral_steps = 0
     else:
+        if cost == source.cost and route != source.route and source.neutral_steps < neutral_limit:
+            source.route = route
+            source.neutral_steps += 1
         source.trials += 1
 
 
@@ -86,7 +95,8 @@ def _scout_index(sources: list[_Source], limit: int) -> int | None:
     return min(candidates, key=lambda i: (-sources[i].trials, i), default=None)
 
 
-def _proposal(index: int, sources: list[_Source], run: SolverRun, phase: str, graph: Graph, rate: float, check_interval: int | None = None) -> bool:
+def _proposal(index: int, sources: list[_Source], run: SolverRun, phase: str, graph: Graph, rate: float, check_interval: int | None = None, parameters=None) -> bool:
+    parameters = parameters or {}
     if not run.checkpoint():
         return False
     if check_interval is not None:
@@ -120,8 +130,15 @@ def _proposal(index: int, sources: list[_Source], run: SolverRun, phase: str, gr
         cost = run.evaluate(route, evaluate_cost)
     if cost is None:
         return False
+    if parameters.get("repair_steps", 0):
+        route, cost = repair_candidate(graph, route, cost, run, parameters)
+        if cost is None:
+            return False
     improved = cost < sources[index].cost
-    _accept(sources[index], route, cost)
+    neutral_before = sources[index].neutral_steps
+    _accept(sources[index], route, cost, parameters.get("neutral_limit", 0))
+    if sources[index].neutral_steps > neutral_before:
+        run.count("neutral_replacements")
     run.count(f"{phase}_proposals")
     if improved:
         run.count(f"{phase}_improvements")
@@ -148,6 +165,10 @@ def _search(graph: Graph, parameters: dict[str, int], run: SolverRun) -> SolverR
         cost = run.evaluate(route, evaluate_cost)
         if cost is None:
             return run.finish()
+        if parameters.get("repair_steps", 0):
+            route, cost = repair_candidate(graph, route, cost, run, parameters)
+            if cost is None:
+                return run.finish()
         sources.append(_Source(route, cost))
         run.record_item()
         if cost == 0:
@@ -160,7 +181,7 @@ def _search(graph: Graph, parameters: dict[str, int], run: SolverRun) -> SolverR
     # Items 0..S-1: employed; S..2S-1: onlookers; item 2S: scout decision.
     while run.begin_phase("abc_cycle", 2 * size + 1, iteration=True):
         for index in range(size):
-            if not _proposal(index, sources, run, "employed", graph, parameters.get("guided_move_rate", 0), check_interval):
+            if not _proposal(index, sources, run, "employed", graph, parameters.get("guided_move_rate", 0), check_interval, parameters):
                 return run.finish()
         if not run.checkpoint():
             return run.finish()
@@ -169,7 +190,7 @@ def _search(graph: Graph, parameters: dict[str, int], run: SolverRun) -> SolverR
             if not run.checkpoint():
                 return run.finish()
             index = int(run.rng.choice(size, p=probabilities))
-            if not _proposal(index, sources, run, "onlooker", graph, parameters.get("guided_move_rate", 0), check_interval):
+            if not _proposal(index, sources, run, "onlooker", graph, parameters.get("guided_move_rate", 0), check_interval, parameters):
                 return run.finish()
         if run.time_expired():
             return run.finish()
@@ -185,6 +206,10 @@ def _search(graph: Graph, parameters: dict[str, int], run: SolverRun) -> SolverR
             cost = run.evaluate(route, evaluate_cost)
             if cost is None:
                 return run.finish()
+            if parameters.get("repair_steps", 0):
+                route, cost = repair_candidate(graph, route, cost, run, parameters)
+                if cost is None:
+                    return run.finish()
             sources[expired] = _Source(route, cost)
             run.count("scout_renewals")
             run.record_restart()

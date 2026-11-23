@@ -120,3 +120,40 @@ def test_each_public_solver_certifies_a_separate_synthetic_graph(cli_solver_case
     assert result.timing.first_success.evaluations_completed == 1
     assert result.limits_reached == ('evaluation_limit',)
     json.dumps(asdict(result), allow_nan=False)
+
+
+"""The portable submission command exports real routes for all six families."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from src.evaluation import evaluate_cost, validate_cycle
+from src.graphs import load_fhcp_graph, route_to_internal
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_all_presets_export_original_vertex_arrays(tmp_path):
+    result = subprocess.run(
+        [sys.executable, str(ROOT / 'run.py'), '--instance', 'graph2',
+         '--algorithm', 'all', '--seed', '42', '--seconds', '1',
+         '--output-dir', str(tmp_path / 'results')],
+        cwd=tmp_path, text=True, capture_output=True, timeout=90, check=True)
+    summaries = [json.loads(line) for line in result.stdout.splitlines()]
+    assert {s['algorithm'] for s in summaries} == {'ga', 'sa', 'as', 'abc', 'de', 'pso'}
+    graph = load_fhcp_graph('graph2', root=ROOT, manifest='docs/decisions/fhcp-catalog.json')
+    for summary in summaries:
+        assert summary['status'] != 'error'
+        assert len(summary['route']) == graph.vertex_count()
+        assert len(set(summary['route'])) == graph.vertex_count()
+        assert json.loads(Path(summary['route_file']).read_text()) == summary['route']
+        record = json.loads(Path(summary['record_file']).read_text())
+        assert record['procedure']['variant'].endswith('_repair_v4')
+        route = route_to_internal(graph, summary['route'])
+        assert evaluate_cost(graph, route) == summary['best_cost']
+        if summary['certified_cycle']:
+            assert validate_cycle(graph, route).valid
+            assert record['result']['success_within_budget']

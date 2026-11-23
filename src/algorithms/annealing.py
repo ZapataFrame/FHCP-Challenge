@@ -12,6 +12,7 @@ from src.graphs import Graph, GraphError
 
 from .graph_guidance import greedy_route, guided_inversion, resolve_search_options
 from .local_moves import guided_move, random_swap_move, resolve_cost_options
+from .cycle_repair import REPAIR_OPTIONS, repair_candidate, resolve_repair_options
 from .execution import Budget, Counters, SolverError, SolverResult, SolverRun, Timing, start_run
 from .permutation import initialize_route, swap_mutation
 
@@ -38,6 +39,8 @@ def resolve_sa_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
     if not isinstance(parameters, Mapping):
         raise SAConfigurationError("invalid_parameters", None, "Parameters must be a mapping.")
     values = dict(parameters)
+    repair_options = resolve_repair_options(values, SAConfigurationError)
+    values = {k: v for k, v in values.items() if k not in REPAIR_OPTIONS}
     names = ("initial_temperature", "cooling_factor", "minimum_temperature", "moves_per_temperature")
     if any(not isinstance(key, str) for key in values):
         raise SAConfigurationError("invalid_parameters", None, "Parameter names must be strings.")
@@ -77,6 +80,7 @@ def resolve_sa_parameters(parameters: Mapping[str, object]) -> dict[str, int | f
         if type(reheat) is not int or reheat < 0:
             raise SAConfigurationError("invalid_parameter", "reheat_after", "Expected an integer >= 0.")
         effective["reheat_after"] = reheat
+    effective.update(repair_options)
     return effective
 
 
@@ -105,6 +109,10 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
     current_cost = run.evaluate(current, evaluate_cost)
     if current_cost is None:
         return run.finish()
+    if parameters.get("repair_steps", 0):
+        current, current_cost = repair_candidate(graph, current, current_cost, run, parameters)
+        if current_cost is None:
+            return run.finish()
     run.record_item()
     if current_cost == 0:
         return run.certify_best()
@@ -139,6 +147,10 @@ def _search(graph: Graph, parameters: dict[str, int | float], run: SolverRun) ->
             cost = run.evaluate(neighbor, evaluate_cost)
         if cost is None:
             return run.finish()
+        if parameters.get("repair_steps", 0):
+            neighbor, cost = repair_candidate(graph, neighbor, cost, run, parameters)
+            if cost is None:
+                return run.finish()
         run.record_item()
         if cost == 0:
             return run.certify_best()

@@ -349,3 +349,11 @@ este alcance parcial, conserva 52,677 combinaciones pendientes fuera de la
 entrega y no altera el plan. Los resultados y tablas están en
 `experiments/results/team-evaluation-20261117/`; cerrar #94 no completa por
 sí solo M6 ni el informe final.
+
+## Reparación exploratoria de ciclos · v4
+
+El #99 publica las variantes opcionales de reparación de las seis familias,
+empates acotados en ABC/DE, presets, pruebas y ejecutador portable. Las variantes
+anteriores conservan su comportamiento al desactivar las opciones. La evidencia
+experimental se entrega por separado en #97: el corte v4 cerró en 2,976 intentos,
+11 éxitos, cinco grafos distintos y cuatro interrupciones, sin continuación prevista.
