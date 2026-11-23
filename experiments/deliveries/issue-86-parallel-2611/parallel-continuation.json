@@ -1,0 +1,13 @@
+{
+  "created_utc": "2026-11-17T14:33:30.098789+00:00",
+  "mode": "parallel-continuation",
+  "sequential_attempts_at_transition": 1368,
+  "last_sequential_session": {
+    "at_utc": "2026-11-17T14:33:26.145353+00:00",
+    "stop_reason": "session_limit",
+    "new_attempts": 60,
+    "total_attempted": 1368,
+    "session_seconds": 3623.459907197999
+  },
+  "note": "The frozen plan specifies serial execution. Subsequent sessions run up to four graph-distinct attempts on separate physical cores. Report their timings as parallel measurements."
+}
